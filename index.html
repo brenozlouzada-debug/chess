@@ -381,7 +381,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
     </div>
     <div class="sec opts" id="timerOpts">
       <label for="timer">Clock
-        <select id="timer"><option value="off">No clock</option><option value="1+0">Bullet ¬∑ 1 min</option><option value="3+2">Blitz ¬∑ 3 min + 2 s</option><option value="5+0">Blitz ¬∑ 5 min</option><option value="10+5">Rapid ¬∑ 10 min + 5 s</option></select>
+        <select id="timer"><option value="off">No clock</option><option value="1+0">Bullet · 1 min</option><option value="3+2">Blitz · 3 min + 2 s</option><option value="5+0">Blitz · 5 min</option><option value="10+5">Rapid · 10 min + 5 s</option></select>
       </label>
     </div>
     <div class="sec" id="actionsSec">
@@ -410,7 +410,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
       <div class="board" id="board" aria-label="Chessboard"></div>
       <div class="fx" id="fx" aria-hidden="true"></div>
       <div class="flash" id="flash" role="status"></div>
-      <button class="live-pill" id="livePill" type="button" hidden>Reviewing ¬∑ back to the game</button>
+      <button class="live-pill" id="livePill" type="button" hidden>Reviewing · back to the game</button>
       <button class="btn icon big-exit" id="bigExit" type="button" data-ic="shrink" aria-label="Exit full screen" title="Exit full screen (Esc)" hidden></button>
     </div>
     <div class="pcard" id="cardBot"></div>
@@ -444,7 +444,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
 
 <div class="modal" id="trophyModal" hidden>
   <div class="sheet trophies" role="dialog" aria-modal="true" aria-labelledby="trophyTitle">
-    <button class="x" type="button" data-close aria-label="Close trophies">√ó</button>
+    <button class="x" type="button" data-close aria-label="Close trophies">×</button>
     <h2 id="trophyTitle">Trophies</h2>
     <p id="trophySub"></p>
     <div class="stats" id="statsBox"></div>
@@ -454,7 +454,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
 
 <div class="modal" id="shopModal" hidden>
   <div class="sheet shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
-    <button class="x" type="button" data-close aria-label="Close shop">√ó</button>
+    <button class="x" type="button" data-close aria-label="Close shop">×</button>
     <div class="shop-head">
       <h2 id="shopTitle">Shop</h2>
       <span class="coins" aria-live="polite"><span class="coin" aria-hidden="true"></span><b id="shopPts">0</b><span>pts</span></span>
@@ -491,7 +491,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
 
 <div class="modal" id="overModal" hidden>
   <div class="sheet over" role="dialog" aria-modal="true" aria-labelledby="overTitle">
-    <button class="x" type="button" data-close aria-label="Close">√ó</button>
+    <button class="x" type="button" data-close aria-label="Close">×</button>
     <div class="big" id="overIcon"></div>
     <h2 id="overTitle">Checkmate</h2>
     <p id="overSub"></p>
@@ -1038,16 +1038,16 @@ const DEMOS = {
   bots: { name: 'Bot vs bot', white: 'Bot Ivory', black: 'Bot Onyx', intro: 'Two medium bots play a brand-new game every time.' },
 };
 const EMOTES = [
-  { e: 'üçÄ', t: 'Good luck!', r: ['You too!', 'üçÄ'] },
-  { e: 'üëè', t: 'Nice move!', r: ['Thanks, I saw it three moves ago.', 'üòé'] },
-  { e: 'üòÖ', t: 'Oops', r: ['It happens to everyone.', 'ü§ñ'] },
-  { e: 'ü§î', t: 'Hmm‚Ä¶', r: ['Take your time.', '‚è≥'] },
-  { e: 'ü§ù', t: 'Well played', r: ['Likewise!', 'ü§ù'] },
-  { e: 'üèÜ', t: 'GG', r: ['GG! Rematch?', 'üèÜ'] },
-  { e: 'üî•', t: '', r: ['Spicy!', 'üî•'] },
-  { e: 'üòÇ', t: '', r: ['Ha!', 'üòÇ'] },
-  { e: 'üò±', t: '', r: ['Mwahaha.', 'üòà'] },
-  { e: 'üòé', t: '', r: ['Cool as a castle.', 'üòé'] },
+  { e: '🍀', t: 'Good luck!', r: ['You too!', '🍀'] },
+  { e: '👏', t: 'Nice move!', r: ['Thanks, I saw it three moves ago.', '😎'] },
+  { e: '😅', t: 'Oops', r: ['It happens to everyone.', '🤖'] },
+  { e: '🤔', t: 'Hmm…', r: ['Take your time.', '⏳'] },
+  { e: '🤝', t: 'Well played', r: ['Likewise!', '🤝'] },
+  { e: '🏆', t: 'GG', r: ['GG! Rematch?', '🏆'] },
+  { e: '🔥', t: '', r: ['Spicy!', '🔥'] },
+  { e: '😂', t: '', r: ['Ha!', '😂'] },
+  { e: '😱', t: '', r: ['Mwahaha.', '😈'] },
+  { e: '😎', t: '', r: ['Cool as a castle.', '😎'] },
 ];
 const BOTS = { easy: { name: 'Pebble', label: 'Easy' }, medium: { name: 'Gambit', label: 'Medium' }, hard: { name: 'Zugzwang', label: 'Hard' } };
 const LEVEL_ORDER = ['easy', 'medium', 'hard'];
@@ -1097,7 +1097,7 @@ const PUZZLES = [
   { id: 'scholar', name: "Scholar's mate", n: 1, fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', tip: 'f7 is guarded only by the king.' },
   { id: 'arabian', name: 'Arabian mate', n: 1, fen: '7k/1R6/5N2/8/8/8/8/6K1 w - - 0 1', tip: 'The knight covers the squares the rook cannot.' },
   { id: 'epaulette', name: 'Epaulette mate', n: 1, fen: '3rkr2/8/8/8/8/8/Q7/4K3 w - - 0 1', tip: 'The rooks on either side block their own king.' },
-  { id: 'legal', name: "L√©gal's trap", n: 1, fen: 'rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ - 0 7', tip: 'White gave up the queen for this. Finish it.' },
+  { id: 'legal', name: "Légal's trap", n: 1, fen: 'rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ - 0 7', tip: 'White gave up the queen for this. Finish it.' },
   { id: 'promote', name: 'Promote and mate', n: 1, fen: 'k7/2P5/1K6/8/8/8/8/8 w - - 0 1', tip: 'A new piece can arrive with check.' },
   { id: 'backblack', name: 'Back rank, Black', n: 1, fen: '4r1k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', tip: "White's king has the same problem." },
   { id: 'qsac', name: 'Queen sacrifice', n: 2, fen: '3r2k1/5ppp/1q6/8/8/8/3Q1PPP/3R2K1 w - - 0 1', tip: 'Give up the queen to open the d-file.' },
@@ -1128,7 +1128,7 @@ const TIMERS = { off: null, '1+0': [60, 0], '3+2': [180, 2], '5+0': [300, 0], '1
 const SPEEDS = { slow: 1700, normal: 950, fast: 420 };
 const MAT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
-const GLYPH = { k: '‚ôö', q: '‚ôõ', r: '‚ôú', b: '‚ôù', n: '‚ôû', p: '‚ôü' };
+const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const ENDINGS = {
   checkmate: ['Checkmate', 'wins by checkmate'],
   resignation: ['Resignation', 'wins by resignation'],
@@ -1296,7 +1296,7 @@ const VEC = {
 };
 const VEC_COL = { w: ['#fbf7ee', '#1e1b17', '#1e1b17'], b: ['#2b2833', '#0c0b10', '#ece6da'] };
 const LCD_COL = { w: ['#e3ebbf', '#1c2a12', '#aebd80'], b: ['#33491f', '#dfe8b9', '#22331a'] };
-const HOLLOW = { k: '‚ôî', q: '‚ôï', r: '‚ôñ', b: '‚ôó', n: '‚ôò', p: '‚ôô' };
+const HOLLOW = { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' };
 function vectorSVG(t, c) {
   const key = 'vec' + t + c;
   if (!pixCache.has(key)) {
@@ -1311,11 +1311,11 @@ function pieceHTML(p, style = shop.equip.pieces) {
   if (style === 'lcd') return pixelSVG(t, c, LCD_COL[c], 0.16);
   if (style === 'vector') return vectorSVG(t, c);
   if (style === 'diagram') { // white = white-filled body under a printed outline; black = solid ink
-    return c === 'w' ? `<span class="pc gl diagram w"><i>${GLYPH[t]}Ô∏é</i><i>${HOLLOW[t]}Ô∏é</i></span>`
-                     : `<span class="pc gl diagram b"><i>${GLYPH[t]}Ô∏é</i></span>`;
+    return c === 'w' ? `<span class="pc gl diagram w"><i>${GLYPH[t]}︎</i><i>${HOLLOW[t]}︎</i></span>`
+                     : `<span class="pc gl diagram b"><i>${GLYPH[t]}︎</i></span>`;
   }
-  if (style === 'tokens') return `<span class="pc tk ${c}"><span>${GLYPH[t]}Ô∏é</span></span>`;
-  return `<span class="pc gl ${style} ${c}">${GLYPH[t]}Ô∏é</span>`;
+  if (style === 'tokens') return `<span class="pc tk ${c}"><span>${GLYPH[t]}︎</span></span>`;
+  return `<span class="pc gl ${style} ${c}">${GLYPH[t]}︎</span>`;
 }
 
 // ---------- Small UI helpers ----------
@@ -1437,7 +1437,7 @@ function newGame(opt = {}) {
   renderAll();
   if (G.mode === 'cpu') {
     sys(`New ${BOTS[settings.level].label} mode game vs ${botName()}. You play ${colorName(G.human)}. ${MODES[settings.level].rules}`);
-    botSay('Good luck, have fun!', 500, 'ü§ñ');
+    botSay('Good luck, have fun!', 500, '🤖');
     if (G.s.turn !== G.human) scheduleCpu();
   } else if (G.mode === '2p') {
     sys('New 2-player game. White moves first, then take turns on this device.');
@@ -1513,7 +1513,7 @@ function endGame(st) {
   flash(solved ? 'Solved!' : st.reason === 'checkmate' ? 'Checkmate!' : title, !solved && (st.reason === 'checkmate' || st.reason === 'timeout'));
   Sound.end(G.mode === 'cpu' || G.mode === 'puzzle' ? (st.winner ? st.winner === G.human : null) : st.winner ? true : null);
   if (G.mode === 'cpu') {
-    const line = !st.winner ? ['A draw. Fair result!', 'ü§ù'] : st.winner === G.human ? ['Well played, you got me!', 'ü§ù'] : ['GG! Want a rematch?', 'üòé'];
+    const line = !st.winner ? ['A draw. Fair result!', '🤝'] : st.winner === G.human ? ['Well played, you got me!', '🤝'] : ['GG! Want a rematch?', '😎'];
     botSay(line[0], 700, line[1]);
   }
   const id = G.gameId;
@@ -1531,7 +1531,7 @@ function rewardLines(st) {
     if (base && G.undos) { base = Math.ceil(base / 2); label += ', takebacks used (half)'; }
     if (base) lines.push([label, base]);
     const caps = G.hist.filter(h => h.color === G.human && h.move.captured).length;
-    if (caps) lines.push([`Captures √ó ${caps}`, caps * 2]);
+    if (caps) lines.push([`Captures × ${caps}`, caps * 2]);
   } else if (G.mode === 'puzzle') {
     const P = G.puzzle, pz = PUZZLES[P.idx];
     if (st.winner !== G.human || P.shown || progress.solved.includes(pz.id)) return lines;
@@ -1557,10 +1557,10 @@ function botSay(text, delay, emoji) {
 function reactToMove(m, mover, check) {
   const capT = m.captured && Chess.typeOf(m.captured);
   if (mover !== G.human) {
-    if (capT === 'q') botSay('Yoink! Thanks for the queen.', 250, 'üòà');
-    else if (check && Math.random() < 0.4) botSay('Check!', 250, '‚ö°');
+    if (capT === 'q') botSay('Yoink! Thanks for the queen.', 250, '😈');
+    else if (check && Math.random() < 0.4) botSay('Check!', 250, '⚡');
   } else if (capT && capT !== 'p' && Math.random() < 0.45) {
-    botSay(capT === 'q' ? 'Not my queen!' : 'Hmm, I missed that.', 350, capT === 'q' ? 'üò±' : 'ü§î');
+    botSay(capT === 'q' ? 'Not my queen!' : 'Hmm, I missed that.', 350, capT === 'q' ? '😱' : '🤔');
   }
 }
 
@@ -1593,7 +1593,7 @@ function requestHint() {
   const id = G.gameId, ply = G.hist.length;
   G.hintBusy = true;
   renderCards();
-  requestAnimationFrame(() => setTimeout(() => { // let "Thinking‚Ä¶" paint before the search blocks
+  requestAnimationFrame(() => setTimeout(() => { // let "Thinking…" paint before the search blocks
     G.hintBusy = false;
     if (id !== G.gameId || ply !== G.hist.length || G.result) { renderAll(); return; }
     const m = AI.choose(G.s, AI.LEVELS.hint);
@@ -1836,7 +1836,7 @@ function unlock(id) {
   renderPoints(true);
   renderTrophyBadge();
   Sound.buy();
-  toast(`Trophy unlocked: ${t.name} ¬∑ +${t.pts} pts`);
+  toast(`Trophy unlocked: ${t.name} · +${t.pts} pts`);
   if (!$('trophyModal').hidden) renderTrophies();
 }
 function recordResult(st) {
@@ -1888,7 +1888,7 @@ function renderTrophyBadge() { $('trophyCount').textContent = `${progress.trophi
 function renderTrophies() {
   const s = progress.stats, got = progress.trophies.length;
   $('trophySub').textContent = `${got} of ${TROPHIES.length} unlocked. Each trophy pays out points once.`;
-  const lv = LEVEL_ORDER.map(l => `${BOTS[l].label} ${s.levels[l].join('-')}`).join(' ¬∑ ');
+  const lv = LEVEL_ORDER.map(l => `${BOTS[l].label} ${s.levels[l].join('-')}`).join(' · ');
   const items = [
     [`${s.wins}-${s.draws}-${s.losses}`, 'Win-draw-loss vs computer'], [`${s.streak} / ${s.best}`, 'Win streak / best'],
     [`${progress.solved.length}/${PUZZLES.length}`, 'Puzzles solved'], [s.twoP, '2-player games'], [progress.daily.streak, 'Daily streak'],
@@ -1898,7 +1898,7 @@ function renderTrophies() {
   $('trophyGrid').innerHTML = TROPHIES.map(t => {
     const on = progress.trophies.includes(t.id);
     return `<div class="tro${on ? ' got' : ''}"><span class="medal">${icon(on ? 'trophy' : 'lock')}</span>
-      <div><h3>${esc(t.name)}</h3><p>${esc(t.d)}</p><span class="tp">${on ? 'Unlocked ¬∑ ' : ''}+${t.pts} pts</span></div></div>`;
+      <div><h3>${esc(t.name)}</h3><p>${esc(t.d)}</p><span class="tp">${on ? 'Unlocked · ' : ''}+${t.pts} pts</span></div></div>`;
   }).join('');
 }
 function openTrophies() { renderTrophies(); openModal('trophyModal'); }
@@ -2180,7 +2180,7 @@ function renderBoard() {
     ? dangerSquares(G.s, G.human) : null;
   $('bwrap').classList.toggle('review', !live);
   $('livePill').hidden = live;
-  $('livePill').textContent = RP.on ? 'Stop replay' : 'Reviewing ¬∑ back to the game';
+  $('livePill').textContent = RP.on ? 'Stop replay' : 'Reviewing · back to the game';
   const arrows = $('arrows'), ak = live && G.hint ? `${G.hint.from}-${G.hint.to}-${G.flipped}` : '';
   if (arrows._k !== ak) { arrows._k = ak; arrows.innerHTML = G.hint ? arrowSVG(G.hint) : ''; }
   for (let i = 0; i < 64; i++) {
@@ -2216,17 +2216,17 @@ function fillCard(el, c) {
   const turn = !G.result && G.s.turn === c && !(G.demo && G.demo.done);
   const isBot = G.mode === 'cpu' && c !== G.human;
   const name = sideName(c);
-  const tag = name === colorName(c) ? (G.mode === '2p' ? (c === 'w' ? 'Player 1' : 'Player 2') : '') : colorName(c) + (isBot ? ' ¬∑ ' + BOTS[settings.level].label : '');
+  const tag = name === colorName(c) ? (G.mode === '2p' ? (c === 'w' ? 'Player 1' : 'Player 2') : '') : colorName(c) + (isBot ? ' · ' + BOTS[settings.level].label : '');
   let hintBtn = '';
   if (G.mode === 'cpu' && c === G.human && MODES[settings.level].hints > 0 && !G.result) {
-    const left = hintsLeft(), sub = G.hintBusy ? 'thinking‚Ä¶' : left === Infinity ? 'unlimited' : left ? `${left} left` : 'none left';
+    const left = hintsLeft(), sub = G.hintBusy ? 'thinking…' : left === Infinity ? 'unlimited' : left ? `${left} left` : 'none left';
     hintBtn = `<button class="btn hintb" type="button" data-hint${canHint() ? '' : ' disabled'} aria-label="Show a hint, ${sub}">Hint<small>${sub}</small></button>`;
   }
   el.className = 'pcard' + (turn ? ' turn' : '') + (G.thinking && G.s.turn === c ? ' thinking' : '');
   el.innerHTML = `<div class="av">${pieceHTML(c === 'w' ? 'K' : 'k')}</div>
     <div class="pinfo"><div class="pname">${esc(name)}<span class="tag">${tag}</span></div>
     <div class="caps">${caps.map(p => pieceHTML(p)).join('')}${adv > 0 ? `<span class="adv">+${adv}</span>` : ''}</div></div>
-    <span class="think">thinking‚Ä¶</span>${hintBtn}${G.clock ? `<div class="clock" data-c="${c}"></div>` : ''}`;
+    <span class="think">thinking…</span>${hintBtn}${G.clock ? `<div class="clock" data-c="${c}"></div>` : ''}`;
 }
 function renderCards() {
   const bottom = G.flipped ? 'b' : 'w';
@@ -2250,9 +2250,9 @@ function renderMoves() {
     let r = rows[rows.length - 1];
     if (!r || h.color === 'w' || r.n !== h.before.full) { r = { n: h.before.full, w: '', b: '' }; rows.push(r); }
     const cls = 'mv' + (i + 1 === on ? ' cur' + (G.view === null ? '' : ' past') : '');
-    r[h.color] = `<button class="${cls}" type="button" data-ply="${i + 1}" aria-label="Show the position after ${h.before.full}${h.color === 'b' ? '‚Ä¶' : '.'} ${esc(h.san)}">${esc(h.san)}</button>`;
+    r[h.color] = `<button class="${cls}" type="button" data-ply="${i + 1}" aria-label="Show the position after ${h.before.full}${h.color === 'b' ? '…' : '.'} ${esc(h.san)}">${esc(h.san)}</button>`;
   });
-  box.innerHTML = rows.map(r => `<div class="mrow"><span class="n">${r.n}.</span>${r.w || '<span class="mv dim">‚Ä¶</span>'}${r.b || '<span></span>'}</div>`).join('');
+  box.innerHTML = rows.map(r => `<div class="mrow"><span class="n">${r.n}.</span>${r.w || '<span class="mv dim">…</span>'}${r.b || '<span></span>'}</div>`).join('');
   const cur = box.querySelector('.cur');
   if (G.view === null || !cur) box.scrollTop = box.scrollHeight; else cur.scrollIntoView({ block: 'nearest' });
 }
@@ -2262,17 +2262,17 @@ function renderStatus() {
   const check = !G.result && Chess.inCheck(G.s);
   if (G.view !== null) {
     const h = G.view ? G.hist[G.view - 1] : null;
-    const at = h ? `move ${h.before.full}${h.color === 'b' ? '‚Ä¶' : ''} ${h.san}` : 'the start position';
-    t = RP.on ? `${RP.paused ? 'Replay paused' : 'Watching replay'} ¬∑ ${G.view}/${G.hist.length} ¬∑ ${at}` : `Reviewing ${at}`;
+    const at = h ? `move ${h.before.full}${h.color === 'b' ? '…' : ''} ${h.san}` : 'the start position';
+    t = RP.on ? `${RP.paused ? 'Replay paused' : 'Watching replay'} · ${G.view}/${G.hist.length} · ${at}` : `Reviewing ${at}`;
   } else if (G.result) { const e = endingText(G.result); t = G.result.winner ? e.sub : `${e.title}. ${e.sub}`; }
   else if (G.mode === 'demo') {
     const d = DEMOS[G.demo.key];
-    t = (G.demo.done ? 'Demo finished' : G.demo.paused ? 'Paused' : 'Spectating') + ` ¬∑ ${d.name}`;
+    t = (G.demo.done ? 'Demo finished' : G.demo.paused ? 'Paused' : 'Spectating') + ` · ${d.name}`;
   } else if (G.promo) t = 'Choose a piece for your pawn.';
-  else if (G.mode === 'cpu') t = G.s.turn === G.human ? 'Your move' : `${botName()} is thinking‚Ä¶`;
-  else if (G.mode === 'puzzle') t = G.s.turn === G.human ? `Your move ¬∑ mate in ${G.puzzle.left}` : 'The defender is replying‚Ä¶';
+  else if (G.mode === 'cpu') t = G.s.turn === G.human ? 'Your move' : `${botName()} is thinking…`;
+  else if (G.mode === 'puzzle') t = G.s.turn === G.human ? `Your move · mate in ${G.puzzle.left}` : 'The defender is replying…';
   else t = `${colorName(G.s.turn)} to move`;
-  if (check && G.view === null) { t += ' ¬∑ check!'; alert = true; }
+  if (check && G.view === null) { t += ' · check!'; alert = true; }
   const dot = !G.result && G.mode !== 'demo' || (G.demo && !G.demo.done && !G.result) ? `<i class="tdot ${(G.view === null ? G.s : viewPos(G.view)).turn}" aria-hidden="true"></i>` : '';
   el.innerHTML = dot + `<span>${esc(t)}</span>`;
   el.classList.toggle('alert', alert);
@@ -2307,7 +2307,7 @@ function renderControls() {
   const u = $('undoBtn');
   u.disabled = !canUndo();
   const ul = undosLeft();
-  $('undoLbl').textContent = G.mode === 'cpu' && ul !== Infinity && !G.clock ? (ul > 0 ? `Undo ¬∑ ${ul}` : 'No undo') : 'Undo';
+  $('undoLbl').textContent = G.mode === 'cpu' && ul !== Infinity && !G.clock ? (ul > 0 ? `Undo · ${ul}` : 'No undo') : 'Undo';
   u.title = G.clock ? 'Undo is off in timed games' : G.mode === 'cpu' && ul > 0 && ul !== Infinity ? `${ul} takeback${ul > 1 ? 's' : ''} left` : G.mode === 'cpu' && ul <= 0 ? (MODES[settings.level].undos ? 'You have used all your takebacks this game' : `No takebacks in ${BOTS[settings.level].label} mode`) : '';
   $('resignBtn').disabled = !!G.result || G.mode === 'demo';
   const pb = $('pauseBtn');
@@ -2329,7 +2329,7 @@ function renderPuzzlePanel() {
     : `${colorName(G.human)} to move. Find mate in ${pz.n}${solved ? ' (already solved)' : ''}.`;
   const card = `<div class="pz-top"><b>${P.idx + 1}. ${esc(pz.name)}</b><span class="pill">Mate in ${pz.n}</span></div>
     <p>${esc(state)}</p>
-    <div class="pz-prog"><div class="bar"><i style="width:${Math.round(done / PUZZLES.length * 100)}%"></i></div><span>${done} of ${PUZZLES.length} solved ¬∑ +${PUZZLE_PTS[pz.n]} pts, +5 first try</span></div>`;
+    <div class="pz-prog"><div class="bar"><i style="width:${Math.round(done / PUZZLES.length * 100)}%"></i></div><span>${done} of ${PUZZLES.length} solved · +${PUZZLE_PTS[pz.n]} pts, +5 first try</span></div>`;
   if ($('pzCard')._html !== card) $('pzCard').innerHTML = $('pzCard')._html = card;
   const grid = PUZZLES.map((z, i) => `<button type="button" data-i="${i}" class="${progress.solved.includes(z.id) ? 'done' : ''}${z.n > 1 ? ' m2' : ''}"
     aria-current="${i === P.idx}" aria-label="Puzzle ${i + 1}, ${esc(z.name)}, mate in ${z.n}${progress.solved.includes(z.id) ? ', solved' : ''}">${i + 1}</button>`).join('');
@@ -2550,7 +2550,7 @@ function start(data) {
   const bonus = claimDaily();
   if (bonus) {
     renderPoints(true);
-    setTimeout(() => toast(`Daily bonus: +${bonus} pts${progress.daily.streak > 1 ? ` ¬∑ ${progress.daily.streak}-day streak` : ''}`), 600);
+    setTimeout(() => toast(`Daily bonus: +${bonus} pts${progress.daily.streak > 1 ? ` · ${progress.daily.streak}-day streak` : ''}`), 600);
     if (progress.daily.streak >= 3) setTimeout(() => unlock('daily3'), 1400);
   }
   setInterval(tickClock, 100);
