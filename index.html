@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Arena</title>
-<meta name="claude:search" content="A browser chess game for two players on one device or against a computer opponent in Easy, Medium or Hard mode; the mode sets the bot's strength and how many hints and takebacks you get, and Easy mode warns about pieces in danger. It shows legal-move hints, captured pieces, check and checkmate alerts, optional clocks, move history and quick emote chat. Points earned from games buy board colors, pixel, neon and other piece sets, move-hint styles and backgrounds in a shop. A Puzzles mode has 14 verified mate-in-1 and mate-in-2 puzzles with hints. Trophies, win stats and a daily bonus add more ways to earn points. You can step back through the moves of any game, watch a finished game replay move by move, and play in full screen. A spectate mode replays a classic game or lets two bots play.">
+<meta name="claude:search" content="A browser chess game for two players on one device or against a computer opponent in Easy, Medium or Hard mode; the mode sets the bot's strength and how many hints and takebacks you get, and Easy mode warns about pieces in danger. It shows legal-move hints, captured pieces, check and checkmate alerts, optional clocks, move history and quick emote chat. Points earned from games buy board colors, pixel, neon and other piece sets, move-hint styles and backgrounds in a shop, including a winter collection with snowy boards, pieces, snowflake move hints and a falling-snow background, plus piece sets such as modern cones, nuts and bolts, space-age saucers, porcelain and brass and pewter. A Puzzles mode has 14 verified mate-in-1 and mate-in-2 puzzles with hints. Trophies, win stats and a daily bonus add more ways to earn points. You can step back through the moves of any game, watch a finished game replay move by move, and play in full screen. An Online mode lets two people on different devices play each other: one creates a game and shares an 8-character code, the other types it in to join. A spectate mode replays a classic game or lets two bots play.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
@@ -25,8 +25,18 @@ h1,h2,h3{line-height:1.1}
 [data-bg=sunset]{background:radial-gradient(520px 300px at 50% 105%,rgba(255,230,150,.55),transparent 70%),linear-gradient(#ffb06a 0%,#f07a62 40%,#c24e5e 75%,#5c2430 100%)}
 [data-bg=ocean]{background:radial-gradient(900px 480px at 50% -10%,rgba(150,235,255,.35),transparent 60%),repeating-radial-gradient(circle at 50% 120%,rgba(255,255,255,.045) 0 2px,transparent 2px 38px),linear-gradient(#11657f,#082a40)}
 [data-bg=stars]{background:radial-gradient(1.5px 1.5px at 25px 35px,#fff 50%,transparent),radial-gradient(1px 1px at 140px 90px,#dfe8ff 50%,transparent),radial-gradient(1.2px 1.2px at 80px 160px,#fff 50%,transparent),radial-gradient(1px 1px at 190px 20px,#fff 50%,transparent),radial-gradient(700px 420px at 80% 10%,rgba(120,140,255,.22),transparent 65%),radial-gradient(500px 360px at 10% 90%,rgba(80,200,255,.12),transparent 65%),#0a0f1f;background-size:210px 210px,240px 240px,170px 170px,260px 260px,auto,auto,auto}
+[data-bg=snow]{background:radial-gradient(circle,rgba(255,255,255,.85) 0 1.4px,transparent 2px) 0 0/90px 110px,radial-gradient(circle,rgba(255,255,255,.55) 0 1px,transparent 1.6px) 37px 52px/70px 80px,radial-gradient(circle,rgba(255,255,255,.7) 0 2.2px,transparent 2.8px) 15px 30px/160px 140px,radial-gradient(140% 34% at 25% 108%,#eef6fc 0 55%,transparent 56%),radial-gradient(120% 30% at 85% 112%,#d6e7f4 0 55%,transparent 56%),linear-gradient(#0f1d38,#243f68 55%,#5b7fa8)}
 [data-bg=marble]{background:repeating-linear-gradient(118deg,transparent 0 60px,rgba(90,90,100,.08) 60px 62px,transparent 62px 140px),repeating-linear-gradient(32deg,transparent 0 90px,rgba(120,110,100,.07) 90px 91px,transparent 91px 170px),linear-gradient(135deg,#ece8e2,#c9c3bb)}
 body[data-bg]{background-attachment:fixed}
+/* Falling snow for the Snowfall background: two tiled layers, each moved exactly one tile so the loop is seamless */
+.snowfx{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+body[data-bg=snow] .snowfx{display:block}
+.snowfx::before,.snowfx::after{content:"";position:absolute;left:0;right:0;top:-240px;bottom:0;will-change:transform}
+.snowfx::before{background:radial-gradient(circle,rgba(255,255,255,.9) 0 1.6px,transparent 2.2px) 0 0/120px 120px,radial-gradient(circle,rgba(255,255,255,.6) 0 1.1px,transparent 1.7px) 60px 40px/120px 120px;animation:snowA 7s linear infinite}
+.snowfx::after{background:radial-gradient(circle,rgba(255,255,255,.95) 0 2.4px,transparent 3.1px) 30px 80px/240px 240px,radial-gradient(circle,rgba(255,255,255,.7) 0 1.8px,transparent 2.4px) 170px 10px/240px 240px;animation:snowB 12s linear infinite}
+@keyframes snowA{to{transform:translateY(120px)}}
+@keyframes snowB{to{transform:translateY(240px)}}
+@media (prefers-reduced-motion:reduce){.snowfx::before,.snowfx::after{animation:none}}
 
 /* Header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:12px max(16px,3vw);background:rgba(12,8,5,.62);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);position:relative;z-index:2}
@@ -43,7 +53,7 @@ h1{margin:0;font-size:clamp(26px,3.2vw,34px);font-weight:800;letter-spacing:-.01
 @keyframes bump{30%{transform:scale(1.15)}}
 
 /* Layout */
-.layout{display:grid;gap:16px;padding:16px max(16px,3vw) 28px;max-width:1440px;margin:0 auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"arena" "controls" "side"}
+.layout{position:relative;z-index:1;display:grid;gap:16px;padding:16px max(16px,3vw) 28px;max-width:1440px;margin:0 auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"arena" "controls" "side"}
 .arena{grid-area:arena}.controls{grid-area:controls}.side{grid-area:side}
 @media(min-width:880px){.layout{grid-template-columns:minmax(0,1fr) 310px;grid-template-areas:"arena side" "controls side";align-items:start}}
 @media(min-width:1180px){.layout{grid-template-columns:296px minmax(0,1fr) 320px;grid-template-areas:"controls arena side"}}
@@ -89,6 +99,26 @@ select{font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px s
 .modes button:hover{background:rgba(255,255,255,.1)}
 .modes button[aria-pressed=true]{background:var(--acc);border-color:transparent;color:var(--acc-ink)}
 .modes .ic{width:20px;height:20px}
+.modes button:last-child:nth-child(odd){grid-column:1/-1}
+/* Online */
+.ol-p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--mute)}
+.btn.wide{width:100%;margin-top:10px}
+.ol-or{display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ol-or::before,.ol-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.ol-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ol-join input{min-height:44px;width:100%;min-width:0;border-radius:10px;border:1px solid var(--line);background:#1a120d;color:var(--ink);padding:0 12px;font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.ol-join input::placeholder{font:600 15px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute)}
+.ol-join input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.ol-card{padding:12px;border-radius:12px;background:rgba(0,0,0,.25)}
+.ol-lbl{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.ol-code{font:800 clamp(22px,7vw,30px)/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;margin:6px 0 12px;color:var(--ink);user-select:all;overflow-wrap:anywhere}
+.ol-state{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;line-height:1.35}
+.ol-state .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#8a7f75}
+.ol-state .dot.on{background:#3ecf8e}
+.ol-state .dot.wait{background:#f6c744;animation:olPulse 1.2s ease-in-out infinite}
+@keyframes olPulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.ol-state .dot.wait{animation:none}}
+.ol-err{margin:10px 0 0;color:#ff9b8a;font-size:14px;line-height:1.35}
 .badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(246,199,68,.2);color:var(--gold);font-size:12px;font-weight:800}
 .btn.icon{width:44px;padding:0}
 .pz-card{padding:12px;border-radius:12px;background:rgba(0,0,0,.25)}
@@ -170,6 +200,8 @@ select{font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px s
 .hl-pulse .tgt.cap::after{background:radial-gradient(circle,transparent 0 58%,rgba(60,170,255,.9) 60% 70%,transparent 72%)}
 @keyframes pulse{50%{transform:scale(1.4);opacity:.6}}
 .hl-stars .tgt::after{content:"\2726";display:grid;place-items:center;color:#ffd84a;font-size:calc(var(--sz)*.42);line-height:1;text-shadow:0 0 6px rgba(255,190,0,.9)}
+.hl-snow .tgt::after{content:"\2744\FE0E";display:grid;place-items:center;color:#fff;font-size:calc(var(--sz)*.36);line-height:1;background:radial-gradient(circle,rgba(28,104,170,.78) 0 24%,rgba(28,104,170,.3) 26%,transparent 31%);text-shadow:0 0 3px rgba(10,50,90,.8)}
+.hl-snow .tgt.cap::after{content:"";inset:5%;border-radius:50%;box-shadow:inset 0 0 0 calc(var(--sz)*.06) rgba(200,236,255,.95),inset 0 0 calc(var(--sz)*.22) rgba(120,200,255,.75)}
 .hl-stars .tgt.cap::after{color:#ff7a6e;text-shadow:0 0 6px rgba(255,60,40,.9);place-items:start end;padding:4% 6%;font-size:calc(var(--sz)*.3)}
 
 /* Piece styles (shop items). --sz is the square size. */
@@ -273,6 +305,11 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
 .item.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .pv{height:104px;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.28);overflow:hidden}
 .iname{font-weight:700;font-size:16px}
+.wbadge{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:2px 8px 2px 6px;border-radius:999px;background:rgba(140,205,255,.16);color:#bfe3ff;font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:2px}
+.wbadge .ic{width:12px;height:12px}
+.item.winter{border-color:rgba(140,205,255,.35);background:linear-gradient(rgba(140,205,255,.07),rgba(255,255,255,.03))}
+.winter-note{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border-radius:12px;background:rgba(140,205,255,.12);color:#d9efff;font-size:14px;line-height:1.35}
+.winter-note .ic{flex:none;width:22px;height:22px;color:#bfe3ff}
 .idesc{margin:0;color:var(--mute);font-size:14px;line-height:1.35;flex:1}
 .ifoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
 .price{font-weight:700;font-size:14px;color:var(--gold)}
@@ -318,6 +355,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
 </style>
 </head>
 <body data-bg="club">
+<div class="snowfx" aria-hidden="true"></div>
 <header class="top">
   <div class="brand">
     <span class="logo" id="logo" aria-hidden="true"></span>
@@ -341,6 +379,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
       <h2 class="sec-h" id="setupH">Play</h2>
       <div class="modes" id="modeSeg" role="group" aria-labelledby="setupH">
         <button type="button" data-v="cpu" data-ic="bot">Computer</button>
+        <button type="button" data-v="online" data-ic="globe">Online</button>
         <button type="button" data-v="2p" data-ic="users">2 players</button>
         <button type="button" data-v="puzzle" data-ic="target">Puzzles</button>
         <button type="button" data-v="demo" data-ic="eye">Spectate</button>
@@ -368,6 +407,34 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
         <button class="btn" id="pzRetry" type="button" data-ic="undo">Retry</button>
         <button class="btn primary" id="pzNext" type="button" data-ic="next">Next</button>
       </div>
+    </div>
+    <div class="sec opts" id="onlineOpts">
+      <h2 class="sec-h">Online</h2>
+      <div id="olLobby">
+        <p class="ol-p">Play a friend on another device. One of you creates a game and shares its 8-character code, and the other types it in.</p>
+        <label for="olSide">You play
+          <select id="olSide"><option value="r">Random color</option><option value="w">White</option><option value="b">Black</option></select>
+        </label>
+        <button class="btn primary wide" id="olCreate" type="button" data-ic="plus"><span id="olCreateLbl">Create game</span></button>
+        <div class="ol-or"><span>or join with a code</span></div>
+        <form class="ol-join" id="olJoinForm" autocomplete="off">
+          <input id="olCode" type="text" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="8-character code" aria-label="Game code from your friend">
+          <button class="btn" id="olJoin" type="submit">Join</button>
+        </form>
+      </div>
+      <div id="olRoom" hidden>
+        <div class="ol-card">
+          <span class="ol-lbl">Game code</span>
+          <div class="ol-code" id="olCodeShow"></div>
+          <div class="pair" id="olShare">
+            <button class="btn" id="olCopy" type="button" data-ic="copy">Copy code</button>
+            <button class="btn" id="olLink" type="button" data-ic="link">Copy link</button>
+          </div>
+          <p class="ol-state" id="olState" role="status"></p>
+        </div>
+        <button class="btn wide" id="olLeave" type="button" data-ic="exit"><span id="olLeaveLbl">Leave game</span></button>
+      </div>
+      <p class="ol-err" id="olErr" role="alert" hidden></p>
     </div>
     <div class="sec opts" id="demoOpts">
       <h2 class="sec-h">Spectate</h2>
@@ -963,6 +1030,13 @@ const AI = (() => {
 const CATALOG = {
   board: [
     { id: 'classic', name: 'Classic wood', price: 0, d: 'Maple and walnut, the club standard.', lt: '#f0d9b5', dk: '#b58863', frame: '#5b3b22' },
+    { id: 'candycane', name: 'Candy cane', price: 90, winter: true, d: 'Peppermint stripes for the holidays.', lt: '#fff6f4',
+      dk: 'repeating-linear-gradient(45deg,#cf2638 0 5px,#e4596a 5px 10px)', ltc: '#fff6f4', dkc: '#c41f31', frame: '#7c1420' },
+    { id: 'pine', name: 'Pine & snow', price: 110, winter: true, d: 'Fresh snow and evergreen, framed in cabin logs.',
+      lt: 'radial-gradient(circle at 30% 25%,#ffffff,#eaf1f4 75%)', dk: 'linear-gradient(160deg,#41805a,#2a5e40)', ltc: '#f3f7f8', dkc: '#2f6a49', frame: '#5b3a1f' },
+    { id: 'frozen', name: 'Frozen lake', price: 130, winter: true, d: 'Clear ice over deep water, with frost cracks.', lt: 'linear-gradient(135deg,#ffffff,#d9eaf6)',
+      dk: 'linear-gradient(118deg,transparent 44%,rgba(255,255,255,.55) 45% 46.5%,transparent 47.5%),linear-gradient(38deg,transparent 62%,rgba(255,255,255,.4) 63% 64%,transparent 65%),linear-gradient(160deg,#8fc1e3,#5b93c2)',
+      ltc: '#eef6fb', dkc: '#3f74a3', frame: '#1f3d5e' },
     { id: 'mint', name: 'Mint chip', price: 50, d: 'Fresh pastel green, gentle on long games.', lt: '#eef8f0', dk: '#8cc7a6', frame: '#2e5e47' },
     { id: 'green', name: 'Tournament green', price: 60, d: 'The roll-up board from every weekend open.', lt: '#eeeed2', dk: '#769656', frame: '#34492a' },
     { id: 'graphite', name: 'Graphite', price: 70, d: 'Clean greyscale with no distractions.', lt: '#dcdcdc', dk: '#6f7378', frame: '#202225' },
@@ -988,6 +1062,7 @@ const CATALOG = {
   ],
   pieces: [
     { id: 'classic', name: 'Classic Staunton', price: 0, d: 'Crisp ivory and ebony symbols.' },
+    { id: 'snowcap', name: 'Snowcapped', price: 120, winter: true, d: 'Frosted ice against midnight pine, with fresh snow on top.' },
     { id: 'diagram', name: 'Book diagram', price: 60, d: 'Printed-ink pieces, like a chess book.' },
     { id: 'lcd', name: 'Pocket LCD', price: 80, d: 'Dot-matrix sprites from a handheld screen.' },
     { id: 'tokens', name: 'Coin tokens', price: 90, d: 'Chunky discs, like a pub board game.' },
@@ -996,11 +1071,17 @@ const CATALOG = {
     { id: 'wood', name: 'Carved wood', price: 120, d: 'Boxwood against rosewood, grain and all.' },
     { id: 'neon', name: 'Neon glow', price: 130, d: 'Cyan against magenta light tubes.' },
     { id: 'vector', name: 'Studio vector', price: 140, d: 'Hand-drawn vector set that looks the same on every device.' },
+    { id: 'cones', name: 'Modern cones', price: 150, d: 'Lathe-turned maple and walnut cones, minimal and modern.' },
+    { id: 'hardware', name: 'Nuts & bolts', price: 160, d: 'Built from the toolbox: steel against brass hardware.' },
     { id: 'gilded', name: 'Gilded royals', price: 170, d: 'Gold against brushed steel.' },
+    { id: 'saucer', name: 'Space age', price: 175, d: 'Flying-saucer shapes in mint and brick red.' },
+    { id: 'porcelain', name: 'Porcelain', price: 185, d: 'Glossy white and black china, with a tall tournament shape.' },
     { id: 'crystal', name: 'Crystal glass', price: 190, d: 'Clear ice against smoked glass.' },
+    { id: 'metal', name: 'Brass & pewter', price: 200, d: 'Polished brass against dark pewter, cast metal weight.' },
   ],
   hl: [
     { id: 'dots', name: 'Classic dots', price: 0, d: 'Dots for moves, corner marks for captures.' },
+    { id: 'snow', name: 'Snowflakes', price: 60, winter: true, d: 'A snowflake on every legal square, frost rings for captures.' },
     { id: 'glow', name: 'Emerald glow', price: 40, d: 'Squares light up from the edges.' },
     { id: 'frame', name: 'Gold frame', price: 50, d: 'Framed targets, red for captures.' },
     { id: 'pulse', name: 'Pulse rings', price: 70, d: 'Breathing markers that invite a move.' },
@@ -1008,6 +1089,7 @@ const CATALOG = {
   ],
   bg: [
     { id: 'club', name: 'Club room', price: 0, d: 'Lamplight over a walnut table.' },
+    { id: 'snow', name: 'Snowfall', price: 100, winter: true, d: 'A winter night with snow drifting down.' },
     { id: 'park', name: 'Park table', price: 60, d: 'Dappled sun on the lawn.' },
     { id: 'sunset', name: 'Sunset terrace', price: 80, d: 'A warm evening sky.' },
     { id: 'ocean', name: 'Ocean deck', price: 90, d: 'Light rippling through deep water.' },
@@ -1048,6 +1130,8 @@ const EMOTES = [
   { e: '😂', t: '', r: ['Ha!', '😂'] },
   { e: '😱', t: '', r: ['Mwahaha.', '😈'] },
   { e: '😎', t: '', r: ['Cool as a castle.', '😎'] },
+  { e: '❄️', t: 'Brrr!', r: ['That move was ice cold.', '🥶'] },
+  { e: '☃️', t: 'Snow day', r: ['Snowball fight after this game?', '☃️'] },
 ];
 const BOTS = { easy: { name: 'Pebble', label: 'Easy' }, medium: { name: 'Gambit', label: 'Medium' }, hard: { name: 'Zugzwang', label: 'Hard' } };
 const LEVEL_ORDER = ['easy', 'medium', 'hard'];
@@ -1083,6 +1167,11 @@ const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   play: '<path d="M7.5 4.8v14.4L19 12z"/>',
+  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.6L12 7l2.5-2.4M9.5 19.4L12 17l2.5 2.4M5.5 11.2l1.3-2.9-3-.9M18.5 12.8l-1.3 2.9 3 .9M5.5 12.8l1.3 2.9-3 .9M18.5 11.2l-1.3-2.9 3-.9"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  exit: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
   pause: '<path d="M8.5 5v14M15.5 5v14"/>',
   expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   shrink: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
@@ -1160,7 +1249,7 @@ const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: keep going in memory */ } },
 };
-const DEF_SETTINGS = { sound: true, hints: true, coords: true, mode: 'cpu', level: 'medium', side: 'w', timer: 'off', demo: 'opera', speed: 'normal', puzzle: 0, replay: 'normal' };
+const DEF_SETTINGS = { sound: true, hints: true, coords: true, mode: 'cpu', level: 'medium', side: 'w', timer: 'off', demo: 'opera', speed: 'normal', puzzle: 0, replay: 'normal', olSide: 'r' };
 const START_POINTS = 150;
 
 let settings, shop, progress;
@@ -1169,13 +1258,14 @@ const cells = [];
 const G = { s: null, hist: [], keys: [], legal: [], result: null, sel: null, flipped: false, mode: 'cpu', human: 'w',
   minLevel: 'medium', undos: 0, thinking: false, cpuTimer: 0, demoTimer: 0, demo: null, gameId: 0, clock: null,
   promo: null, rewarded: false, lastRewards: [], quiet: false, hint: null, hintsUsed: 0, hintBusy: false,
-  puzzle: null, view: null, anim: null, noAnim: false };
+  puzzle: null, view: null, anim: null, noAnim: false, netLeft: null };
 
 function loadSettings(raw) {
   const s = { ...DEF_SETTINGS };
   if (raw && typeof raw === 'object') {
     for (const k of ['sound', 'hints', 'coords']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
-    if (['2p', 'cpu', 'demo', 'puzzle'].includes(raw.mode)) s.mode = raw.mode;
+    if (['2p', 'cpu', 'demo', 'puzzle', 'online'].includes(raw.mode)) s.mode = raw.mode;
+    if (['w', 'b', 'r'].includes(raw.olSide)) s.olSide = raw.olSide;
     if (Number.isInteger(raw.puzzle) && raw.puzzle >= 0 && raw.puzzle < PUZZLES.length) s.puzzle = raw.puzzle;
     if (has(BOTS, raw.level)) s.level = raw.level;
     if (['w', 'b', 'r'].includes(raw.side)) s.side = raw.side;
@@ -1209,7 +1299,7 @@ function loadShop(raw) {
 // Trophies, stats, solved puzzles and the daily bonus.
 function freshProgress() {
   return { solved: [], trophies: [], daily: { last: '', streak: 0 },
-           stats: { games: 0, wins: 0, draws: 0, losses: 0, streak: 0, best: 0, twoP: 0, levels: { easy: [0, 0, 0], medium: [0, 0, 0], hard: [0, 0, 0] } } };
+           stats: { games: 0, wins: 0, draws: 0, losses: 0, streak: 0, best: 0, twoP: 0, online: [0, 0, 0], levels: { easy: [0, 0, 0], medium: [0, 0, 0], hard: [0, 0, 0] } } };
 }
 function loadProgress(raw) {
   const p = freshProgress();
@@ -1226,6 +1316,7 @@ function loadProgress(raw) {
   if (st && typeof st === 'object') {
     for (const k of ['games', 'wins', 'draws', 'losses', 'streak', 'best', 'twoP']) p.stats[k] = nat(st[k]);
     for (const lv of LEVEL_ORDER) if (st.levels && Array.isArray(st.levels[lv])) p.stats.levels[lv] = [0, 1, 2].map(i => nat(st.levels[lv][i]));
+    if (Array.isArray(st.online)) p.stats.online = [0, 1, 2].map(i => nat(st.online[i]));
   }
   return p;
 }
@@ -1305,8 +1396,97 @@ function vectorSVG(t, c) {
   }
   return pixCache.get(key);
 }
+// Shaded SVG sets. Gradients live once in a hidden <svg> (PIECE_DEFS) so every piece can share them.
+const PIECE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="cnW" x1="0" x2="1"><stop offset="0" stop-color="#d4aa68"/><stop offset=".38" stop-color="#fbe8c2"/><stop offset=".72" stop-color="#e6c48c"/><stop offset="1" stop-color="#ba8b4c"/></linearGradient>
+<linearGradient id="cnB" x1="0" x2="1"><stop offset="0" stop-color="#4c2312"/><stop offset=".38" stop-color="#a1603a"/><stop offset=".72" stop-color="#6e381c"/><stop offset="1" stop-color="#3f1c0d"/></linearGradient>
+<linearGradient id="hwW" x1="0" x2="1"><stop offset="0" stop-color="#7d8792"/><stop offset=".35" stop-color="#f7f9fb"/><stop offset=".62" stop-color="#c3cad2"/><stop offset="1" stop-color="#6a737d"/></linearGradient>
+<linearGradient id="hwB" x1="0" x2="1"><stop offset="0" stop-color="#6b4509"/><stop offset=".35" stop-color="#eec56a"/><stop offset=".62" stop-color="#b98624"/><stop offset="1" stop-color="#5c3b07"/></linearGradient>
+<linearGradient id="mtW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e7b244"/><stop offset="1" stop-color="#8f5f12"/></linearGradient>
+<linearGradient id="mtB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9bfc9"/><stop offset=".45" stop-color="#5f6776"/><stop offset="1" stop-color="#22262e"/></linearGradient>
+<linearGradient id="scW" x1="0" x2="1"><stop offset="0" stop-color="#5fb593"/><stop offset=".38" stop-color="#d4f6e8"/><stop offset=".7" stop-color="#90d9bc"/><stop offset="1" stop-color="#4a9c7d"/></linearGradient>
+<linearGradient id="scB" x1="0" x2="1"><stop offset="0" stop-color="#4f1209"/><stop offset=".38" stop-color="#b9472c"/><stop offset=".7" stop-color="#7f2817"/><stop offset="1" stop-color="#3f0e07"/></linearGradient>
+<radialGradient id="pcW" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eceff3"/><stop offset="1" stop-color="#b6bcc6"/></radialGradient>
+<radialGradient id="pcB" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#7a8292"/><stop offset=".4" stop-color="#2b2f38"/><stop offset="1" stop-color="#0b0c10"/></radialGradient>
+<linearGradient id="fzW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dcefff"/><stop offset="1" stop-color="#a3cbea"/></linearGradient>
+<linearGradient id="fzB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7088"/><stop offset=".55" stop-color="#1c4255"/><stop offset="1" stop-color="#0b2230"/></linearGradient>
+</defs></svg>`;
+// Modern cones (lathe-turned wood): pawns and bishops are cones, rooks and royals are hourglasses.
+const CONE_BASE = '<rect x="11" y="37" width="23" height="4" rx="2"/><rect x="13.5" y="34.6" width="18" height="3" rx="1.5"/>';
+const CONE = {
+  p: '<rect x="13" y="37" width="19" height="4" rx="2"/><rect x="15" y="34.8" width="15" height="2.8" rx="1.4"/><path d="M22.5 16.5L28.6 35.2H16.4Z"/>',
+  b: CONE_BASE + '<path d="M22.5 7.5L29 34.9H16Z"/><circle cx="22.5" cy="6.6" r="1.9"/>',
+  r: CONE_BASE + '<path d="M15.8 34.9L20.7 22.8L15.4 13.4H29.6L24.3 22.8L29.2 34.9Z"/><rect x="14.4" y="10.8" width="16.2" height="3.2" rx="1.4"/><ellipse cx="22.5" cy="12.2" rx="5.6" ry=".9" fill="{a}" stroke="none"/>',
+  n: CONE_BASE + '<path d="M16.3 34.9V22.4H21.6V19.6H16.3V16.5C16.3 11 19.6 8.2 23.6 8.2C27.4 8.2 29.4 10.9 29.4 14.6V34.9Z"/><circle cx="21.2" cy="13.4" r="1.15" fill="{a}" stroke="none"/>',
+  q: CONE_BASE + '<path d="M16.2 34.9L20.9 20.8L16 8.6H29L24.1 20.8L28.8 34.9Z"/><rect x="15" y="6" width="15" height="3.1" rx="1.4"/><circle cx="22.5" cy="3.8" r="2.3"/>',
+  k: CONE_BASE + '<path d="M16.2 34.9L20.9 21.8L16.2 11.6H28.8L24.1 21.8L28.8 34.9Z"/><rect x="15.2" y="9.4" width="14.6" height="2.8" rx="1.3"/><rect x="21.2" y="5.6" width="2.6" height="4"/><path d="M19.4 6.2H25.6V4.4H23.8V2.2H21.2V4.4H19.4Z"/>',
+};
+// Nuts & bolts: every piece is a threaded bolt on a washer; the top hardware tells them apart.
+const HW_BASE = '<rect x="10" y="38" width="25" height="3" rx="1.5"/><path d="M14.5 38V33.4H30.5V38Z"/><path d="M19.8 33.6V37.8M25.2 33.6V37.8" fill="none" stroke="{a}" stroke-width=".9"/>';
+function hwShaft(y) {
+  let d = '';
+  for (let k = y + 1.5; k < 33.4; k += 2) d += `M19.2 ${k}h6.6`;
+  return `<rect x="19.2" y="${y}" width="6.6" height="${(33.4 - y).toFixed(1)}"/><path d="${d}" fill="none" stroke="{a}" stroke-width=".9"/>`;
+}
+const HW = {
+  p: HW_BASE + hwShaft(26) + '<path d="M16 26.4V20.6H29V26.4Z"/><path d="M20.3 20.8V26.2M24.7 20.8V26.2" fill="none" stroke="{a}" stroke-width=".9"/>',
+  r: HW_BASE + hwShaft(21) + '<rect x="11.5" y="18.8" width="22" height="2.6" rx="1.3"/><rect x="13.5" y="9.5" width="18" height="9.3" rx="1"/><path d="M13.7 12.2H31.3" fill="none" stroke="{a}" stroke-width=".8"/>',
+  n: HW_BASE + hwShaft(22) + '<path d="M19.8 22.4V19.4H25.2V22.4Z"/><path fill-rule="evenodd" d="M22.5 4.6A7.6 7.6 0 1 1 22.49 4.6ZM22.5 8.4A3.8 3.8 0 1 0 22.51 8.4Z"/>',
+  b: HW_BASE + hwShaft(16) + '<path d="M16.6 16.4V11.4H28.4V16.4Z"/><path d="M20.5 11.6V16.2M24.5 11.6V16.2" fill="none" stroke="{a}" stroke-width=".9"/><path d="M17.4 11.4C17.4 7 19.6 4.3 22.5 3.6C25.4 4.3 27.6 7 27.6 11.4Z"/>',
+  q: HW_BASE + hwShaft(14) + '<rect x="18.3" y="9.4" width="8.4" height="5.6" rx="1"/><path d="M18.3 14.2C13.6 13.8 10.2 10.2 9.6 5.4C13.4 5.9 16.6 8 18.3 10.6Z"/><path d="M26.7 14.2C31.4 13.8 34.8 10.2 35.4 5.4C31.6 5.9 28.4 8 26.7 10.6Z"/>',
+  k: HW_BASE + hwShaft(18) + '<rect x="18.3" y="13" width="8.4" height="5.4" rx="1"/><path d="M18.3 17.6C14 17.2 11 14 10.4 9.8C13.8 10.3 16.6 12.2 18.3 14.4Z"/><path d="M26.7 17.6C31 17.2 34 14 34.6 9.8C31.2 10.3 28.4 12.2 26.7 14.4Z"/><path d="M17.8 13V8.2H27.2V13Z"/><path d="M21 8.4V12.8M24 8.4V12.8" fill="none" stroke="{a}" stroke-width=".9"/><path d="M21.3 8.2V6H19.4V3.8H21.3V1.6H23.7V3.8H25.6V6H23.7V8.2Z"/>',
+};
+// Tall tournament Staunton, shared by the metal, porcelain and snow sets.
+const STN_BASE = '<path d="M9.5 41H35.5V39.6C35.5 38 34.3 37 32.7 37H12.3C10.7 37 9.5 38 9.5 39.6Z"/><path d="M12 37C12 35.2 13.6 34 15.6 34H29.4C31.4 34 33 35.2 33 37Z"/>';
+const STN = {
+  p: STN_BASE + '<path d="M17.4 34C19.4 30.4 20 27.4 20.2 24.4H24.8C25 27.4 25.6 30.4 27.6 34Z"/><rect x="17.2" y="22.2" width="10.6" height="2.5" rx="1.25"/><circle cx="22.5" cy="16.9" r="5.4"/>',
+  r: STN_BASE + '<path d="M14.6 34L16.3 17.4H28.7L30.4 34Z"/><rect x="14.2" y="15" width="16.6" height="2.7" rx="1"/><path d="M14.6 15V7.6H18.2V10.3H21V7.6H24V10.3H26.8V7.6H30.4V15Z"/>',
+  n: STN_BASE + '<path d="M14.6 34C14.6 29.2 16.6 25.6 20.6 23.1C16.9 24.7 13.1 24.4 11.1 21.7C9.8 19.9 10.3 17.7 12.1 16.6C13.7 13.7 15.7 11.3 17.7 9.5L17.4 5.1L20.7 8.1L23.3 5.1L24.3 9.1C31.3 10.3 34.9 17.6 33.1 34Z"/><circle cx="17.7" cy="14.1" r="1.3" fill="{a}" stroke="none"/><path d="M25.8 12.6C30 15.8 31 23.6 30 31.5" fill="none" stroke="{a}" stroke-width="1.1" stroke-linecap="round"/>',
+  b: STN_BASE + '<path d="M17 34C19.5 30.4 20 26.4 20.3 22.9H24.7C25 26.4 25.5 30.4 28 34Z"/><rect x="16.4" y="20.7" width="12.2" height="2.5" rx="1.25"/><path d="M22.5 6.8C17 10.3 15.5 15.3 18 20.7H27C29.5 15.3 28 10.3 22.5 6.8Z"/><path d="M25.3 10.8L21.5 15.8" fill="none" stroke="{a}" stroke-width="1.4" stroke-linecap="round"/><circle cx="22.5" cy="5.3" r="2.1"/>',
+  q: STN_BASE + '<path d="M15.6 34C18.6 30.4 19.6 25.8 19.9 21.4H25.1C25.4 25.8 26.4 30.4 29.4 34Z"/><rect x="15.4" y="19.2" width="14.2" height="2.5" rx="1.25"/><path d="M15.9 19.2L13.3 10L17.3 14.2L18 8.4L20.7 13.5L22.5 7.2L24.3 13.5L27 8.4L27.7 14.2L31.7 10L29.1 19.2Z"/><circle cx="13.3" cy="9.4" r="1.5"/><circle cx="18" cy="7.8" r="1.5"/><circle cx="22.5" cy="6.5" r="1.6"/><circle cx="27" cy="7.8" r="1.5"/><circle cx="31.7" cy="9.4" r="1.5"/>',
+  k: STN_BASE + '<path d="M15.6 34C18.6 30.4 19.6 25.4 19.9 20.4H25.1C25.4 25.4 26.4 30.4 29.4 34Z"/><rect x="15.4" y="18.2" width="14.2" height="2.5" rx="1.25"/><path d="M16.1 18.2C14.6 14.7 15.6 11.2 18.1 10.2H26.9C29.4 11.2 30.4 14.7 28.9 18.2Z"/><rect x="17.6" y="8.4" width="9.8" height="2.2" rx="1"/><path d="M21.2 8.4V6.4H19V3.9H21.2V1.6H23.8V3.9H26V6.4H23.8V8.4Z"/>',
+};
+// Fresh snow sitting on top of each Staunton shape.
+const SNOWCAP = {
+  p: '<path d="M17.5 15.6C17.6 12.4 19.8 10.9 22.5 10.9S27.4 12.4 27.5 15.6C26.4 14.7 25.6 16.1 24.4 15.1C23.3 16.3 22 14.8 20.9 15.8C19.8 14.7 18.6 16.3 17.5 15.6Z"/>',
+  r: '<path d="M14.1 8.9C14.2 6.6 18.6 6.6 18.7 8.9C17.3 9.9 15.5 9.9 14.1 8.9ZM20.5 8.9C20.6 6.6 24.5 6.6 24.6 8.9C23.2 9.9 21.9 9.9 20.5 8.9ZM26.3 8.9C26.4 6.6 30.8 6.6 30.9 8.9C29.5 9.9 27.7 9.9 26.3 8.9Z"/>',
+  n: '<path d="M16.4 10.4C17.6 7.2 20.4 6.6 23.6 8.2C26.6 8.6 29 10 30.6 12.4C29.2 12 28.2 12.8 27 11.9C25.8 12.9 24.6 11.6 23.4 12.3C22.2 11.2 21 12.2 19.9 11.4C18.8 12.2 17.4 11.4 16.4 10.4Z"/>',
+  b: '<path d="M19.6 10.2C19.9 6.8 21.1 4.4 22.5 3.1C23.9 4.4 25.1 6.8 25.4 10.2C24.5 9.4 23.8 10.6 22.9 9.8C22 10.8 20.6 9.5 19.6 10.2Z"/>',
+  q: '<path d="M17.4 9.8C18.2 6.4 20.4 4.9 22.5 4.9S26.8 6.4 27.6 9.8C26.4 9 25.4 10.3 24.2 9.4C23.2 10.4 21.9 9.3 20.8 10.1C19.7 9.1 18.5 10.4 17.4 9.8Z"/>',
+  k: '<path d="M19.6 4.4C19.9 2 21.1 .9 22.5 .9S25.1 2 25.4 4.4C24.5 3.8 23.8 4.8 22.9 4.1C22 5 20.7 3.8 19.6 4.4Z"/><path d="M17.2 9.4C17.6 8 27.4 8 27.8 9.4C26.6 10.2 25.4 9.5 24.2 10.2C23 9.4 21.8 10.3 20.6 9.6C19.4 10.3 18.2 9.6 17.2 9.4Z"/>',
+};
+// Space age: saucer discs on spindles, with a bright tip in the other side's color.
+const SC_BASE = '<path d="M9.5 40.8C9.5 38 15.3 36.4 22.5 36.4C29.7 36.4 35.5 38 35.5 40.8Z"/>';
+const SAUCER = {
+  p: SC_BASE + '<path d="M17.2 36.6C18.6 31.6 20 28.4 20.6 25.4H24.4C25 28.4 26.4 31.6 27.8 36.6Z"/><ellipse cx="22.5" cy="25" rx="6.8" ry="1.9"/><circle cx="22.5" cy="20.8" r="2.7" fill="{t}"/>',
+  r: SC_BASE + '<path d="M16.8 36.6L18.6 20.6H26.4L28.2 36.6Z"/><ellipse cx="22.5" cy="19.8" rx="10.5" ry="2.5"/><rect x="18.4" y="11.6" width="8.2" height="7.2" rx="1.2"/><rect x="20.3" y="8.6" width="4.4" height="3.2" rx="1" fill="{t}"/>',
+  n: SC_BASE + '<path d="M18.4 36.6C19.8 30.6 20.4 27 20.7 22.4H24.3C24.6 27 25.2 30.6 26.6 36.6Z"/><ellipse cx="22.5" cy="19" rx="10.5" ry="3" transform="rotate(-24 22.5 19)"/><path d="M17.6 19.6C16.9 15.4 19.3 12.3 22.9 12.2C25.1 12.2 26.6 13.2 27.3 14.9Z"/><circle cx="16" cy="12.6" r="2.4" fill="{t}"/>',
+  b: SC_BASE + '<path d="M18 36.6L22.5 9.6L27 36.6Z"/><ellipse cx="22.5" cy="21.5" rx="7.6" ry="2"/><circle cx="22.5" cy="8.2" r="2.3" fill="{t}"/>',
+  q: SC_BASE + '<path d="M17.6 36.6C20 30.4 20.6 24.4 20.8 12.4H24.2C24.4 24.4 25 30.4 27.4 36.6Z"/><ellipse cx="22.5" cy="23.5" rx="12.2" ry="3"/><ellipse cx="22.5" cy="12.6" rx="7.2" ry="2"/><circle cx="22.5" cy="8.8" r="2.7" fill="{t}"/>',
+  k: SC_BASE + '<path d="M17.6 36.6C20 30.4 20.6 25 20.8 14H24.2C24.4 25 25 30.4 27.4 36.6Z"/><ellipse cx="22.5" cy="25" rx="12.2" ry="3"/><ellipse cx="22.5" cy="14.4" rx="9.4" ry="2.5"/><path d="M17.4 14.2C17.4 9.4 27.6 9.4 27.6 14.2Z"/><rect x="21.8" y="4.4" width="1.4" height="6"/><circle cx="22.5" cy="4" r="2.3" fill="{t}"/>',
+};
+// [fill, outline, detail color, tip color] per side.
+const SVG_SETS = {
+  cones: { geo: CONE, w: ['url(#cnW)', '#6b4a1f', '#5a3a14'], b: ['url(#cnB)', '#1d0d05', '#e9c9a0'] },
+  hardware: { geo: HW, sw: 1.1, w: ['url(#hwW)', '#454e58', '#5f6873'], b: ['url(#hwB)', '#3f2a06', '#6e4a0c'] },
+  saucer: { geo: SAUCER, w: ['url(#scW)', '#1d5a44', '#1d5a44', '#e0553a'], b: ['url(#scB)', '#2a0904', '#f2b9a6', '#46c99a'] },
+  porcelain: { geo: STN, w: ['url(#pcW)', '#7d8693', '#8a93a0'], b: ['url(#pcB)', '#000000', '#c3c9d4'] },
+  metal: { geo: STN, w: ['url(#mtW)', '#4b310a', '#6b4710'], b: ['url(#mtB)', '#121418', '#c9ced6'] },
+  snowcap: { geo: STN, snow: true, w: ['url(#fzW)', '#4d7597', '#6d97bb'], b: ['url(#fzB)', '#061620', '#bfe3f5'] },
+};
+function setSVG(style, t, c) {
+  const key = style + t + c;
+  if (!pixCache.has(key)) {
+    const S = SVG_SETS[style], [f, l, a, tip] = S[c];
+    const body = S.geo[t].replaceAll('{a}', a).replaceAll('{t}', tip || a);
+    const snow = S.snow ? `<g fill="#fdfeff" stroke="#8db6d6" stroke-width=".7">${SNOWCAP[t]}</g>` : '';
+    pixCache.set(key, `<svg class="pc vec ${style} ${c}" viewBox="0 0 45 45" fill="${f}" stroke="${l}" stroke-width="${S.sw || 1.3}" stroke-linejoin="round" aria-hidden="true">${body}${snow}</svg>`);
+  }
+  return pixCache.get(key);
+}
 function pieceHTML(p, style = shop.equip.pieces) {
   const t = p.toLowerCase(), c = p === t ? 'b' : 'w';
+  if (SVG_SETS[style]) return setSVG(style, t, c);
   if (style === 'pixel') return pixelSVG(t, c);
   if (style === 'lcd') return pixelSVG(t, c, LCD_COL[c], 0.16);
   if (style === 'vector') return vectorSVG(t, c);
@@ -1374,12 +1554,13 @@ function sideName(c) {
   if (G.mode === 'cpu') return c === G.human ? 'You' : botName();
   if (G.mode === 'demo' && G.demo) return DEMOS[G.demo.key][c === 'w' ? 'white' : 'black'];
   if (G.mode === 'puzzle') return c === G.human ? 'You' : 'Defender';
+  if (G.mode === 'online') return c === G.human ? 'You' : 'Opponent';
   return colorName(c);
 }
 function endingText(st) {
   const [title, s] = ENDINGS[st.reason] || ['Game over', ''];
   if (!st.winner) return { title, sub: s };
-  if ((G.mode === 'cpu' || G.mode === 'puzzle') && st.winner === G.human) return { title, sub: 'You ' + s.replace('wins ', 'win ') + '!' };
+  if ((G.mode === 'cpu' || G.mode === 'puzzle' || G.mode === 'online') && st.winner === G.human) return { title, sub: 'You ' + s.replace('wins ', 'win ') + '!' };
   return { title, sub: sideName(st.winner) + ' ' + s };
 }
 
@@ -1396,15 +1577,20 @@ function fmtClock(ms) {
   const s = Math.ceil(ms / 1000);
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
-function flag(c) {
+function flag(c, fromNet) {
   if (G.result) return;
+  if (G.mode === 'online' && !fromNet) netSend({ t: 'flag', c });
   const opp = Chess.other(c);
   endGame(Chess.canMate(G.s.board, opp) ? { over: true, winner: opp, reason: 'timeout' }
                                           : { over: true, winner: null, reason: 'timeout vs insufficient material' });
 }
 function tickClock() {
   if (!G.clock || G.result) return;
-  if (clockRunning() && timeLeft(G.s.turn) <= 0) { flag(G.s.turn); return; }
+  if (clockRunning()) {
+    // Online, each player's own browser calls their flag; the other side waits 3 s past zero for that message.
+    const c = G.s.turn, raw = G.clock[c] - (performance.now() - G.clock.start);
+    if (G.mode === 'online' ? raw <= (c === G.human ? 0 : -3000) : raw <= 0) { flag(c); return; }
+  }
   renderClocks();
 }
 
@@ -1429,10 +1615,10 @@ function newGame(opt = {}) {
   G.keys = [Chess.positionKey(G.s)];
   G.legal = Chess.legalMoves(G.s);
   Object.assign(G, { result: null, sel: null, rewarded: false, lastRewards: [], undos: 0, minLevel: settings.level, hint: null, hintsUsed: 0, hintBusy: false });
-  G.human = G.mode === 'cpu' ? (opt.human || (settings.side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : settings.side)) : pz ? G.s.turn : 'w';
-  G.flipped = (G.mode === 'cpu' || G.mode === 'puzzle') && G.human === 'b';
-  const tm = TIMERS[settings.timer];
-  G.clock = tm && G.mode !== 'demo' && G.mode !== 'puzzle' ? { w: tm[0] * 1000, b: tm[0] * 1000, inc: tm[1] * 1000, start: null } : null;
+  G.human = G.mode === 'cpu' ? (opt.human || (settings.side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : settings.side)) : pz ? G.s.turn : G.mode === 'online' ? NET.color : 'w';
+  G.flipped = (G.mode === 'cpu' || G.mode === 'puzzle' || G.mode === 'online') && G.human === 'b';
+  const tm = TIMERS[G.mode === 'online' ? NET.timer : settings.timer];
+  G.clock = tm && G.mode !== 'demo' && G.mode !== 'puzzle' && (G.mode !== 'online' || NET.state === 'playing') ? { w: tm[0] * 1000, b: tm[0] * 1000, inc: tm[1] * 1000, start: null } : null;
   G.demo = G.mode === 'demo' ? { key: settings.demo, idx: 0, paused: false, done: false } : null;
   renderAll();
   if (G.mode === 'cpu') {
@@ -1441,6 +1627,12 @@ function newGame(opt = {}) {
     if (G.s.turn !== G.human) scheduleCpu();
   } else if (G.mode === '2p') {
     sys('New 2-player game. White moves first, then take turns on this device.');
+  } else if (G.mode === 'online') {
+    if (opt.silent) { /* quiet reset */ }
+    else if (NET.state === 'playing') {
+      const clockName = G.clock ? `, ${$('timer').querySelector(`option[value="${NET.timer}"]`).textContent}` : '';
+      sys(`Connected! You play ${colorName(G.human)}${clockName}. ${G.human === 'w' ? 'You move first.' : 'Your opponent moves first.'}`);
+    } else sys('Online: create a game and share its code, or type in a code from your friend.');
   } else if (pz) {
     sys(`Puzzle ${settings.puzzle + 1}: ${pz.name}. ${colorName(G.human)} to move and mate in ${pz.n}.`);
   } else {
@@ -1454,12 +1646,13 @@ function newGame(opt = {}) {
 function applyMove(m) {
   if (G.result) return;
   const before = G.s, mover = before.turn;
-  if (clockRunning() && timeLeft(mover) <= 0) { flag(mover); return; }
+  if (G.netLeft === null && clockRunning() && timeLeft(mover) <= 0) { flag(mover); return; }
   const san = Chess.toSAN(before, m, G.legal);
   const after = Chess.makeMove(before, m);
   if (G.clock) {
     const now = performance.now();
-    if (G.hist.length > 0 && G.clock.start != null) G.clock[mover] += G.clock.inc - (now - G.clock.start);
+    if (G.netLeft !== null) G.clock[mover] = G.netLeft; // online: the mover's own browser timed the move
+    else if (G.hist.length > 0 && G.clock.start != null) G.clock[mover] += G.clock.inc - (now - G.clock.start);
     G.clock.start = now; // the opponent's clock starts now (White's first move is free)
   }
   G.hist.push({ before, move: m, san, color: mover });
@@ -1469,7 +1662,7 @@ function applyMove(m) {
   G.hint = null;
   G.view = null;
   G.anim = G.quiet || G.noAnim ? null : slidePairs(m);
-  if (!G.quiet && (G.mode === '2p' || ((G.mode === 'cpu' || G.mode === 'puzzle') && mover === G.human))) {
+  if (!G.quiet && (G.mode === '2p' || ((G.mode === 'cpu' || G.mode === 'puzzle' || G.mode === 'online') && mover === G.human))) {
     if (m.castle) unlock('castle');
     if (m.promo) unlock('promo');
     if (m.ep) unlock('ep');
@@ -1511,7 +1704,7 @@ function endGame(st) {
   sys(`${title}. ${sub}`);
   const solved = G.mode === 'puzzle' && st.winner === G.human;
   flash(solved ? 'Solved!' : st.reason === 'checkmate' ? 'Checkmate!' : title, !solved && (st.reason === 'checkmate' || st.reason === 'timeout'));
-  Sound.end(G.mode === 'cpu' || G.mode === 'puzzle' ? (st.winner ? st.winner === G.human : null) : st.winner ? true : null);
+  Sound.end(G.mode === 'cpu' || G.mode === 'puzzle' || G.mode === 'online' ? (st.winner ? st.winner === G.human : null) : st.winner ? true : null);
   if (G.mode === 'cpu') {
     const line = !st.winner ? ['A draw. Fair result!', '🤝'] : st.winner === G.human ? ['Well played, you got me!', '🤝'] : ['GG! Want a rematch?', '😎'];
     botSay(line[0], 700, line[1]);
@@ -1539,6 +1732,10 @@ function rewardLines(st) {
     if (P.hinted) { base = Math.ceil(base / 2); lines.push([`Mate in ${pz.n} solved, hint used (half)`, base]); }
     else lines.push([`Mate in ${pz.n} solved`, base]);
     if (!P.misses && !P.hinted) lines.push(['First try bonus', 5]);
+  } else if (G.mode === 'online' && plies >= 10) {
+    if (st.winner === G.human) lines.push(['Online win', 25]);
+    else if (!st.winner) lines.push(['Online draw', 10]);
+    else lines.push(['Good effort', 5]);
   } else if (G.mode === '2p' && plies >= 20) {
     lines.push(['Finished a 2-player game', 10]);
     if (st.reason === 'checkmate') lines.push(['Checkmate bonus', 5]);
@@ -1584,7 +1781,7 @@ function scheduleCpu() {
 const undosLeft = () => G.mode === 'cpu' ? MODES[settings.level].undos - G.undos : Infinity;
 const hintsLeft = () => G.mode === 'cpu' ? MODES[settings.level].hints - G.hintsUsed : 0;
 function canUndo() {
-  if (G.mode === 'demo' || G.mode === 'puzzle' || G.result || G.clock || !G.hist.length || undosLeft() <= 0) return false;
+  if (G.mode === 'demo' || G.mode === 'puzzle' || G.mode === 'online' || G.result || G.clock || !G.hist.length || undosLeft() <= 0) return false;
   return G.mode !== 'cpu' || G.hist.some(h => h.color === G.human);
 }
 const canHint = () => G.mode === 'cpu' && !G.result && !G.thinking && !G.promo && !G.hintBusy && G.s.turn === G.human && hintsLeft() > 0;
@@ -1640,6 +1837,15 @@ function undo() {
 }
 function resign() {
   if (G.result || G.mode === 'demo' || G.mode === 'puzzle') return;
+  if (G.mode === 'online') {
+    if (NET.state !== 'playing' && NET.state !== 'lost') return;
+    ask('Resign this game?', 'Your opponent gets the win.', () => {
+      if (G.result) return;
+      netSend({ t: 'resign' });
+      endGame({ over: true, winner: Chess.other(G.human), reason: 'resignation' });
+    });
+    return;
+  }
   const loser = G.mode === 'cpu' ? G.human : G.s.turn;
   const text = G.mode === 'cpu' ? `${botName()} gets the win.` : `${colorName(loser)} resigns and ${colorName(Chess.other(loser))} wins.`;
   ask('Resign this game?', text, () => endGame({ over: true, winner: Chess.other(loser), reason: 'resignation' }));
@@ -1651,6 +1857,17 @@ function requestNew(apply, revert) {
 }
 function rematch() {
   closeModal('overModal');
+  if (G.mode === 'online') {
+    if (!netLive()) { toast('Your opponent is not connected.'); return; }
+    if (!NET.mine) {
+      NET.mine = true;
+      netSend({ t: 'rematch' });
+      if (!NET.theirs) sys('Rematch asked. Waiting for your opponent…');
+    }
+    maybeRematch();
+    renderAll();
+    return;
+  }
   if (G.mode === 'cpu') newGame({ human: Chess.other(G.human) });
   else if (G.mode === 'puzzle') goPuzzle(nextPuzzle());
   else newGame();
@@ -1659,6 +1876,12 @@ function rematch() {
 // ---------- Puzzles ----------
 // Every move you make on the board goes through here; puzzles check it before it is played.
 function humanMove(m) {
+  if (G.mode === 'online') {
+    const n = G.hist.length, uci = Chess.toUCI(m), mover = G.s.turn;
+    applyMove(m);
+    if (G.hist.length === n + 1) netSend({ t: 'move', n, uci, left: G.clock ? G.clock[mover] : null });
+    return;
+  }
   if (G.mode !== 'puzzle') { applyMove(m); return; }
   const P = G.puzzle;
   if (!AI.matedAfter(Chess.makeMove(G.s, m), P.left)) {
@@ -1859,6 +2082,10 @@ function recordResult(st) {
       if (G.clock) unlock('clock');
       if (mateBy === 'n') unlock('knight');
     }
+  } else if (G.mode === 'online') {
+    s.online[st.winner === G.human ? 0 : !st.winner ? 1 : 2]++;
+    saveProgress();
+    if (mateBy === 'n' && st.winner === G.human) unlock('knight');
   } else if (G.mode === '2p') {
     s.twoP++;
     saveProgress();
@@ -1891,7 +2118,7 @@ function renderTrophies() {
   const lv = LEVEL_ORDER.map(l => `${BOTS[l].label} ${s.levels[l].join('-')}`).join(' · ');
   const items = [
     [`${s.wins}-${s.draws}-${s.losses}`, 'Win-draw-loss vs computer'], [`${s.streak} / ${s.best}`, 'Win streak / best'],
-    [`${progress.solved.length}/${PUZZLES.length}`, 'Puzzles solved'], [s.twoP, '2-player games'], [progress.daily.streak, 'Daily streak'],
+    [`${progress.solved.length}/${PUZZLES.length}`, 'Puzzles solved'], [s.twoP, '2-player games'], [s.online.join('-'), 'Online win-draw-loss'], [progress.daily.streak, 'Daily streak'],
   ];
   $('statsBox').innerHTML = items.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')
     + `<div class="stat" style="grid-column:1/-1"><span>Win-draw-loss by mode: ${esc(lv)}</span></div>`;
@@ -1943,14 +2170,368 @@ function togglePause() {
   renderAll();
 }
 
+// ---------- Online play ----------
+// Two browsers connect directly (WebRTC) through PeerJS. Its free public server only introduces them:
+// the host registers the id "chess-arena-v1-<code>", the guest dials it. Moves, emotes and results go
+// straight between the two players. Every message is checked before it is used.
+const PEERJS_URLS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I/L, so codes are easy to read out
+const CODE_LEN = 8, PEER_PREFIX = 'chess-arena-v1-';
+const NET = { state: 'idle', role: null, peer: null, conn: null, code: '', color: 'w', timer: 'off', gen: 0, guest: '',
+  started: false, mine: false, theirs: false, err: '', retry: 0, retryT: 0, joinT: 0, emoteIn: 0 };
+let peerLib = null, netToken = '';
+const BASE_TITLE = document.title;
+
+function makeCode() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(CODE_LEN)), n => CODE_ABC[n % CODE_ABC.length]).join('');
+}
+const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const validCode = c => c.length === CODE_LEN && [...c].every(ch => CODE_ABC.includes(ch));
+function myToken() { // lets the host recognise you if you reload and rejoin
+  if (netToken) return netToken;
+  try { netToken = sessionStorage.getItem('chessArena.netId') || ''; } catch (e) { /* storage blocked */ }
+  if (!/^[a-z0-9]{12}$/.test(netToken)) {
+    netToken = Array.from(crypto.getRandomValues(new Uint32Array(12)), n => 'abcdefghijklmnopqrstuvwxyz0123456789'[n % 36]).join('');
+    try { sessionStorage.setItem('chessArena.netId', netToken); } catch (e) { /* storage blocked */ }
+  }
+  return netToken;
+}
+function loadPeerJS() {
+  if (window.Peer) return Promise.resolve(window.Peer);
+  if (peerLib) return peerLib;
+  peerLib = new Promise((resolve, reject) => {
+    const tryAt = i => {
+      if (i >= PEERJS_URLS.length) { peerLib = null; reject(new Error('PeerJS did not load')); return; }
+      const s = document.createElement('script');
+      s.src = PEERJS_URLS[i];
+      s.async = true;
+      s.onload = () => (window.Peer ? resolve(window.Peer) : tryAt(i + 1));
+      s.onerror = () => { s.remove(); tryAt(i + 1); };
+      document.head.append(s);
+    };
+    tryAt(0);
+  });
+  return peerLib;
+}
+const netLive = () => NET.state === 'playing' && !!NET.conn && NET.conn.open;
+function netSend(msg) {
+  if (NET.conn && NET.conn.open) { try { NET.conn.send(msg); } catch (e) { /* the close handler takes over */ } }
+}
+function netReset(delay = 0) { // hang up everything and go back to the lobby
+  NET.gen++;
+  clearTimeout(NET.retryT); clearTimeout(NET.joinT);
+  const { conn, peer } = NET;
+  Object.assign(NET, { state: 'idle', role: null, peer: null, conn: null, code: '', guest: '', started: false, mine: false, theirs: false, retry: 0, err: '' });
+  const hangUp = () => { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} };
+  if (delay) setTimeout(hangUp, delay); else hangUp();
+  setTurnTitle();
+}
+function netFail(text) {
+  netReset();
+  NET.err = text;
+  sys(text);
+  if (G.mode === 'online') newGame({ silent: true }); else renderAll();
+}
+function peerErrorText(err) {
+  const t = err && err.type;
+  if (t === 'browser-incompatible') return 'This browser cannot play online. Try a recent Chrome, Edge, Firefox or Safari.';
+  if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') return 'Could not reach the online server. Check your internet connection and try again.';
+  return 'Online play hit a problem. Please try again.';
+}
+function keepSignal(peer, gen) { // the matchmaking link can drop; the game link can survive it
+  peer.on('disconnected', () => setTimeout(() => {
+    if (gen === NET.gen && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) { /* try again later */ } }
+  }, 2000));
+}
+
+async function olCreate() {
+  if (NET.state !== 'idle') return;
+  NET.err = '';
+  NET.state = 'loading';
+  NET.role = 'host';
+  renderAll();
+  const gen = NET.gen;
+  let PeerC;
+  try { PeerC = await loadPeerJS(); } catch (e) { if (gen === NET.gen) netFail('Could not load online play. Check your internet connection and try again.'); return; }
+  if (gen !== NET.gen) return;
+  NET.timer = settings.timer;
+  const open = attempt => {
+    const code = makeCode(), peer = new PeerC(PEER_PREFIX + code, { debug: 0 });
+    NET.peer = peer;
+    keepSignal(peer, gen);
+    peer.on('open', () => {
+      if (gen !== NET.gen || NET.state !== 'loading') return;
+      NET.code = code;
+      NET.state = 'waiting';
+      sys(`Online game created. Your code is ${code}. Send it to your friend.`);
+      renderAll();
+    });
+    peer.on('connection', c => { if (gen === NET.gen) hostAccept(c); });
+    peer.on('error', err => {
+      if (gen !== NET.gen) return;
+      if (err.type === 'unavailable-id' && attempt < 4 && NET.state === 'loading') { try { peer.destroy(); } catch (e) {} open(attempt + 1); return; }
+      if (NET.state !== 'loading') return; // the game link usually survives server hiccups
+      netFail(peerErrorText(err));
+    });
+  };
+  open(0);
+}
+function hostAccept(c) {
+  c.on('data', d => {
+    if (!d || typeof d !== 'object') return;
+    if (d.t === 'hello') {
+      const id = typeof d.id === 'string' ? d.id.slice(0, 24) : '';
+      if (NET.conn && NET.conn !== c && NET.conn.open && id !== NET.guest) { // someone else already sits at this board
+        try { c.send({ t: 'full' }); } catch (e) {}
+        setTimeout(() => { try { c.close(); } catch (e) {} }, 400);
+        return;
+      }
+      if (NET.conn && NET.conn !== c) { const old = NET.conn; NET.conn = null; try { old.close(); } catch (e) {} }
+      NET.conn = c;
+      const back = NET.started && id === NET.guest;
+      NET.guest = id;
+      if (back) { NET.state = 'playing'; netSend(statePacket()); sys('Your opponent is back.'); renderAll(); }
+      else hostStart(settings.olSide === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : settings.olSide);
+      return;
+    }
+    if (c === NET.conn) onNet(d);
+  });
+  c.on('close', () => { if (c === NET.conn) connLost(); });
+  c.on('error', () => { if (c === NET.conn) connLost(); });
+}
+function hostStart(color) {
+  NET.color = color;
+  NET.started = true;
+  NET.mine = NET.theirs = false;
+  netSend({ t: 'start', color: Chess.other(color), timer: NET.timer });
+  beginOnline();
+}
+function beginOnline() {
+  NET.state = 'playing';
+  NET.err = '';
+  newGame();
+  Sound.buy();
+  setTurnTitle();
+}
+function statePacket() {
+  return { t: 'state', color: Chess.other(NET.color), timer: NET.timer, moves: G.hist.map(h => Chess.toUCI(h.move)),
+           result: G.result ? { winner: G.result.winner, reason: G.result.reason } : null,
+           clock: G.clock ? { w: timeLeft('w'), b: timeLeft('b') } : null };
+}
+function loadState(d) { // the host's copy of the game wins whenever the two disagree
+  if ((d.color !== 'w' && d.color !== 'b') || !has(TIMERS, d.timer) || !Array.isArray(d.moves) || d.moves.length > 1200) return;
+  NET.color = d.color; NET.timer = d.timer; NET.started = true; NET.state = 'playing';
+  newGame({ silent: true });
+  G.quiet = true;
+  for (const u of d.moves) {
+    const m = Chess.moveFromUCI(G.s, String(u), G.legal);
+    if (!m || G.result) break;
+    applyMove(m);
+  }
+  if (G.clock && d.clock && Number.isFinite(d.clock.w) && Number.isFinite(d.clock.b)) {
+    G.clock.w = Math.max(0, d.clock.w); G.clock.b = Math.max(0, d.clock.b);
+    G.clock.start = G.hist.length ? performance.now() : null;
+  }
+  const r = d.result;
+  if (r && !G.result && ENDINGS[r.reason] && (r.winner === 'w' || r.winner === 'b' || r.winner === null)) {
+    G.rewarded = true;
+    endGame({ over: true, winner: r.winner, reason: r.reason });
+  }
+  G.quiet = false;
+  renderAll();
+  sys('Back in the game.');
+}
+
+async function olJoin() {
+  if (NET.state !== 'idle') return;
+  const code = cleanCode($('olCode').value);
+  $('olCode').value = code;
+  if (!validCode(code)) {
+    NET.err = !code ? `Type the ${CODE_LEN}-character code from your friend.`
+      : code.length !== CODE_LEN ? `Codes have ${CODE_LEN} letters and numbers. That one has ${code.length}.`
+      : 'Codes never use 0, O, 1, I or L. Check the code and try again.';
+    renderControls();
+    return;
+  }
+  NET.err = '';
+  NET.code = code;
+  NET.role = 'guest';
+  NET.state = 'loading';
+  renderAll();
+  const gen = NET.gen;
+  let PeerC;
+  try { PeerC = await loadPeerJS(); } catch (e) { if (gen === NET.gen) netFail('Could not load online play. Check your internet connection and try again.'); return; }
+  if (gen !== NET.gen) return;
+  const peer = new PeerC({ debug: 0 });
+  NET.peer = peer;
+  keepSignal(peer, gen);
+  peer.on('open', () => { if (gen === NET.gen && NET.state === 'loading') guestConnect(gen); });
+  peer.on('error', err => {
+    if (gen !== NET.gen) return;
+    if (NET.state === 'lost') { scheduleRejoin(gen); return; }
+    if (NET.state === 'playing') return;
+    netFail(err.type === 'peer-unavailable'
+      ? `No game found with code ${code}. Check the code, and make sure your friend still has the game open.`
+      : peerErrorText(err));
+  });
+}
+function guestConnect(gen) {
+  const peer = NET.peer;
+  if (gen !== NET.gen || !peer || peer.destroyed) return;
+  if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} scheduleRejoin(gen); return; }
+  if (NET.state !== 'lost') { NET.state = 'connecting'; renderAll(); }
+  const c = peer.connect(PEER_PREFIX + NET.code, { reliable: true, serialization: 'json' });
+  clearTimeout(NET.joinT);
+  NET.joinT = setTimeout(() => {
+    if (gen !== NET.gen || c.open) return;
+    try { c.close(); } catch (e) {}
+    if (NET.state === 'lost') scheduleRejoin(gen);
+    else netFail('Could not connect to that game. Some school or work networks block direct connections; try another network, or ask your friend to create the game instead.');
+  }, 15000);
+  c.on('open', () => {
+    if (gen !== NET.gen) { try { c.close(); } catch (e) {} return; }
+    clearTimeout(NET.joinT);
+    NET.conn = c;
+    NET.retry = 0;
+    c.send({ t: 'hello', v: 1, id: myToken() });
+  });
+  c.on('data', d => { if (gen === NET.gen && c === NET.conn) onNet(d); });
+  c.on('close', () => { if (gen === NET.gen && c === NET.conn) connLost(); });
+  c.on('error', () => { if (gen === NET.gen && c === NET.conn) connLost(); });
+}
+function scheduleRejoin(gen) {
+  clearTimeout(NET.retryT);
+  if (gen !== NET.gen) return;
+  if (NET.retry >= 8) { netFail("Lost the connection to your friend's game."); return; }
+  NET.retry++;
+  NET.retryT = setTimeout(() => guestConnect(gen), 2500);
+}
+function connLost() {
+  NET.conn = null;
+  if (NET.state !== 'playing') return;
+  NET.state = 'lost';
+  sys(NET.role === 'host' ? 'Your opponent disconnected. Waiting for them to come back…' : 'Connection lost. Reconnecting…');
+  renderAll();
+  if (NET.role === 'guest') scheduleRejoin(NET.gen);
+}
+function olLeave() {
+  if (NET.state === 'idle') return;
+  if (inProgress() && (NET.state === 'playing' || NET.state === 'lost')) netSend({ t: 'resign' });
+  netSend({ t: 'bye' });
+  netReset(500);
+  sys('You left the online game.');
+}
+function maybeRematch() {
+  if (NET.role === 'host' && NET.mine && NET.theirs && G.result && netLive()) hostStart(Chess.other(NET.color));
+}
+
+function onNet(d) { // everything the other player sends ends up here
+  if (!d || typeof d !== 'object' || typeof d.t !== 'string') return;
+  switch (d.t) {
+    case 'start':
+      if (NET.role !== 'guest' || (d.color !== 'w' && d.color !== 'b') || !has(TIMERS, d.timer)) return;
+      NET.color = d.color; NET.timer = d.timer; NET.started = true; NET.mine = NET.theirs = false;
+      beginOnline();
+      return;
+    case 'state': if (NET.role === 'guest') loadState(d); return;
+    case 'sync': if (NET.role === 'host') netSend(statePacket()); return;
+    case 'full': if (NET.role === 'guest') netFail('That game already has two players. Ask your friend for a new code.'); return;
+    case 'move': remoteMove(d); return;
+    case 'resign':
+      if (G.mode === 'online' && !G.result && NET.started) endGame({ over: true, winner: G.human, reason: 'resignation' });
+      return;
+    case 'flag':
+      if (G.mode === 'online' && !G.result && G.clock && (d.c === 'w' || d.c === 'b')) flag(d.c, true);
+      return;
+    case 'emote': remoteEmote(d.i); return;
+    case 'rematch':
+      if (NET.theirs) return;
+      NET.theirs = true;
+      if (G.result && !NET.mine) { chat('Opponent', 'Wants a rematch! Press Rematch to play again.', 'bot'); toast('Your opponent wants a rematch'); Sound.pop(); }
+      maybeRematch();
+      renderAll();
+      return;
+    case 'bye':
+      if (NET.role === 'host') { // keep the code open so someone can join again
+        const c = NET.conn;
+        NET.conn = null; NET.started = false; NET.guest = ''; NET.mine = NET.theirs = false; NET.state = 'waiting';
+        setTimeout(() => { try { if (c) c.close(); } catch (e) {} }, 300);
+        sys(`Your opponent left. Your code ${NET.code} still works if someone wants to join.`);
+      } else { netReset(); sys('The host closed the game.'); }
+      toast('Your opponent left the game');
+      renderAll();
+      return;
+  }
+}
+function remoteMove(d) {
+  if (G.mode !== 'online' || G.result || NET.state !== 'playing') return;
+  const m = Number.isInteger(d.n) && d.n === G.hist.length && G.s.turn !== G.human ? Chess.moveFromUCI(G.s, String(d.uci), G.legal) : null;
+  if (!m) { netSend(NET.role === 'host' ? statePacket() : { t: 'sync' }); return; } // out of step: line up with the host
+  stopReplay();
+  G.netLeft = G.clock && Number.isFinite(d.left) ? Math.max(0, d.left) : null;
+  try { applyMove(m); } finally { G.netLeft = null; }
+  setTurnTitle();
+}
+function remoteEmote(i) {
+  const em = Number.isInteger(i) ? EMOTES[i] : null, now = performance.now();
+  if (!em || G.mode !== 'online' || now - NET.emoteIn < 400) return;
+  NET.emoteIn = now;
+  chat('Opponent', `${em.e} ${em.t}`.trim(), 'bot');
+  floatEmoji(em.e, Chess.other(G.human));
+  Sound.pop();
+}
+function setTurnTitle() {
+  const mine = G.mode === 'online' && NET.state === 'playing' && !G.result && G.s && G.s.turn === G.human && document.hidden;
+  document.title = mine ? 'Your move · ' + BASE_TITLE : BASE_TITLE;
+}
+async function copyText(text, what) {
+  let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { /* fall back below */ }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+  }
+  toast(ok ? `${what} copied` : `Copy did not work. The code is ${NET.code}`);
+}
+const inviteLink = () => location.origin + location.pathname + '?join=' + NET.code;
+function renderOnlinePanel() {
+  const st = NET.state, inRoom = st === 'waiting' || st === 'connecting' || st === 'playing' || st === 'lost';
+  $('olLobby').hidden = inRoom;
+  $('olRoom').hidden = !inRoom;
+  $('olSide').value = settings.olSide;
+  $('olCreate').disabled = $('olJoin').disabled = st === 'loading';
+  $('olCreateLbl').textContent = st === 'loading' && NET.role === 'host' ? 'Creating…' : 'Create game';
+  $('olJoin').textContent = st === 'loading' && NET.role === 'guest' ? 'Joining…' : 'Join';
+  $('olErr').hidden = !NET.err;
+  $('olErr').textContent = NET.err;
+  $('olCodeShow').textContent = NET.code;
+  $('olShare').hidden = NET.role !== 'host';
+  $('olLink').hidden = !/^https?:$/.test(location.protocol);
+  $('olLeaveLbl').textContent = st === 'waiting' ? 'Cancel' : 'Leave game';
+  const [dot, text] = st === 'waiting' ? ['wait', 'Waiting for your friend to join…']
+    : st === 'connecting' ? ['wait', "Joining your friend's game…"]
+    : st === 'lost' ? ['wait', NET.role === 'host' ? 'Opponent disconnected. Waiting for them to come back…' : 'Connection lost. Reconnecting…']
+    : st === 'playing' ? ['on', !G.result ? `Connected · you play ${colorName(NET.color)}`
+        : NET.mine ? 'Rematch asked. Waiting for your opponent…' : NET.theirs ? 'Your opponent wants a rematch!' : 'Game over. Press Rematch to play again.']
+    : ['', ''];
+  const html = `<i class="dot ${dot}" aria-hidden="true"></i><span>${esc(text)}</span>`;
+  if ($('olState')._html !== html) $('olState').innerHTML = $('olState')._html = html;
+}
+
 // ---------- Board input (click or drag) ----------
 const canHumanMove = () => !G.result && G.mode !== 'demo' && !G.promo && !G.thinking && G.view === null
-  && !((G.mode === 'cpu' || G.mode === 'puzzle') && G.s.turn !== G.human);
+  && !((G.mode === 'cpu' || G.mode === 'puzzle') && G.s.turn !== G.human)
+  && !(G.mode === 'online' && (NET.state !== 'playing' || G.s.turn !== G.human));
 function blockedHint() {
   if (G.result) hint('This game is over. Press New game or Rematch.');
   else if (G.mode === 'demo') hint('You are spectating. Pick 2 players or vs computer to play.');
   else if (G.mode === 'cpu' && G.s.turn !== G.human) hint(`${botName()} is thinking. Your move is next.`);
   else if (G.mode === 'puzzle' && G.s.turn !== G.human) hint('The defender is replying.');
+  else if (G.mode === 'online') hint(NET.state === 'lost' ? 'Waiting for the connection to come back.'
+    : NET.state !== 'playing' ? 'Create a game or join one with a code first.' : "It's your opponent's move.");
 }
 function tryMove(from, to) {
   const ms = G.legal.filter(m => m.from === from && m.to === to);
@@ -1964,7 +2545,7 @@ function clickSquare(sq) {
   const p = G.s.board[sq];
   if (p && Chess.colorOf(p) === G.s.turn) G.sel = G.sel === sq ? null : sq;
   else {
-    if (p && G.sel === null) hint(G.mode === 'cpu' ? `You play ${colorName(G.human)}.` : `It's ${colorName(G.s.turn)}'s turn.`);
+    if (p && G.sel === null) hint(G.mode === 'cpu' || G.mode === 'online' ? `You play ${colorName(G.human)}.` : `It's ${colorName(G.s.turn)}'s turn.`);
     G.sel = null;
   }
   renderBoard();
@@ -2118,8 +2699,12 @@ function renderShop() {
     else btn = `<button class="btn${shop.points < it.price ? ' poor' : ''}" type="button" data-act="buy" data-id="${it.id}">Buy for ${it.price}</button>`;
     const price = it.price === 0 ? '<span class="price own">Free</span>' : owned ? '<span class="price own">Owned</span>' : `<span class="price">${it.price} pts</span>`;
     const extraBuy = !owned && shop.sandbox ? `<button class="link" type="button" data-act="buy" data-id="${it.id}">Buy it for ${it.price} pts</button>` : '';
-    return `<div class="item${on ? ' on' : ''}"><div class="pv">${preview(cat, it)}</div><div class="iname">${esc(it.name)}</div><p class="idesc">${esc(it.d)}</p><div class="ifoot">${price}${btn}</div>${extraBuy}</div>`;
+    const badge = it.winter ? `<span class="wbadge">${icon('snow')}Winter</span>` : '';
+    return `<div class="item${on ? ' on' : ''}${it.winter ? ' winter' : ''}"><div class="pv">${preview(cat, it)}</div><div class="iname">${esc(it.name)}${badge}</div><p class="idesc">${esc(it.d)}</p><div class="ifoot">${price}${btn}</div>${extraBuy}</div>`;
   }).join('');
+  if (CATALOG[cat].some(it => it.winter)) {
+    $('shopGrid').insertAdjacentHTML('afterbegin', `<p class="winter-note">${icon('snow')}<span><b>Winter collection.</b> Snowy styles for the season, marked with the Winter badge.</span></p>`);
+  }
 }
 function openShop() { renderShop(); openModal('shopModal'); }
 
@@ -2216,7 +2801,8 @@ function fillCard(el, c) {
   const turn = !G.result && G.s.turn === c && !(G.demo && G.demo.done);
   const isBot = G.mode === 'cpu' && c !== G.human;
   const name = sideName(c);
-  const tag = name === colorName(c) ? (G.mode === '2p' ? (c === 'w' ? 'Player 1' : 'Player 2') : '') : colorName(c) + (isBot ? ' · ' + BOTS[settings.level].label : '');
+  const tag = name === colorName(c) ? (G.mode === '2p' ? (c === 'w' ? 'Player 1' : 'Player 2') : '') : colorName(c) + (isBot ? ' · ' + BOTS[settings.level].label : '')
+    + (G.mode === 'online' && c !== G.human && NET.state === 'lost' ? ' · offline' : '');
   let hintBtn = '';
   if (G.mode === 'cpu' && c === G.human && MODES[settings.level].hints > 0 && !G.result) {
     const left = hintsLeft(), sub = G.hintBusy ? 'thinking…' : left === Infinity ? 'unlimited' : left ? `${left} left` : 'none left';
@@ -2264,6 +2850,8 @@ function renderStatus() {
     const h = G.view ? G.hist[G.view - 1] : null;
     const at = h ? `move ${h.before.full}${h.color === 'b' ? '…' : ''} ${h.san}` : 'the start position';
     t = RP.on ? `${RP.paused ? 'Replay paused' : 'Watching replay'} · ${G.view}/${G.hist.length} · ${at}` : `Reviewing ${at}`;
+  } else if (G.mode === 'online' && NET.state !== 'playing' && NET.state !== 'lost') {
+    t = NET.state === 'waiting' ? `Waiting for your friend · code ${NET.code}` : NET.state === 'idle' ? 'Online · create a game or join one' : 'Connecting…';
   } else if (G.result) { const e = endingText(G.result); t = G.result.winner ? e.sub : `${e.title}. ${e.sub}`; }
   else if (G.mode === 'demo') {
     const d = DEMOS[G.demo.key];
@@ -2271,6 +2859,10 @@ function renderStatus() {
   } else if (G.promo) t = 'Choose a piece for your pawn.';
   else if (G.mode === 'cpu') t = G.s.turn === G.human ? 'Your move' : `${botName()} is thinking…`;
   else if (G.mode === 'puzzle') t = G.s.turn === G.human ? `Your move · mate in ${G.puzzle.left}` : 'The defender is replying…';
+  else if (G.mode === 'online') t = NET.state === 'playing' ? (G.s.turn === G.human ? 'Your move' : "Opponent's move")
+    : NET.state === 'lost' ? (NET.role === 'host' ? 'Opponent disconnected' : 'Reconnecting…')
+    : NET.state === 'waiting' ? `Waiting for your friend · code ${NET.code}`
+    : NET.state === 'idle' ? 'Online · create a game or join one' : 'Connecting…';
   else t = `${colorName(G.s.turn)} to move`;
   if (check && G.view === null) { t += ' · check!'; alert = true; }
   const dot = !G.result && G.mode !== 'demo' || (G.demo && !G.demo.done && !G.result) ? `<i class="tdot ${(G.view === null ? G.s : viewPos(G.view)).turn}" aria-hidden="true"></i>` : '';
@@ -2282,7 +2874,10 @@ function renderControls() {
   $('cpuOpts').hidden = settings.mode !== 'cpu';
   $('demoOpts').hidden = settings.mode !== 'demo';
   $('puzzleOpts').hidden = settings.mode !== 'puzzle';
-  $('timerOpts').hidden = settings.mode === 'demo' || settings.mode === 'puzzle';
+  $('onlineOpts').hidden = settings.mode !== 'online';
+  if (settings.mode === 'online') renderOnlinePanel();
+  $('timerOpts').hidden = settings.mode === 'demo' || settings.mode === 'puzzle' || (settings.mode === 'online' && NET.state !== 'idle');
+  $('newBtn').hidden = $('undoBtn').hidden = settings.mode === 'online';
   $('actionsSec').hidden = settings.mode === 'puzzle';
   if (G.mode === 'puzzle' && G.puzzle) renderPuzzlePanel();
   for (const b of $('levelSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === settings.level));
@@ -2309,7 +2904,7 @@ function renderControls() {
   const ul = undosLeft();
   $('undoLbl').textContent = G.mode === 'cpu' && ul !== Infinity && !G.clock ? (ul > 0 ? `Undo · ${ul}` : 'No undo') : 'Undo';
   u.title = G.clock ? 'Undo is off in timed games' : G.mode === 'cpu' && ul > 0 && ul !== Infinity ? `${ul} takeback${ul > 1 ? 's' : ''} left` : G.mode === 'cpu' && ul <= 0 ? (MODES[settings.level].undos ? 'You have used all your takebacks this game' : `No takebacks in ${BOTS[settings.level].label} mode`) : '';
-  $('resignBtn').disabled = !!G.result || G.mode === 'demo';
+  $('resignBtn').disabled = !!G.result || G.mode === 'demo' || (G.mode === 'online' && NET.state !== 'playing' && NET.state !== 'lost');
   const pb = $('pauseBtn');
   pb.textContent = G.demo && G.demo.paused ? 'Resume' : 'Pause';
   pb.disabled = !G.demo || G.demo.done || !!G.result;
@@ -2374,8 +2969,9 @@ function openOver() {
     : lines.length ? lines.map(([l, n]) => `<li><span>${esc(l)}</span><b>+${n}</b></li>`).join('') + `<li class="tot"><span>Added to your balance</span><b>+${total} pts</b></li>`
     : puzzle ? `<li><span>${G.puzzle.shown ? 'You looked at the answer, so no points this time.' : 'Already solved before, so no points this time.'}</span></li>`
     : '<li><span>No points this time: the game was too short.</span></li>';
-  $('rematchBtn').textContent = demo ? 'Replay demo' : puzzle ? 'Next puzzle' : G.mode === 'cpu' ? 'Rematch, swap colors' : 'Rematch';
+  $('rematchBtn').textContent = demo ? 'Replay demo' : puzzle ? 'Next puzzle' : G.mode === 'cpu' || G.mode === 'online' ? 'Rematch, swap colors' : 'Rematch';
   $('overNew').textContent = puzzle ? 'Try again' : 'New game';
+  $('overNew').hidden = G.mode === 'online';
   $('overWatch').hidden = !canWatch();
   openModal('overModal');
 }
@@ -2385,8 +2981,9 @@ function sendEmote(i) {
   const em = EMOTES[i];
   let who, side;
   if (G.mode === '2p') { side = chatAs; who = colorName(chatAs); }
-  else if (G.mode === 'cpu') { side = G.human; who = 'You'; }
+  else if (G.mode === 'cpu' || G.mode === 'online') { side = G.human; who = 'You'; }
   else { side = null; who = 'You (spectator)'; }
+  if (G.mode === 'online') netSend({ t: 'emote', i });
   chat(who, `${em.e} ${em.t}`.trim(), 'me');
   floatEmoji(em.e, side);
   Sound.pop();
@@ -2399,7 +2996,7 @@ function snapshotGame() {
            minLevel: G.minLevel, undos: G.undos, hintsUsed: G.hintsUsed, moves: G.hist.map(h => Chess.toUCI(h.move)) };
 }
 function restoreGame(g) {
-  if (!g || g.over || g.timed || g.mode !== G.mode || G.mode === 'demo' || G.mode === 'puzzle' || !Array.isArray(g.moves) || !g.moves.length) return;
+  if (!g || g.over || g.timed || g.mode !== G.mode || G.mode === 'demo' || G.mode === 'puzzle' || G.mode === 'online' || !Array.isArray(g.moves) || !g.moves.length) return;
   clearTimeout(G.cpuTimer); G.thinking = false;
   if (G.mode === 'cpu' && (g.human === 'w' || g.human === 'b')) G.human = g.human;
   G.flipped = !!g.flipped;
@@ -2430,7 +3027,13 @@ function bind() {
   $('modeSeg').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]');
     if (!b || b.dataset.v === settings.mode) return;
-    requestNew(() => { settings.mode = b.dataset.v; });
+    const v = b.dataset.v;
+    if (settings.mode === 'online' && NET.state !== 'idle') {
+      ask('Leave the online game?', inProgress() && NET.started ? 'Leaving counts as resigning, and your friend is disconnected.' : 'Your friend will be disconnected.',
+        () => { olLeave(); settings.mode = v; saveSettings(); newGame(); }, () => renderControls());
+      return;
+    }
+    requestNew(() => { settings.mode = v; });
   });
   $('levelSeg').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]');
@@ -2451,6 +3054,21 @@ function bind() {
   $('demoPick').addEventListener('change', e => { settings.demo = e.target.value; saveSettings(); if (G.mode === 'demo') newGame(); });
   $('speed').addEventListener('change', e => { settings.speed = e.target.value; saveSettings(); if (G.mode === 'demo') scheduleDemo(); });
   $('pauseBtn').addEventListener('click', togglePause);
+  $('olCreate').addEventListener('click', olCreate);
+  $('olJoinForm').addEventListener('submit', e => { e.preventDefault(); olJoin(); });
+  $('olCode').addEventListener('input', e => {
+    const v = cleanCode(e.target.value).slice(0, CODE_LEN);
+    if (e.target.value !== v) e.target.value = v;
+    if (NET.err) { NET.err = ''; renderControls(); }
+  });
+  $('olSide').addEventListener('change', e => { settings.olSide = e.target.value; saveSettings(); });
+  $('olCopy').addEventListener('click', () => copyText(NET.code, 'Code'));
+  $('olLink').addEventListener('click', () => copyText(inviteLink(), 'Invite link'));
+  $('olLeave').addEventListener('click', () => {
+    const go = () => { olLeave(); newGame({ silent: true }); };
+    if (inProgress() && NET.started) ask('Leave this game?', 'Leaving now counts as resigning.', go); else go();
+  });
+  document.addEventListener('visibilitychange', setTurnTitle);
   $('replayBtn').addEventListener('click', () => newGame());
   $('newBtn').addEventListener('click', () => requestNew(() => {}));
   $('undoBtn').addEventListener('click', undo);
@@ -2535,8 +3153,15 @@ function bind() {
 function start(data) {
   data = data || {};
   settings = loadSettings(data.settings || store.get('chessArena.settings'));
+  let invite = '';
+  try { invite = cleanCode(new URLSearchParams(location.search).get('join')); } catch (e) { /* no query string */ }
+  if (validCode(invite)) {
+    settings.mode = 'online';
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* sandboxed viewer */ }
+  } else invite = '';
   shop = loadShop(data.shop || store.get('chessArena.shop'));
   progress = loadProgress(data.progress || store.get('chessArena.progress'));
+  document.body.insertAdjacentHTML('afterbegin', PIECE_DEFS);
   for (const el of document.querySelectorAll('[data-ic]')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.ic));
   buildBoard();
   bind();
@@ -2554,6 +3179,7 @@ function start(data) {
     if (progress.daily.streak >= 3) setTimeout(() => unlock('daily3'), 1400);
   }
   setInterval(tickClock, 100);
+  if (invite) { $('olCode').value = invite; setTimeout(olJoin, 300); }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ settings, shop, progress, game: snapshotGame() }));
 }
