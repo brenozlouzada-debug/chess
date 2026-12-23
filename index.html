@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Arena</title>
-<meta name="claude:search" content="A browser chess game for two players on one device or against a computer opponent in Easy, Medium or Hard mode; the mode sets the bot's strength and how many hints and takebacks you get, and Easy mode warns about pieces in danger. It shows legal-move hints, captured pieces, check and checkmate alerts, optional clocks, move history and quick emote chat. Points earned from games buy board colors, pixel, neon and other piece sets, move-hint styles and backgrounds in a shop, including a winter collection with snowy boards, pieces, snowflake move hints and a falling-snow background, plus piece sets such as modern cones, nuts and bolts, space-age saucers, porcelain and brass and pewter. A Puzzles mode has 14 verified mate-in-1 and mate-in-2 puzzles with hints. Trophies, win stats and a daily bonus add more ways to earn points. You can step back through the moves of any game, watch a finished game replay move by move, and play in full screen. An Online mode lets two people on different devices play each other: one creates a game and shares an 8-character code, the other types it in to join. A spectate mode replays a classic game or lets two bots play.">
+<meta name="claude:search" content="A browser chess game for two players on one device or against a computer opponent in Easy, Medium or Hard mode; the mode sets the bot's strength and how many hints and takebacks you get, and Easy mode warns about pieces in danger. It shows legal-move hints, captured pieces, check and checkmate alerts, optional clocks, move history and quick emote chat. Points earned from games buy board colors, pixel, neon and other piece sets, move-hint styles and backgrounds in a shop, including a winter collection with snowy boards, pieces, snowflake move hints and a falling-snow background, plus piece sets such as modern cones, nuts and bolts, space-age saucers, porcelain, brass and pewter, stained glass, holo foil, origami, blueprint, primary shapes and googly eyes, boards such as graph paper, terrazzo, blueprint and circuit board, crosshair move hints, and drafting table and northern lights backgrounds. A Puzzles mode has 14 verified mate-in-1 and mate-in-2 puzzles with hints. Trophies, win stats and a daily bonus add more ways to earn points. You can step back through the moves of any game, watch a finished game replay move by move, and play in full screen. An Online mode lets two people on different devices play each other: one creates a game and shares an 8-character code, the other types it in to join. A spectate mode replays a classic game or lets two bots play.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
@@ -26,6 +26,8 @@ h1,h2,h3{line-height:1.1}
 [data-bg=ocean]{background:radial-gradient(900px 480px at 50% -10%,rgba(150,235,255,.35),transparent 60%),repeating-radial-gradient(circle at 50% 120%,rgba(255,255,255,.045) 0 2px,transparent 2px 38px),linear-gradient(#11657f,#082a40)}
 [data-bg=stars]{background:radial-gradient(1.5px 1.5px at 25px 35px,#fff 50%,transparent),radial-gradient(1px 1px at 140px 90px,#dfe8ff 50%,transparent),radial-gradient(1.2px 1.2px at 80px 160px,#fff 50%,transparent),radial-gradient(1px 1px at 190px 20px,#fff 50%,transparent),radial-gradient(700px 420px at 80% 10%,rgba(120,140,255,.22),transparent 65%),radial-gradient(500px 360px at 10% 90%,rgba(80,200,255,.12),transparent 65%),#0a0f1f;background-size:210px 210px,240px 240px,170px 170px,260px 260px,auto,auto,auto}
 [data-bg=snow]{background:radial-gradient(circle,rgba(255,255,255,.85) 0 1.4px,transparent 2px) 0 0/90px 110px,radial-gradient(circle,rgba(255,255,255,.55) 0 1px,transparent 1.6px) 37px 52px/70px 80px,radial-gradient(circle,rgba(255,255,255,.7) 0 2.2px,transparent 2.8px) 15px 30px/160px 140px,radial-gradient(140% 34% at 25% 108%,#eef6fc 0 55%,transparent 56%),radial-gradient(120% 30% at 85% 112%,#d6e7f4 0 55%,transparent 56%),linear-gradient(#0f1d38,#243f68 55%,#5b7fa8)}
+[data-bg=drafting]{background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px) 0 0/120px 120px,radial-gradient(1000px 600px at 50% 0,#2a63a8,transparent 70%),#143a6b}
+[data-bg=aurora]{background:radial-gradient(1.3px 1.3px at 30px 40px,#fff 50%,transparent) 0 0/170px 130px,radial-gradient(1px 1px at 90px 80px,rgba(255,255,255,.8) 50%,transparent) 0 0/210px 170px,repeating-linear-gradient(97deg,transparent 0 34px,rgba(150,255,210,.06) 34px 40px),radial-gradient(70% 42% at 24% 16%,rgba(70,240,170,.62),transparent 70%),radial-gradient(50% 34% at 74% 12%,rgba(60,200,255,.45),transparent 70%),radial-gradient(60% 28% at 52% 34%,rgba(120,255,200,.28),transparent 70%),linear-gradient(#04101c,#0a2233 55%,#123a4a)}
 [data-bg=marble]{background:repeating-linear-gradient(118deg,transparent 0 60px,rgba(90,90,100,.08) 60px 62px,transparent 62px 140px),repeating-linear-gradient(32deg,transparent 0 90px,rgba(120,110,100,.07) 90px 91px,transparent 91px 170px),linear-gradient(135deg,#ece8e2,#c9c3bb)}
 body[data-bg]{background-attachment:fixed}
 /* Falling snow for the Snowfall background: two tiled layers, each moved exactly one tile so the loop is seamless */
@@ -202,6 +204,8 @@ select{font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px s
 .hl-stars .tgt::after{content:"\2726";display:grid;place-items:center;color:#ffd84a;font-size:calc(var(--sz)*.42);line-height:1;text-shadow:0 0 6px rgba(255,190,0,.9)}
 .hl-snow .tgt::after{content:"\2744\FE0E";display:grid;place-items:center;color:#fff;font-size:calc(var(--sz)*.36);line-height:1;background:radial-gradient(circle,rgba(28,104,170,.78) 0 24%,rgba(28,104,170,.3) 26%,transparent 31%);text-shadow:0 0 3px rgba(10,50,90,.8)}
 .hl-snow .tgt.cap::after{content:"";inset:5%;border-radius:50%;box-shadow:inset 0 0 0 calc(var(--sz)*.06) rgba(200,236,255,.95),inset 0 0 calc(var(--sz)*.22) rgba(120,200,255,.75)}
+.hl-cross .tgt::after{background:linear-gradient(#ff5a36,#ff5a36) center/34% 2px no-repeat,linear-gradient(#ff5a36,#ff5a36) center/2px 34% no-repeat,radial-gradient(circle,transparent 0 11%,#ff5a36 12% 15%,transparent 16%)}
+.hl-cross .tgt.cap::after{inset:6%;background:linear-gradient(#ff5a36,#ff5a36) 0 0/28% 3px no-repeat,linear-gradient(#ff5a36,#ff5a36) 0 0/3px 28% no-repeat,linear-gradient(#ff5a36,#ff5a36) 100% 0/28% 3px no-repeat,linear-gradient(#ff5a36,#ff5a36) 100% 0/3px 28% no-repeat,linear-gradient(#ff5a36,#ff5a36) 0 100%/28% 3px no-repeat,linear-gradient(#ff5a36,#ff5a36) 0 100%/3px 28% no-repeat,linear-gradient(#ff5a36,#ff5a36) 100% 100%/28% 3px no-repeat,linear-gradient(#ff5a36,#ff5a36) 100% 100%/3px 28% no-repeat}
 .hl-stars .tgt.cap::after{color:#ff7a6e;text-shadow:0 0 6px rgba(255,60,40,.9);place-items:start end;padding:4% 6%;font-size:calc(var(--sz)*.3)}
 
 /* Piece styles (shop items). --sz is the square size. */
@@ -1041,12 +1045,20 @@ const CATALOG = {
     { id: 'green', name: 'Tournament green', price: 60, d: 'The roll-up board from every weekend open.', lt: '#eeeed2', dk: '#769656', frame: '#34492a' },
     { id: 'graphite', name: 'Graphite', price: 70, d: 'Clean greyscale with no distractions.', lt: '#dcdcdc', dk: '#6f7378', frame: '#202225' },
     { id: 'ice', name: 'Ice blue', price: 80, d: 'Cool, calm and easy on the eyes.', lt: '#e6eef6', dk: '#7e9ebf', frame: '#2f4a66' },
+    { id: 'graph', name: 'Graph paper', price: 85, d: 'A notebook grid, with pencil shading on the dark squares.', lt: 'linear-gradient(rgba(60,120,200,.3) 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,rgba(60,120,200,.3) 1px,transparent 1px) 0 0/25% 25%,#fbfcff',
+      dk: 'repeating-linear-gradient(45deg,rgba(55,60,80,.55) 0 1.4px,transparent 1.4px 3.6px),linear-gradient(rgba(60,120,200,.3) 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,rgba(60,120,200,.3) 1px,transparent 1px) 0 0/25% 25%,#dde4ee', ltc: '#2f3d55', dkc: '#3b6fb6', frame: '#3b6fb6' },
     { id: 'lagoon', name: 'Lagoon', price: 90, d: 'Warm sand and turquoise shallows.', lt: '#f5ead0', dk: '#3aa6a0', frame: '#155e5e' },
     { id: 'candy', name: 'Candy pop', price: 100, d: 'Bubblegum squares for bold players.', lt: '#ffe3ef', dk: '#e48cb6', frame: '#86395f' },
     { id: 'honey', name: 'Honeycomb', price: 110, d: 'Golden squares, sweet as a clean win.', lt: '#fff3c9', dk: '#dca43a', frame: '#6d4a12' },
     { id: 'book', name: 'Chess book', price: 120, d: 'Paper with ink-hatched dark squares, like a printed diagram.', lt: '#fbf8f1',
       dk: 'repeating-linear-gradient(-45deg,#fbf8f1 0 2.5px,#6f6a5e 2.5px 4px)', ltc: '#2b2822', dkc: '#6f6a5e', frame: '#2b2822' },
+    { id: 'terrazzo', name: 'Terrazzo', price: 125, d: 'Polished stone floor scattered with colorful chips.',
+      lt: 'radial-gradient(circle at 22% 28%,#e0795a 0 6%,transparent 7%),radial-gradient(circle at 72% 18%,#3d8c7a 0 5%,transparent 6%),radial-gradient(circle at 56% 74%,#f0b84a 0 7%,transparent 8%),radial-gradient(circle at 14% 82%,#8a95a3 0 4%,transparent 5%),radial-gradient(circle at 86% 62%,#e0795a 0 4%,transparent 5%),#f4ede3',
+      dk: 'radial-gradient(circle at 30% 70%,#f4ede3 0 6%,transparent 7%),radial-gradient(circle at 78% 30%,#f0b84a 0 5%,transparent 6%),radial-gradient(circle at 60% 85%,#e0795a 0 4%,transparent 5%),radial-gradient(circle at 18% 22%,#2f5d54 0 5%,transparent 6%),radial-gradient(circle at 88% 82%,#f4ede3 0 3.5%,transparent 4.5%),#7f918c',
+      ltc: '#f4ede3', dkc: '#5f716c', frame: '#3f3a35' },
     { id: 'marble', name: 'Marble hall', price: 130, d: 'Polished stone with soft veins.', lt: 'linear-gradient(135deg,#fdfdfd,#dcdfe3)', dk: 'linear-gradient(135deg,#a4abb3,#6b737c)', ltc: '#eef0f2', dkc: '#7f8790', frame: '#363a40' },
+    { id: 'blueprint', name: 'Blueprint', price: 135, d: 'Drafting blue with white grid lines, like an architect\'s plan.', lt: 'linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/25% 25%,#3d78c2',
+      dk: 'linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/25% 25%,#24589c', ltc: '#e3eeff', dkc: '#f2f7ff', frame: '#163a6a' },
     { id: 'parquet', name: 'Parquet', price: 140, d: 'Real wood grain that turns direction on every square.',
       lt: 'repeating-linear-gradient(90deg,#ecd0a5 0 3px,#e3c191 3px 5px,#efd6ad 5px 9px,#dbb782 9px 10px)',
       dk: 'repeating-linear-gradient(0deg,#8f5e37 0 3px,#7f5131 3px 5px,#98663d 5px 9px,#764a2b 9px 10px)', ltc: '#efd6ad', dkc: '#7f5131', frame: '#3b2414' },
@@ -1056,6 +1068,10 @@ const CATALOG = {
       lt: 'radial-gradient(circle,rgba(70,62,54,.28) 0 .8px,transparent 1.3px) 0 0/9px 7px,radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.5px) 4px 3px/13px 11px,radial-gradient(circle,rgba(90,80,70,.3) 0 1.3px,transparent 2px) 7px 9px/17px 19px,radial-gradient(circle,rgba(60,52,46,.22) 0 2px,transparent 2.8px) 11px 4px/23px 29px,linear-gradient(135deg,#ebe6de,#d3ccc1)',
       dk: 'radial-gradient(circle,rgba(20,18,16,.35) 0 .8px,transparent 1.3px) 0 0/9px 7px,radial-gradient(circle,rgba(255,255,255,.22) 0 1px,transparent 1.5px) 4px 3px/13px 11px,radial-gradient(circle,rgba(25,22,20,.35) 0 1.3px,transparent 2px) 7px 9px/17px 19px,radial-gradient(circle,rgba(255,255,255,.14) 0 2px,transparent 2.8px) 11px 4px/23px 29px,linear-gradient(135deg,#7e7972,#5b5752)',
       ltc: '#ebe6de', dkc: '#625e58', frame: '#2e2b28' },
+    { id: 'circuit', name: 'Circuit board', price: 170, d: 'Green circuit board with copper traces and solder pads.',
+      lt: 'radial-gradient(circle at 75% 25%,#f3cd7d 0 8%,#1c5a39 9% 11.5%,transparent 12.5%),linear-gradient(transparent 23.5%,#d9a95a 23.5% 26.5%,transparent 26.5%),linear-gradient(90deg,transparent 73.5%,#d9a95a 73.5% 76.5%,transparent 76.5%),#3f9d69',
+      dk: 'radial-gradient(circle at 75% 25%,#d9a95a 0 6%,#103722 7% 9%,transparent 10%),linear-gradient(transparent 23.5%,#b8873f 23.5% 26.5%,transparent 26.5%),linear-gradient(90deg,transparent 73.5%,#b8873f 73.5% 76.5%,transparent 76.5%),#1f5e3e',
+      ltc: '#c8f0d7', dkc: '#16492f', frame: '#132f21' },
     { id: 'lava', name: 'Lava rock', price: 180, d: 'Glowing sandstone over basalt.', lt: '#f3c7a1', dk: '#9a3c25', frame: '#36110a' },
     { id: 'velvet', name: 'Royal velvet', price: 200, d: 'Burgundy velvet and cream in a gilded frame.', lt: '#f4e9cf',
       dk: 'linear-gradient(135deg,#a63d50,#7a1f30)', ltc: '#f4e9cf', dkc: '#8e2a3c', frame: '#b8912f' },
@@ -1066,18 +1082,24 @@ const CATALOG = {
     { id: 'diagram', name: 'Book diagram', price: 60, d: 'Printed-ink pieces, like a chess book.' },
     { id: 'lcd', name: 'Pocket LCD', price: 80, d: 'Dot-matrix sprites from a handheld screen.' },
     { id: 'tokens', name: 'Coin tokens', price: 90, d: 'Chunky discs, like a pub board game.' },
+    { id: 'googly', name: 'Googly eyes', price: 95, d: 'Sunny yellow against deep teal, and every piece is watching you.' },
     { id: 'sticker', name: 'Sticker pack', price: 100, d: 'Die-cut stickers in sunny yellow and raspberry.' },
     { id: 'pixel', name: '8-bit pixel', price: 110, d: 'Hand-placed pixels with retro shading.' },
     { id: 'wood', name: 'Carved wood', price: 120, d: 'Boxwood against rosewood, grain and all.' },
     { id: 'neon', name: 'Neon glow', price: 130, d: 'Cyan against magenta light tubes.' },
+    { id: 'primary', name: 'Primary shapes', price: 135, d: 'Circles, squares and triangles in red, blue and yellow, art-school style.' },
     { id: 'vector', name: 'Studio vector', price: 140, d: 'Hand-drawn vector set that looks the same on every device.' },
     { id: 'cones', name: 'Modern cones', price: 150, d: 'Lathe-turned maple and walnut cones, minimal and modern.' },
+    { id: 'origami', name: 'Origami', price: 155, d: 'Folded white paper against navy paper, with crisp creases.' },
     { id: 'hardware', name: 'Nuts & bolts', price: 160, d: 'Built from the toolbox: steel against brass hardware.' },
+    { id: 'blueprint', name: 'Blueprint', price: 165, d: 'Technical drawings on grid paper, with dashed center lines.' },
     { id: 'gilded', name: 'Gilded royals', price: 170, d: 'Gold against brushed steel.' },
     { id: 'saucer', name: 'Space age', price: 175, d: 'Flying-saucer shapes in mint and brick red.' },
     { id: 'porcelain', name: 'Porcelain', price: 185, d: 'Glossy white and black china, with a tall tournament shape.' },
     { id: 'crystal', name: 'Crystal glass', price: 190, d: 'Clear ice against smoked glass.' },
     { id: 'metal', name: 'Brass & pewter', price: 200, d: 'Polished brass against dark pewter, cast metal weight.' },
+    { id: 'stained', name: 'Stained glass', price: 210, d: 'Leaded glass panes: warm amber and coral against cobalt and emerald.' },
+    { id: 'holo', name: 'Holo foil', price: 230, d: 'Shimmering pearl against oil-slick foil that shifts color.' },
   ],
   hl: [
     { id: 'dots', name: 'Classic dots', price: 0, d: 'Dots for moves, corner marks for captures.' },
@@ -1085,16 +1107,19 @@ const CATALOG = {
     { id: 'glow', name: 'Emerald glow', price: 40, d: 'Squares light up from the edges.' },
     { id: 'frame', name: 'Gold frame', price: 50, d: 'Framed targets, red for captures.' },
     { id: 'pulse', name: 'Pulse rings', price: 70, d: 'Breathing markers that invite a move.' },
+    { id: 'cross', name: 'Crosshairs', price: 80, d: 'Target marks for moves, corner brackets around captures.' },
     { id: 'stars', name: 'Starlight', price: 90, d: 'A sparkle on every legal square.' },
   ],
   bg: [
     { id: 'club', name: 'Club room', price: 0, d: 'Lamplight over a walnut table.' },
     { id: 'snow', name: 'Snowfall', price: 100, winter: true, d: 'A winter night with snow drifting down.' },
     { id: 'park', name: 'Park table', price: 60, d: 'Dappled sun on the lawn.' },
+    { id: 'drafting', name: 'Drafting table', price: 70, d: 'Blueprint paper with a fine grid.' },
     { id: 'sunset', name: 'Sunset terrace', price: 80, d: 'A warm evening sky.' },
     { id: 'ocean', name: 'Ocean deck', price: 90, d: 'Light rippling through deep water.' },
     { id: 'stars', name: 'Starfield', price: 110, d: 'Play among the stars.' },
     { id: 'marble', name: 'Marble foyer', price: 130, d: 'Bright stone, grand-tournament feel.' },
+    { id: 'aurora', name: 'Northern lights', price: 140, d: 'Green and teal light rippling over a dark sky.' },
   ],
 };
 const CAT_ONE = { board: 'Board', pieces: 'Pieces', hl: 'Move hints', bg: 'Background' };
@@ -1410,6 +1435,12 @@ const PIECE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hid
 <radialGradient id="pcB" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#7a8292"/><stop offset=".4" stop-color="#2b2f38"/><stop offset="1" stop-color="#0b0c10"/></radialGradient>
 <linearGradient id="fzW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dcefff"/><stop offset="1" stop-color="#a3cbea"/></linearGradient>
 <linearGradient id="fzB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7088"/><stop offset=".55" stop-color="#1c4255"/><stop offset="1" stop-color="#0b2230"/></linearGradient>
+<pattern id="sgW" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(17)"><path d="M0 0H9V9Z" fill="#f7c548"/><path d="M0 0V9H9Z" fill="#f08a5d"/><path d="M9 0H18L9 9Z" fill="#fbe6b0"/><path d="M18 0V9H9Z" fill="#f3d77a"/><path d="M0 9H9L0 18Z" fill="#f3d77a"/><path d="M9 9V18H0Z" fill="#f7c548"/><path d="M9 9H18V18Z" fill="#f08a5d"/><path d="M9 9V18H18Z" fill="#fbe6b0"/><path d="M0 0H18M0 9H18M0 0V18M9 0V18M0 0L9 9M18 0L9 9M9 9L0 18M9 9L18 18" stroke="#3a2614" stroke-width=".9" fill="none"/></pattern>
+<pattern id="sgB" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(17)"><path d="M0 0H9V9Z" fill="#2457b0"/><path d="M0 0V9H9Z" fill="#14808a"/><path d="M9 0H18L9 9Z" fill="#1d6e47"/><path d="M18 0V9H9Z" fill="#173575"/><path d="M0 9H9L0 18Z" fill="#173575"/><path d="M9 9V18H0Z" fill="#2457b0"/><path d="M9 9H18V18Z" fill="#14808a"/><path d="M9 9V18H18Z" fill="#1d6e47"/><path d="M0 0H18M0 9H18M0 0V18M9 0V18M0 0L9 9M18 0L9 9M9 9L0 18M9 9L18 18" stroke="#070a12" stroke-width=".9" fill="none"/></pattern>
+<pattern id="bpW" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#f3f8ff"/><path d="M0 .2H3M.2 0V3" stroke="#a9c2e4" stroke-width=".35"/></pattern>
+<pattern id="bpB" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#0e2850"/><path d="M0 .2H3M.2 0V3" stroke="#2c5590" stroke-width=".35"/></pattern>
+<linearGradient id="hoW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffbedd"/><stop offset=".25" stop-color="#b9e7ff"/><stop offset=".5" stop-color="#fff0ad"/><stop offset=".75" stop-color="#b8f7d6"/><stop offset="1" stop-color="#ffbedd"/></linearGradient>
+<linearGradient id="hoB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d111d"/><stop offset=".3" stop-color="#1d7380"/><stop offset=".5" stop-color="#0f131e"/><stop offset=".72" stop-color="#7d5718"/><stop offset="1" stop-color="#6b1f48"/></linearGradient>
 </defs></svg>`;
 // Modern cones (lathe-turned wood): pawns and bishops are cones, rooks and royals are hourglasses.
 const CONE_BASE = '<rect x="11" y="37" width="23" height="4" rx="2"/><rect x="13.5" y="34.6" width="18" height="3" rx="1.5"/>';
@@ -1465,6 +1496,41 @@ const SAUCER = {
   q: SC_BASE + '<path d="M17.6 36.6C20 30.4 20.6 24.4 20.8 12.4H24.2C24.4 24.4 25 30.4 27.4 36.6Z"/><ellipse cx="22.5" cy="23.5" rx="12.2" ry="3"/><ellipse cx="22.5" cy="12.6" rx="7.2" ry="2"/><circle cx="22.5" cy="8.8" r="2.7" fill="{t}"/>',
   k: SC_BASE + '<path d="M17.6 36.6C20 30.4 20.6 25 20.8 14H24.2C24.4 25 25 30.4 27.4 36.6Z"/><ellipse cx="22.5" cy="25" rx="12.2" ry="3"/><ellipse cx="22.5" cy="14.4" rx="9.4" ry="2.5"/><path d="M17.4 14.2C17.4 9.4 27.6 9.4 27.6 14.2Z"/><rect x="21.8" y="4.4" width="1.4" height="6"/><circle cx="22.5" cy="4" r="2.3" fill="{t}"/>',
 };
+// Origami: folded paper, with the right half of each fold in the darker facet color {a}.
+const ORI_BASE = '<path d="M11 41L14 36H31L34 41Z"/><path d="M22.5 36H31L34 41H22.5Z" fill="{a}"/>';
+const ORI = {
+  p: ORI_BASE + '<path d="M16 36L22.5 23L29 36Z"/><path d="M22.5 23L29 36H22.5Z" fill="{a}"/><path d="M22.5 12L27.5 18L22.5 24L17.5 18Z"/><path d="M22.5 12L27.5 18L22.5 24Z" fill="{a}"/>',
+  r: ORI_BASE + '<path d="M15 36L16.5 17H28.5L30 36Z"/><path d="M22.5 17H28.5L30 36H22.5Z" fill="{a}"/><path d="M14 17.5V8H18V11H20.5V8H24.5V11H27V8H31V17.5Z"/><path d="M22.5 8H24.5V11H27V8H31V17.5H22.5Z" fill="{a}"/>',
+  n: ORI_BASE + '<path d="M15 36L18 25L11 24L9.5 19.5L17 11L19 4.5L22.5 9L30 13L32 36Z"/><path d="M22.5 9L30 13L32 36H23L21 19Z" fill="{a}"/><path d="M9.5 19.5L17 18L11 24Z" fill="{a}"/><path d="M17 11L21 19L17 18" fill="none"/><path d="M15.6 14.6L18.6 14L17.6 16.2Z" fill="{l}" stroke="none"/>',
+  b: ORI_BASE + '<path d="M16 36L22.5 25L29 36Z"/><path d="M22.5 25L29 36H22.5Z" fill="{a}"/><path d="M22.5 5L29 17L22.5 27L16 17Z"/><path d="M22.5 5L29 17L22.5 27Z" fill="{a}"/><path d="M19 12.5L25.5 19" fill="none"/>',
+  q: ORI_BASE + '<path d="M15.5 36L22.5 21L29.5 36Z"/><path d="M22.5 21L29.5 36H22.5Z" fill="{a}"/><path d="M13 22L11.5 8.5L17.5 14.5L22.5 5L27.5 14.5L33.5 8.5L32 22Z"/><path d="M22.5 5L27.5 14.5L33.5 8.5L32 22H22.5Z" fill="{a}"/>',
+  k: ORI_BASE + '<path d="M15.5 36L22.5 21L29.5 36Z"/><path d="M22.5 21L29.5 36H22.5Z" fill="{a}"/><path d="M15 23V12.5L22.5 8L30 12.5V23Z"/><path d="M22.5 8L30 12.5V23H22.5Z" fill="{a}"/><path d="M21.3 8.6V5.6H18.8V3.4H21.3V.9H23.7V3.4H26.2V5.6H23.7V8.6Z"/>',
+};
+// Primary shapes: body in the side's color, accents always red, blue and yellow.
+const BAU_R = '#d93a2b', BAU_B = '#2160c4', BAU_Y = '#f2c12e';
+const BAU_BASE = '<rect x="10" y="36" width="25" height="5" rx="1"/>';
+const BAU = {
+  p: BAU_BASE + `<rect x="17.5" y="24" width="10" height="12"/><circle cx="22.5" cy="18.5" r="5.5" fill="${BAU_R}"/>`,
+  r: BAU_BASE + `<rect x="14.5" y="15" width="16" height="21"/><rect x="14.5" y="9" width="4.6" height="6" fill="${BAU_B}"/><rect x="20.2" y="9" width="4.6" height="6" fill="${BAU_B}"/><rect x="25.9" y="9" width="4.6" height="6" fill="${BAU_B}"/>`,
+  n: BAU_BASE + `<path d="M15.5 36V25H10V19L18.5 10.5H30.5V36Z"/><path d="M22 10.5L26 3.5L30 10.5Z" fill="${BAU_Y}"/><circle cx="19.6" cy="16.4" r="2.3" fill="${BAU_B}"/>`,
+  b: BAU_BASE + `<path d="M14.5 36L22.5 11L30.5 36Z"/><path d="M17 29.5H28" fill="none" stroke="${BAU_R}" stroke-width="2.6"/><circle cx="22.5" cy="8" r="3.4" fill="${BAU_Y}"/>`,
+  q: BAU_BASE + `<rect x="19.5" y="22" width="6" height="14"/><path d="M11.5 23A11 11 0 0 1 33.5 23Z"/><circle cx="14.5" cy="15.4" r="2.5" fill="${BAU_R}"/><circle cx="22.5" cy="10.6" r="2.7" fill="${BAU_B}"/><circle cx="30.5" cy="15.4" r="2.5" fill="${BAU_Y}"/>`,
+  k: BAU_BASE + `<rect x="19.5" y="24" width="6" height="12"/><rect x="14" y="12" width="17" height="13"/><circle cx="22.5" cy="18.5" r="3.6" fill="${BAU_B}"/><path d="M21.2 12V8.4H17.8V5.8H21.2V2.4H23.8V5.8H27.2V8.4H23.8V12Z" fill="${BAU_R}"/>`,
+};
+// Googly eyes, placed on the tall Staunton shapes: [x, y, radius, pupil dx, pupil dy] for each eye.
+function googly(eyes) {
+  return eyes.map(([x, y, r, dx, dy]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1b1b1b" stroke-width=".6"/><circle cx="${x + dx}" cy="${y + dy}" r="${(r * .5).toFixed(2)}" fill="#111" stroke="none"/>`).join('');
+}
+const GOOGLY = {
+  p: googly([[20.3, 16.2, 1.9, .6, .5], [24.7, 16.2, 1.9, -.5, .6]]),
+  r: googly([[19.6, 24, 2.4, .7, .6], [25.4, 24, 2.4, -.4, .8]]),
+  n: googly([[18.2, 14.4, 2.6, -.8, .4]]),
+  b: googly([[20.3, 14.6, 1.9, .5, .6], [24.7, 14.6, 1.9, .6, -.3]]),
+  q: googly([[20.2, 16.4, 1.9, -.5, .6], [24.8, 16.4, 1.9, .6, .5]]),
+  k: googly([[20.3, 14.3, 2, .6, .6], [24.7, 14.3, 2, -.6, .5]]),
+};
+// Blueprint: a dashed center line through every drawing.
+const BP_LINE = '<path d="M22.5 1.2V44.2" fill="none" stroke="{a}" stroke-width=".55" stroke-dasharray="3.2 1.2 .8 1.2"/>';
 // [fill, outline, detail color, tip color] per side.
 const SVG_SETS = {
   cones: { geo: CONE, w: ['url(#cnW)', '#6b4a1f', '#5a3a14'], b: ['url(#cnB)', '#1d0d05', '#e9c9a0'] },
@@ -1473,14 +1539,21 @@ const SVG_SETS = {
   porcelain: { geo: STN, w: ['url(#pcW)', '#7d8693', '#8a93a0'], b: ['url(#pcB)', '#000000', '#c3c9d4'] },
   metal: { geo: STN, w: ['url(#mtW)', '#4b310a', '#6b4710'], b: ['url(#mtB)', '#121418', '#c9ced6'] },
   snowcap: { geo: STN, snow: true, w: ['url(#fzW)', '#4d7597', '#6d97bb'], b: ['url(#fzB)', '#061620', '#bfe3f5'] },
+  origami: { geo: ORI, sw: .9, w: ['#fbfaf5', '#8b8778', '#dcd7c9'], b: ['#22324f', '#0b1220', '#34496f'] },
+  primary: { geo: BAU, sw: 1.2, w: ['#f5eedf', '#1b1b1f', '#1b1b1f'], b: ['#2a2a2e', '#000000', '#000000'] },
+  googly: { geo: STN, over: GOOGLY, w: ['#ffd23f', '#7a5a00', '#7a5a00'], b: ['#1f5f66', '#06201f', '#9fe0e6'] },
+  blueprint: { geo: VEC, over: BP_LINE, sw: 1.1, w: ['url(#bpW)', '#1d4f93', '#1d4f93'], b: ['url(#bpB)', '#eaf2ff', '#eaf2ff'] },
+  stained: { geo: STN, sw: 1.7, w: ['url(#sgW)', '#3a2614', '#3a2614'], b: ['url(#sgB)', '#05070c', '#05070c'] },
+  holo: { geo: VEC, w: ['url(#hoW)', '#7d86a3', '#7d86a3'], b: ['url(#hoB)', '#05070c', '#9fe9f2'] },
 };
 function setSVG(style, t, c) {
   const key = style + t + c;
   if (!pixCache.has(key)) {
     const S = SVG_SETS[style], [f, l, a, tip] = S[c];
-    const body = S.geo[t].replaceAll('{a}', a).replaceAll('{t}', tip || a);
+    const fill = s => s.replaceAll('{a}', a).replaceAll('{t}', tip || a).replaceAll('{l}', l);
+    const over = S.over ? fill(typeof S.over === 'string' ? S.over : S.over[t]) : '';
     const snow = S.snow ? `<g fill="#fdfeff" stroke="#8db6d6" stroke-width=".7">${SNOWCAP[t]}</g>` : '';
-    pixCache.set(key, `<svg class="pc vec ${style} ${c}" viewBox="0 0 45 45" fill="${f}" stroke="${l}" stroke-width="${S.sw || 1.3}" stroke-linejoin="round" aria-hidden="true">${body}${snow}</svg>`);
+    pixCache.set(key, `<svg class="pc vec ${style} ${c}" viewBox="0 0 45 45" fill="${f}" stroke="${l}" stroke-width="${S.sw || 1.3}" stroke-linejoin="round" aria-hidden="true">${fill(S.geo[t])}${over}${snow}</svg>`);
   }
   return pixCache.get(key);
 }
