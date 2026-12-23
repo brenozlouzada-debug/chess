@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Arena</title>
+<meta name="description" content="A free chess game for your browser or phone. Play the computer or a friend online, solve puzzles, and unlock boards and pieces. Works offline.">
+<link rel="canonical" href="https://brenozlouzada-debug.github.io/chess/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chess Arena">
+<meta property="og:title" content="Chess Arena">
+<meta property="og:description" content="Play the computer or a friend online, solve puzzles, and unlock boards and pieces. Free, and it installs on your phone.">
+<meta property="og:url" content="https://brenozlouzada-debug.github.io/chess/">
+<meta property="og:image" content="https://brenozlouzada-debug.github.io/chess/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chess Arena: a gold pixel-art knight on a dark wooden chessboard">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A browser chess game: play a friend on one device, a friend online with an 8-character code, or a computer in Easy, Medium or Hard mode, including Chess960, King of the Hill and Three-check. It has a coach for beginners, mate puzzles and a timed Puzzle Rush, a replay with engine review, and saving or loading games in PGN notation. Dark wood board with many piece sets, board themes, win effects and sound packs bought with points, and it installs as a phone app that works offline.">
 <meta name="theme-color" content="#22160f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -51,7 +63,7 @@ body[data-bg=snow] .snowfx{display:block}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:12px max(16px,3vw);background:rgba(12,8,5,.62);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);position:relative;z-index:2}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:#2b1c12;border:1px solid var(--line);flex:none}
-.logo svg{width:38px;height:38px}
+.logo>svg{width:46px;height:46px}
 h1{margin:0;font-size:clamp(26px,3.2vw,34px);font-weight:800;letter-spacing:-.01em}
 .sub{margin:2px 0 0;color:var(--mute);font-size:14px}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -90,6 +102,8 @@ select{font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px s
 .actions .btn,.pair .btn{padding:0 8px;gap:6px;font-size:14px;white-space:nowrap}
 .actions .span2{grid-column:1/-1}
 .app-note{margin:0}
+.native body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.native :is(input,textarea,select){-webkit-user-select:text;user-select:text}
 .app-note a{color:var(--acc);font-weight:700}
 #installBtn{width:100%;margin-top:10px}
 .pgn-sheet{width:min(100%,560px)}
@@ -438,10 +452,35 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
 .toast{background:#f7f1e8;color:#1b120c;padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:tin .25s ease-out;text-align:center}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
 @media(max-width:520px){.tlbl,.coins>span:last-child{display:none}.tools{gap:6px}.coins{padding:0 12px}.sub{display:none}.clock{min-width:72px;font-size:19px}.sheet{padding:18px}}
+.splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;color:var(--ink);background:#22160f;background-image:conic-gradient(rgba(255,255,255,.028) 25%,transparent 0 50%,rgba(255,255,255,.028) 0 75%,transparent 0);background-size:min(25vmax,220px) min(25vmax,220px);transition:opacity .45s ease,visibility .45s}
+.splash.done{opacity:0;visibility:hidden}
+.splash-art{width:min(64vw,300px);aspect-ratio:1}
+.splash-art>svg{display:block;width:100%;height:100%}
+.splash-art>svg>g{transform-box:fill-box;transform-origin:50% 100%;animation:splashPop .7s cubic-bezier(.2,.9,.3,1.3) both}
+.splash-art>svg>g:nth-of-type(1){animation-delay:.1s}
+.splash-art>svg>g:nth-of-type(2){animation-delay:.35s}
+.splash-art>svg>g:nth-of-type(3){animation-delay:.6s}
+.splash-art>svg>g:nth-of-type(4){animation-delay:.85s}
+.splash-art>svg>g:nth-of-type(5){animation-delay:1.1s}
+.splash-art>svg>g:nth-of-type(6){animation:splashKnight .9s 1.45s cubic-bezier(.2,.9,.3,1.25) both}
+.splash-title{font-weight:800;font-size:clamp(30px,8vw,44px);line-height:1.1;letter-spacing:-.5px;animation:splashUp .6s 2.1s ease-out both}
+.splash-bar{width:min(70vw,280px);height:8px;margin-top:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.splash-bar i{display:block;width:0;height:100%;border-radius:inherit;background:var(--acc)}
+.splash-msg{min-height:1.5em;font-size:14px;font-weight:600;color:var(--mute)}
+@keyframes splashPop{from{opacity:0;transform:translateY(22%) scale(.55)}to{opacity:1;transform:none}}
+@keyframes splashKnight{from{opacity:0;transform:translateY(30%) scale(.7)}to{opacity:1;transform:none}}
+@keyframes splashUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-bg="club">
+<div class="splash" id="splash" role="progressbar" aria-label="Loading Chess Arena" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="splash-art" id="splashArt"></div>
+  <div class="splash-title">Chess Arena</div>
+  <div class="splash-bar"><i id="splashFill"></i></div>
+  <div class="splash-msg" id="splashMsg">Setting up the board</div>
+</div>
+<script>setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 8000); /* never leave it up if the game fails to start */</script>
 <div class="snowfx" aria-hidden="true"></div>
 <header class="top">
   <div class="brand">
@@ -578,7 +617,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
     <div class="sec">
       <div class="sec-row"><h2 class="sec-h">Your look</h2><button class="link" id="lookBtn" type="button">Customize</button></div>
       <ul class="look" id="look"></ul>
-      <p class="note">Points, unlocks and trophies are saved in this browser.</p>
+      <p class="note" id="storeNote">Points, unlocks and trophies are saved in this browser.</p>
     </div>
     <div class="sec" id="appSec">
       <h2 class="sec-h">App</h2>
@@ -2322,6 +2361,21 @@ function setSVG(style, t, c) {
   }
   return pixCache.get(key);
 }
+// The logo: a brass knight in front of the other pieces, each in a different shop style. The app icons and the
+// link preview (og-image.png) are drawings of this same logo.
+const LOGO_PARTS = [ // [piece, shop style, side, x, y, size] on a 100x100 grid, drawn back to front
+  ['b', 'saucer', 'b', 26, 0, 44],
+  ['q', 'holo', 'w', 4, 12, 48],
+  ['k', 'stained', 'b', 45, 3, 50],
+  ['r', 'blueprint', 'w', -7, 37, 42],
+  ['p', 'googly', 'b', 68, 42, 38],
+  ['n', 'metal', 'w', 12, 23, 77],
+];
+function logoSVG() {
+  const place = ([t, style, c, x, y, s], i) => (i === LOGO_PARTS.length - 1 ? '<g filter="url(#logoLift)">' : '<g>') +
+    setSVG(style, t, c).replace(/^<svg class="[^"]*"/, `<svg x="${x}" y="${y}" width="${s}" height="${s}"`) + '</g>';
+  return `<svg class="logo-art" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="logoLift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.8" flood-color="#000" flood-opacity=".55"/></filter></defs>${LOGO_PARTS.map(place).join('')}</svg>`;
+}
 function pieceHTML(p, style = shop.equip.pieces) {
   const t = p.toLowerCase(), c = p === t ? 'b' : 'w';
   if (SVG_SETS[style]) return setSVG(style, t, c);
@@ -2338,6 +2392,7 @@ function pieceHTML(p, style = shop.equip.pieces) {
 
 // ---------- Small UI helpers ----------
 function toast(text) {
+  if (SPLASH.on) { SPLASH.queue.push(text); return; } // shown when the loading screen is gone
   const box = $('toasts'), el = document.createElement('div');
   el.className = 'toast'; el.textContent = text; box.append(el);
   while (box.children.length > 3) box.firstChild.remove();
@@ -3043,13 +3098,24 @@ function gamePGN() {
 // File saves: a plain download in a normal browser; inside the Claude viewer, its downloads capability.
 const DL = { ns: null, inViewer: !!(window.claude && typeof window.claude.use === 'function') };
 if (DL.inViewer) window.claude.use('downloads').then(ns => { DL.ns = ns || null; }, () => { DL.ns = null; });
+// Inside the iPhone app: the app sets window.chessArenaNative before the page starts and handles copy and share
+// through window.webkit.messageHandlers.native (an app's web view has no downloads or share sheet of its own).
+const NATIVE = (() => {
+  const h = window.chessArenaNative && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native;
+  return h ? { post: msg => h.postMessage(msg) } : null;
+})();
+if (NATIVE) {
+  document.documentElement.classList.add('native');
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp) vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'; // apps don't pinch-zoom
+}
 function openPGN(tab = 'save') {
   stopReplay();
   $('pgnMarksRow').hidden = !(reviewOn() && G.review.finished);
   $('pgnOut').value = gamePGN();
   const n = G.hist.length ? G.hist[G.hist.length - 1].before.full - G.hist[0].before.full + 1 : 0; // full moves, as chess counts them
   $('pgnSaveNote').textContent = (n ? `${n} move${n > 1 ? 's' : ''}${G.result ? '' : ', game still in progress'}.` : 'No moves yet.');
-  $('pgnShare').hidden = !navigator.share || DL.inViewer; // the Claude viewer refuses the share sheet
+  $('pgnShare').hidden = !navigator.share || DL.inViewer || !!NATIVE; // the Claude viewer refuses the share sheet; the app has Save or share
   $('pgnDown').hidden = DL.inViewer && !DL.ns; // no way to save a file in this view
   $('pgnErr').hidden = true;
   setPGNTab(tab);
@@ -3061,6 +3127,7 @@ function setPGNTab(tab) {
   $('pgnLoad').hidden = tab !== 'load';
 }
 async function copyFrom(text, el) { // copy, falling back to selecting the text box when the clipboard is not allowed
+  if (NATIVE) { NATIVE.post({ type: 'copy', text }); return true; }
   try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* the page may not be allowed to use the clipboard */ }
   try { el.focus(); el.select(); return document.execCommand('copy'); } catch (e) { return false; }
 }
@@ -3127,6 +3194,7 @@ const APP = { prompt: null, offline: false };
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function renderApp() {
+  if (NATIVE) { $('appSec').hidden = true; return; } // already an app
   const note = $('appNote');
   $('installBtn').hidden = !APP.prompt || DL.inViewer;
   let html;
@@ -3142,7 +3210,7 @@ function renderApp() {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.prompt = e; renderApp(); });
 addEventListener('appinstalled', () => { APP.prompt = null; toast('Chess Arena is installed'); renderApp(); });
 addEventListener('offline', () => toast('You are offline. Everything except online games still works.'));
-if ('serviceWorker' in navigator && !DL.inViewer && window.isSecureContext) {
+if ('serviceWorker' in navigator && !DL.inViewer && !NATIVE && window.isSecureContext) {
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
     .then(() => { APP.offline = true; renderApp(); })
@@ -3434,7 +3502,8 @@ function togglePause() {
 // Two browsers connect directly (WebRTC) through PeerJS. Its free public server only introduces them:
 // the host registers the id "chess-arena-v1-<code>", the guest dials it. Moves, emotes and results go
 // straight between the two players. Every message is checked before it is used.
-const PEERJS_URLS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
+const PEERJS_URLS = [...(NATIVE ? ['peerjs.min.js'] : []), // the iPhone app carries its own copy
+  'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
 const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I/L, so codes are easy to read out
 const CODE_LEN = 8, PEER_PREFIX = 'chess-arena-v1-';
 const NET = { state: 'idle', role: null, peer: null, conn: null, code: '', color: 'w', timer: 'off', gen: 0, guest: '',
@@ -3745,6 +3814,7 @@ function setTurnTitle() {
   document.title = mine ? 'Your move · ' + BASE_TITLE : BASE_TITLE;
 }
 async function copyText(text, what) {
+  if (NATIVE) { NATIVE.post({ type: 'copy', text }); toast(`${what} copied`); return; }
   let ok = false;
   try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { /* fall back below */ }
   if (!ok) {
@@ -3756,7 +3826,7 @@ async function copyText(text, what) {
   }
   toast(ok ? `${what} copied` : `Copy did not work. The code is ${NET.code}`);
 }
-const inviteLink = () => location.origin + location.pathname + '?join=' + NET.code;
+const inviteLink = () => (NATIVE ? APP_URL : location.origin + location.pathname) + '?join=' + NET.code; // from the app, friends join on the website
 function renderOnlinePanel() {
   const st = NET.state, inRoom = st === 'waiting' || st === 'connecting' || st === 'playing' || st === 'lost';
   $('olLobby').hidden = inRoom;
@@ -3769,7 +3839,7 @@ function renderOnlinePanel() {
   $('olErr').textContent = NET.err;
   $('olCodeShow').textContent = NET.code;
   $('olShare').hidden = NET.role !== 'host';
-  $('olLink').hidden = !/^https?:$/.test(location.protocol);
+  $('olLink').hidden = !NATIVE && !/^https?:$/.test(location.protocol);
   $('olLeaveLbl').textContent = st === 'waiting' ? 'Cancel' : 'Leave game';
   const [dot, text] = st === 'waiting' ? ['wait', 'Waiting for your friend to join…']
     : st === 'connecting' ? ['wait', "Joining your friend's game…"]
@@ -4479,12 +4549,17 @@ function bind() {
     renderApp();
   });
   renderApp();
+  if (NATIVE) {
+    $('pgnDown').innerHTML = icon('down') + 'Save or share';
+    $('storeNote').textContent = 'Points, unlocks and trophies are saved on this device.';
+  }
   $('pgnBtn').addEventListener('click', () => openPGN(G.hist.length ? 'save' : 'load'));
   $('pgnMarks').addEventListener('change', () => { $('pgnOut').value = gamePGN(); });
   $('pgnSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setPGNTab(b.dataset.v); });
   $('pgnCopy').addEventListener('click', async () => toast(await copyFrom($('pgnOut').value, $('pgnOut')) ? 'Copied the game (PGN)' : 'Select the text and copy it'));
   $('pgnDown').addEventListener('click', async () => {
     const text = $('pgnOut').value, base = `chess-arena-${pgnDate(G.startedAt || new Date()).replace(/\./g, '-')}`;
+    if (NATIVE) { NATIVE.post({ type: 'share', filename: base + '.pgn', text }); return; } // the iPhone share sheet: Save to Files, AirDrop, Messages
     if (DL.ns) { // inside the Claude viewer: it saves the file, as .txt (PGN is plain text)
       try { await DL.ns.save({ filename: base + '.txt', data: text }); toast('Saved the game as a text file'); }
       catch (e) {
@@ -4555,6 +4630,41 @@ function bind() {
   });
 }
 
+// ---------- Loading screen: the logo builds itself piece by piece, then the game appears (5 seconds) ----------
+const SPLASH_MS = 5000;
+const SPLASH = { on: !!document.getElementById('splash'), queue: [] };
+const SPLASH_MSGS = ['Setting up the board', 'Polishing the pieces', 'Waking up the bots', 'Ready to play'];
+function runSplash() {
+  const el = $('splash');
+  if (!el) { SPLASH.on = false; return; }
+  const behind = document.querySelectorAll('body > header, body > main');
+  behind.forEach(n => { n.inert = true; }); // nothing behind it can be tabbed to yet
+  document.documentElement.style.overflow = 'hidden'; // and the page behind does not scroll
+  $('splashArt').innerHTML = logoSVG();
+  const fill = $('splashFill'), msg = $('splashMsg');
+  const finish = () => {
+    if (!SPLASH.on) return;
+    SPLASH.on = false;
+    behind.forEach(n => { n.inert = false; });
+    document.documentElement.style.overflow = '';
+    el.classList.add('done');
+    setTimeout(() => el.remove(), 500);
+    SPLASH.queue.splice(0).forEach((t, i) => setTimeout(() => toast(t), 300 + i * 900));
+  };
+  const step = () => {
+    if (!SPLASH.on) return;
+    const t = Math.min(1, performance.now() / SPLASH_MS); // counted from when the page started loading
+    const p = reduceMotion.matches ? Math.floor(t * 5) / 5 : t; // with reduced motion the bar moves in steps
+    fill.style.width = (p * 100).toFixed(1) + '%';
+    el.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    const m = SPLASH_MSGS[Math.min(SPLASH_MSGS.length - 1, Math.floor(t * SPLASH_MSGS.length))];
+    if (msg.textContent !== m) msg.textContent = m;
+    if (t < 1) requestAnimationFrame(step); else finish();
+  };
+  setTimeout(finish, Math.max(0, SPLASH_MS - performance.now()) + 50); // also when the tab was in the background
+  requestAnimationFrame(step);
+}
+
 function start(data) {
   data = data || {};
   settings = loadSettings(data.settings || store.get('chessArena.settings'));
@@ -4567,10 +4677,11 @@ function start(data) {
   shop = loadShop(data.shop || store.get('chessArena.shop'));
   progress = loadProgress(data.progress || store.get('chessArena.progress'));
   document.body.insertAdjacentHTML('afterbegin', PIECE_DEFS);
+  runSplash();
   for (const el of document.querySelectorAll('[data-ic]')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.ic));
   buildBoard();
   bind();
-  $('logo').innerHTML = pixelSVG('n', 'w', ['#f6c744', '#2a1a0c', '#c9962a']);
+  $('logo').innerHTML = logoSVG();
   renderPoints();
   newGame();
   applyTheme();
