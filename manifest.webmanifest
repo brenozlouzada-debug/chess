@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Chess Arena",
+  "short_name": "Chess Arena",
+  "description": "Chess against a friend or the computer, puzzles, variants and game review. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#22160f",
+  "theme_color": "#22160f",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
