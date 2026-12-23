@@ -379,14 +379,56 @@ select{font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px s
 .nav button:disabled{opacity:.35;cursor:default}
 .panel .chat-h{margin:16px 0 8px}
 .replay{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;margin-top:8px}
-html:fullscreen .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 250px)))}
-/* Expanded view: used when the browser will not open real full screen */
-html.expanded .top,html.expanded .controls{display:none}
-html.expanded .layout{grid-template-areas:"arena" "side"}
-@media(max-width:879px){html.expanded .layout{padding-top:68px}}
-@media(min-width:880px){html.expanded .layout{grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"arena side"}}
-html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
+/* Full screen: only the board and the two players, as big as the screen allows. Real full screen where the
+   browser allows it (iPhones do not), otherwise the same view inside the page. */
+html.focus .top,html.focus .controls,html.focus .mtabs{display:none!important}
+html.focus .layout{max-width:none;padding:12px;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"arena" "side"}
+html.focus .arena{min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px);justify-content:center;padding-top:52px}
+html.focus .arena>:not(.big-exit){width:min(100%,max(280px,calc(100vh - 300px)));width:min(100%,max(280px,calc(100dvh - 300px)))}
 .big-exit{position:fixed;top:12px;right:12px;z-index:30}
+/* Wide screens: the board fills the height, with the players and the moves beside it */
+@media (min-aspect-ratio:5/4){
+  html.focus .layout{height:100vh;height:100dvh;grid-template-columns:auto minmax(240px,340px);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"board exit" "board top" "board side" "board bot";align-items:stretch;justify-content:center}
+  html.focus .arena{display:contents}
+  html.focus #bwrap{grid-area:board;align-self:center;width:min(calc(100vh - 24px),calc(100vw - 376px));width:min(calc(100dvh - 24px),calc(100vw - 376px))}
+  html.focus #cardTop{grid-area:top;width:auto}
+  html.focus #cardBot{grid-area:bot;width:auto}
+  html.focus .side{grid-area:side;min-height:0;overflow:auto}
+  html.focus .big-exit{grid-area:exit;position:static;justify-self:end}
+  html.focus .stepbar{display:none!important}
+}
+/* The page never shifts by itself when something above the screen changes size (Chrome scroll anchoring),
+   so stepping through moves keeps the board where it is. */
+html{overflow-anchor:none}
+/* Step bar under the board (phones, and finished games): step through moves without losing sight of the board */
+.stepbar{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.stepbar[hidden]{display:none}
+.step-nav{display:flex;align-items:center;gap:4px}
+.step-nav button{width:44px;height:44px;flex:none}
+.step-nav button[hidden]{display:none}
+.step-lbl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.2;text-align:center}
+.step-lbl b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.step-lbl small{font-size:12px;color:var(--mute)}
+.step-note{margin:0;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);border-left:4px solid var(--k,rgba(255,255,255,.25));font-size:14px;line-height:1.35}
+.step-note[hidden]{display:none}
+@media(max-width:359px){.step-nav [data-nav=first],.step-nav [data-nav=last]{display:none}}
+@media(min-width:880px){html:not(.focus) .stepbar{display:none!important}}
+/* Phones and small tablets: tabs under the board show one part at a time, so there is less to scroll */
+.mtabs{display:none}
+@media(max-width:879px){
+  .layout{grid-template-areas:"arena" "tabs" "controls" "side"}
+  .mtabs{grid-area:tabs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+  .mtabs button{min-height:44px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  .mtabs button:hover{background:rgba(255,255,255,.08)}
+  .mtabs button[aria-selected=true]{background:var(--acc);color:var(--acc-ink)}
+  html:not(.focus)[data-mt=game] [data-mt=setup],html:not(.focus)[data-mt=game] [data-mt=chat],
+  html:not(.focus)[data-mt=setup] [data-mt=game],html:not(.focus)[data-mt=setup] [data-mt=chat],
+  html:not(.focus)[data-mt=chat] [data-mt=game],html:not(.focus)[data-mt=chat] [data-mt=setup],
+  html:not(.focus)[data-mt=setup] .side,html:not(.focus)[data-mt=chat] .controls{display:none!important}
+  html[data-mt=game] #actionsSec{margin-top:0;padding-top:0;border-top:0}
+  html[data-mt=chat] .chat-h{margin-top:0}
+  .nav button{width:44px;height:44px}
+}
 .empty{margin:6px;color:var(--mute);font-size:14px}
 .chat{height:170px;overflow:auto;border-radius:10px;background:rgba(0,0,0,.25);padding:8px 10px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .msg{line-height:1.35;overflow-wrap:anywhere}
@@ -499,6 +541,7 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
 .toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;display:grid;gap:8px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 .toast{background:#f7f1e8;color:#1b120c;padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:tin .25s ease-out;text-align:center}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:599px){.top{padding:10px 16px;gap:10px}.logo>svg{width:40px;height:40px}.tools .btn{padding:0 11px}#trophyBtn{width:44px;padding:0}#trophyBtn .badge{display:none}.tools .btn.icon{padding:0}}
 @media(max-width:520px){.tlbl,.coins>span:last-child{display:none}.tools{gap:6px}.coins{padding:0 12px}.sub{display:none}.clock{min-width:72px;font-size:19px}.sheet{padding:18px}}
 .splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;color:var(--ink);background:#22160f;background-image:conic-gradient(rgba(255,255,255,.028) 25%,transparent 0 50%,rgba(255,255,255,.028) 0 75%,transparent 0);background-size:min(25vmax,220px) min(25vmax,220px);transition:opacity .45s ease,visibility .45s}
 .splash.done{opacity:0;visibility:hidden}
@@ -686,10 +729,27 @@ html.expanded .arena>*{width:min(100%,900px,max(320px,calc(100dvh - 170px)))}
         <div class="coach-btns"><button class="btn primary" id="coachBack" type="button">Pick another move</button><button class="btn" id="coachGo" type="button">Play it anyway</button></div>
       </div>
       <button class="live-pill" id="livePill" type="button" hidden>Reviewing · back to the game</button>
-      <button class="btn icon big-exit" id="bigExit" type="button" data-ic="shrink" aria-label="Exit full screen" title="Exit full screen (Esc)" hidden></button>
     </div>
     <div class="pcard" id="cardBot"></div>
+    <div class="stepbar" id="stepBar" hidden>
+      <div class="nav step-nav" id="stepNav" role="group" aria-label="Step through moves">
+        <button type="button" data-nav="first" data-ic="first" aria-label="Start position"></button>
+        <button type="button" data-nav="prev" data-ic="prev" aria-label="Previous move"></button>
+        <span class="step-lbl" id="stepLbl" aria-live="polite"></span>
+        <button type="button" data-nav="next" data-ic="next" aria-label="Next move"></button>
+        <button type="button" data-nav="last" data-ic="last" aria-label="Back to the game"></button>
+        <button type="button" id="stepWatch" aria-label="Watch game"></button>
+      </div>
+      <p class="step-note" id="stepNote" hidden></p>
+    </div>
+    <button class="btn icon big-exit" id="bigExit" type="button" data-ic="shrink" aria-label="Exit full screen" title="Exit full screen (Esc)" hidden></button>
   </section>
+
+  <nav class="mtabs" id="mTabs" role="tablist" aria-label="Show">
+    <button type="button" role="tab" data-t="game">Game</button>
+    <button type="button" role="tab" data-t="setup">Setup</button>
+    <button type="button" role="tab" data-t="chat">Chat</button>
+  </nav>
 
   <section class="panel side" aria-label="Game info">
     <div class="status" id="status" role="status" aria-live="polite">White to move</div>
@@ -1633,13 +1693,17 @@ const CATALOG = {
     { id: 'wood', name: 'Carved wood', price: 120, d: 'Boxwood against rosewood, grain and all.' },
     { id: 'neon', name: 'Neon glow', price: 130, d: 'Cyan against magenta light tubes.' },
     { id: 'primary', name: 'Primary shapes', price: 135, d: 'Circles, squares and triangles in red, blue and yellow, art-school style.' },
+    { id: 'sketch', name: 'Sketchbook', price: 140, d: 'Wobbly pencil drawings, with hatching on the dark side.' },
     { id: 'vector', name: 'Studio vector', price: 140, d: 'Hand-drawn vector set that looks the same on every device.' },
+    { id: 'blocks', name: 'Toy blocks', price: 150, d: 'Snapped together from studded bricks: white and red against navy and yellow.' },
     { id: 'cones', name: 'Modern cones', price: 150, d: 'Lathe-turned maple and walnut cones, minimal and modern.' },
     { id: 'origami', name: 'Origami', price: 155, d: 'Folded white paper against navy paper, with crisp creases.' },
     { id: 'hardware', name: 'Nuts & bolts', price: 160, d: 'Built from the toolbox: steel against brass hardware.' },
+    { id: 'lowpoly', name: 'Low poly', price: 165, d: 'Flat-shaded facets like an old 3D game: sandstone against deep teal.' },
     { id: 'blueprint', name: 'Blueprint', price: 165, d: 'Technical drawings on grid paper, with dashed center lines.' },
     { id: 'gilded', name: 'Gilded royals', price: 170, d: 'Gold against brushed steel.' },
     { id: 'saucer', name: 'Space age', price: 175, d: 'Flying-saucer shapes in mint and brick red.' },
+    { id: 'robot', name: 'Robot squad', price: 180, d: 'Chrome bots on treads, with glowing eyes: cyan against red.' },
     { id: 'porcelain', name: 'Porcelain', price: 185, d: 'Glossy white and black china, with a tall tournament shape.' },
     { id: 'crystal', name: 'Crystal glass', price: 190, d: 'Clear ice against smoked glass.' },
     { id: 'metal', name: 'Brass & pewter', price: 200, d: 'Polished brass against dark pewter, cast metal weight.' },
@@ -2414,6 +2478,10 @@ const PIECE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hid
 <radialGradient id="glB" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#7ea3ea"/><stop offset=".5" stop-color="#2d52a6"/><stop offset="1" stop-color="#112457"/></radialGradient>
 <linearGradient id="flW" x1="0" x2="1"><stop offset="0" stop-color="#d9a24c"/><stop offset=".4" stop-color="#fff0cc"/><stop offset=".75" stop-color="#f2cd84"/><stop offset="1" stop-color="#c88f3c"/></linearGradient>
 <linearGradient id="flB" x1="0" x2="1"><stop offset="0" stop-color="#2e1309"/><stop offset=".4" stop-color="#7a3a1e"/><stop offset=".75" stop-color="#55240f"/><stop offset="1" stop-color="#261006"/></linearGradient>
+<linearGradient id="rbW" x1="0" x2="1"><stop offset="0" stop-color="#aeb9c6"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".7" stop-color="#dfe6ee"/><stop offset="1" stop-color="#9aa6b4"/></linearGradient>
+<linearGradient id="rbB" x1="0" x2="1"><stop offset="0" stop-color="#1b2028"/><stop offset=".35" stop-color="#5c6676"/><stop offset=".7" stop-color="#363d49"/><stop offset="1" stop-color="#161a20"/></linearGradient>
+<pattern id="skB" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="2.2" height="2.2" fill="#8a857a"/><path d="M0 .55H2.2" stroke="#26231f" stroke-width=".95"/></pattern>
+<filter id="skF" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter>
 </defs></svg>`;
 // Modern cones (lathe-turned wood): pawns and bishops are cones, rooks and royals are hourglasses.
 const CONE_BASE = '<rect x="11" y="37" width="23" height="4" rx="2"/><rect x="13.5" y="34.6" width="18" height="3" rx="1.5"/>';
@@ -2528,6 +2596,73 @@ const GLASS = {
 // Fallen leaf: a leaf resting on top of every piece, in the tip color.
 const leafAt = (x, y, rot, s) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0-3.4C2.7-2.4 3.2 1.1 0 3.2C-3.2 1.1-2.7-2.4 0-3.4Z" fill="{t}" stroke="{l}" stroke-width=".5"/><path d="M0-2.6V4.6" fill="none" stroke="{l}" stroke-width=".45" stroke-linecap="round"/></g>`;
 const FALLEN = { p: leafAt(24.4, 11.8, 35, 1.15), r: leafAt(22.5, 6.6, 80, 1.1), n: leafAt(26.4, 9.8, 55, 1.1), b: leafAt(26.6, 20.4, 105, 1), q: leafAt(27, 11.2, 40, 1), k: leafAt(26.4, 9.4, 70, 1) };
+// Robot squad: boxy bots on caterpillar treads, with eyes and lights in the tip color.
+const RB_BASE = '<rect x="11.5" y="36.6" width="22" height="5" rx="2.5"/><circle cx="15.2" cy="39.1" r="1.2" fill="{a}" stroke="none"/><circle cx="22.5" cy="39.1" r="1.2" fill="{a}" stroke="none"/><circle cx="29.8" cy="39.1" r="1.2" fill="{a}" stroke="none"/>';
+const RB_EYES = (y, x1, x2) => `<circle cx="${x1}" cy="${y}" r="1" fill="{t}" stroke="none"/><circle cx="${x2}" cy="${y}" r="1" fill="{t}" stroke="none"/>`;
+const ROBOT = {
+  p: RB_BASE + '<rect x="16.5" y="26" width="12" height="10.8" rx="2.5"/><circle cx="22.5" cy="31.2" r="1.5" fill="{t}" stroke="none"/><rect x="20.6" y="23.2" width="3.8" height="3.2"/><path d="M22.5 12.6V9.8" fill="none"/><circle cx="22.5" cy="9" r="1.2" fill="{t}"/><circle cx="22.5" cy="18.4" r="5.6"/><rect x="18.6" y="16.7" width="7.8" height="3.4" rx="1.7" fill="{l}"/><circle cx="22.5" cy="18.4" r="1.1" fill="{t}" stroke="none"/>',
+  r: RB_BASE + '<rect x="13.5" y="22.4" width="18" height="14.4" rx="2.5"/><path d="M17.5 27H27.5M17.5 30H27.5M17.5 33H27.5" fill="none" stroke="{a}" stroke-width="1.1" stroke-linecap="round"/><rect x="19.5" y="19.6" width="6" height="3.2"/><path d="M14.5 20.2V6.6H18.3V9.2H20.8V6.6H24.2V9.2H26.7V6.6H30.5V20.2Z"/><rect x="16.6" y="12.4" width="11.8" height="3.8" rx="1.9" fill="{l}"/>' + RB_EYES(14.3, 20, 25),
+  n: RB_BASE + '<rect x="14.5" y="25.6" width="17" height="11.2" rx="2.5"/><path d="M18 26.6V18.6L12.6 17.6L10.8 13.8L15.2 9.2L18.8 8L20.6 4.4L23.2 7.8L27.6 9C31.2 12.2 31.6 18.6 30.6 26.6Z"/><path d="M27.6 10.6L29.8 13.4M29.4 15.6L31 17.2M29.8 19.6L31.4 20.8" fill="none" stroke="{a}" stroke-width="1" stroke-linecap="round"/><rect x="15.4" y="11.4" width="4" height="2.2" rx="1.1" fill="{t}" stroke="none"/><path d="M12.2 15.8H14.6" fill="none" stroke="{a}" stroke-width="1" stroke-linecap="round"/><circle cx="20.4" cy="17.4" r="1.1" fill="{a}" stroke="none"/>',
+  b: RB_BASE + '<rect x="15" y="24.2" width="15" height="12.6" rx="2.5"/><circle cx="22.5" cy="30.4" r="1.4" fill="{t}" stroke="none"/><rect x="20" y="20.4" width="5" height="4.4"/><path d="M16 21.2C16 13.4 19 8.8 22.5 7.2C26 8.8 29 13.4 29 21.2Z"/><path d="M25.6 10.6L22.4 14.6" fill="none" stroke="{a}" stroke-width="1.2" stroke-linecap="round"/><rect x="17.6" y="16.2" width="9.8" height="3.2" rx="1.6" fill="{l}"/><rect x="19.2" y="17.2" width="6.6" height="1.2" rx=".6" fill="{t}" stroke="none"/><circle cx="22.5" cy="5.6" r="1.5" fill="{t}"/>',
+  q: RB_BASE + '<path d="M14 36.8L15.6 24.2H29.4L31 36.8Z"/><circle cx="22.5" cy="30.4" r="1.5" fill="{t}" stroke="none"/><rect x="20.2" y="21.4" width="4.6" height="3.2"/><path d="M17 13L14.4 7.6M19.8 12.6L18.8 6M22.5 12.6V5M25.2 12.6L26.2 6M28 13L30.6 7.6" fill="none" stroke-width="1.2"/><circle cx="14.2" cy="7" r="1.3" fill="{t}"/><circle cx="18.7" cy="5.3" r="1.3" fill="{t}"/><circle cx="22.5" cy="4.2" r="1.4" fill="{t}"/><circle cx="26.3" cy="5.3" r="1.3" fill="{t}"/><circle cx="30.8" cy="7" r="1.3" fill="{t}"/><rect x="15.5" y="12.4" width="14" height="9.6" rx="3"/><rect x="17.4" y="15.4" width="10.2" height="3.4" rx="1.7" fill="{l}"/>' + RB_EYES(17.1, 20.4, 24.6),
+  k: RB_BASE + '<rect x="13.5" y="23.4" width="18" height="13.4" rx="3"/><rect x="18" y="26.6" width="9" height="5" rx="1" fill="{l}"/><circle cx="20.2" cy="29.1" r=".9" fill="{t}" stroke="none"/><circle cx="22.5" cy="29.1" r=".9" fill="{t}" stroke="none"/><circle cx="24.8" cy="29.1" r=".9" fill="{t}" stroke="none"/><rect x="20" y="20.6" width="5" height="3.2"/><path d="M21.3 11.6V7.6H18.8V5.1H21.3V2.4H23.7V5.1H26.2V7.6H23.7V11.6Z"/><rect x="15" y="11.4" width="15" height="9.8" rx="2.5"/><rect x="16.9" y="14.4" width="11.2" height="3.4" rx="1.7" fill="{l}"/>' + RB_EYES(16.1, 20.2, 24.8) + '<circle cx="14.6" cy="16.3" r="1.2" fill="{a}"/><circle cx="30.4" cy="16.3" r="1.2" fill="{a}"/>',
+};
+// Low poly: each piece is a lathe profile [y, half width] cut into flat triangles, lit from the left:
+// light facets in the detail color, dark facets in the tip color.
+function lpRows(rows) {
+  const c = 22.5, P = pts => 'M' + pts.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join('L') + 'Z';
+  let s = '';
+  for (let i = 0; i < rows.length - 1; i++) {
+    const [y0, w0] = rows[i], [y1, w1] = rows[i + 1], k = i % 2 ? 0.42 : 0.58; // the split moves band to band, like a triangle mesh
+    const L0 = [c - w0, y0], l0 = [c - w0 * k, y0], L1 = [c - w1, y1], l1 = [c - w1 * k, y1];
+    const R0 = [c + w0, y0], r0 = [c + w0 * k, y0], R1 = [c + w1, y1], r1 = [c + w1 * k, y1];
+    s += `<path d="${P([L0, l0, L1])}" fill="{a}"/><path d="${P([l0, l1, L1])}"/><path d="${P([l0, r0, r1, l1])}"/>`
+      + `<path d="${P([r0, R0, r1])}" fill="{t}" fill-opacity=".55"/><path d="${P([R0, R1, r1])}" fill="{t}"/>`;
+  }
+  return s;
+}
+const lpTri = (pts, tone) => `<path d="M${pts.map(p => p.join(' ')).join('L')}Z"${tone === 'a' ? ' fill="{a}"' : tone === 't' ? ' fill="{t}"' : tone === 'h' ? ' fill="{t}" fill-opacity=".55"' : ''}/>`;
+const LP_KNIGHT = (() => { // a faceted horse head, facing left
+  const p = { e: [20.5, 4.2], h: [23.6, 8.4], m1: [28.5, 11], m2: [31.8, 18], m3: [32.6, 27], bk: [31.8, 34.6], fr: [14.5, 34.6], ch: [16.5, 27.5],
+              th: [20, 22.5], jw: [14.5, 22.2], mb: [10.2, 20], mf: [9.8, 16.6], fh: [13.5, 11.4], ft: [18.2, 7.6], c1: [21.5, 14], c2: [25.5, 22], c3: [24, 30] };
+  return [['e', 'h', 'ft', 'a'], ['ft', 'fh', 'c1', 'a'], ['fh', 'mf', 'c1', ''], ['mf', 'mb', 'c1', 'a'], ['mb', 'jw', 'c1', ''], ['jw', 'th', 'c1', 'h'],
+    ['ft', 'c1', 'h', ''], ['h', 'm1', 'c1', ''], ['m1', 'm2', 'c1', 't'], ['c1', 'm2', 'c2', ''], ['c1', 'th', 'c2', 'a'], ['m2', 'm3', 'c2', 't'],
+    ['th', 'ch', 'c2', 'a'], ['ch', 'c3', 'c2', ''], ['c2', 'm3', 'c3', 'h'], ['m3', 'bk', 'c3', 't'], ['ch', 'fr', 'c3', 'a'], ['fr', 'bk', 'c3', '']]
+    .map(([a, b, c, tone]) => lpTri([p[a], p[b], p[c]], tone)).join('')
+    + '<path d="M15.4 13.6L18 12.6L17.4 14.8Z" fill="{l}"/><circle cx="11.4" cy="18.4" r=".7" fill="{l}" stroke="none"/>';
+})();
+const LOWPOLY = {
+  p: lpRows([[10.2, 0], [11.4, 3.4], [14.6, 5.4], [18.2, 4.6], [20.4, 2.6], [21.4, 5.2], [22.8, 2.9], [30.4, 4.4], [34, 7.4], [36.6, 9.8], [38.4, 11.6], [41, 11.6]]),
+  r: '<path d="M14.1 8V4.2H18.3V8Z" fill="{a}"/><path d="M20.4 8V4.2H24.6V8Z"/><path d="M26.7 8V4.2H30.9V8Z" fill="{t}"/>'
+    + lpRows([[8, 8.4], [14.6, 8.4], [16.2, 6.2], [30.6, 7.6], [34.2, 9.8], [36.8, 11.2], [38.6, 12], [41, 12]]),
+  n: lpRows([[34.6, 10.4], [36.8, 11.4], [38.4, 12], [41, 12]]) + LP_KNIGHT,
+  b: lpRows([[3.8, 0], [5.6, 1.6], [7.4, 1], [9.4, 3.4], [13, 5.4], [17, 5], [19.6, 3.2], [20.8, 5.8], [22.2, 3], [30.4, 4.8], [34, 7.8], [36.6, 10.2], [38.4, 11.6], [41, 11.6]])
+    + '<path d="M25.4 9.8L21.6 15" fill="none" stroke="{l}" stroke-width="1.1" stroke-linecap="round"/>',
+  q: '<path d="M15.5 9.4L14.2 4.4L18.3 9.4Z" fill="{a}"/><path d="M18.3 9.4L18.8 2.8L21.6 9.4Z" fill="{a}"/><path d="M20.9 9.4L22.5 1.8L24.1 9.4Z"/><path d="M23.4 9.4L26.2 2.8L26.7 9.4Z" fill="{t}" fill-opacity=".55"/><path d="M26.7 9.4L30.8 4.4L29.5 9.4Z" fill="{t}"/>'
+    + lpRows([[9.4, 7], [12.6, 5.6], [16.6, 3.4], [18.4, 6], [19.8, 3.4], [30.2, 5.4], [34, 8.2], [36.6, 10.6], [38.4, 12], [41, 12]]),
+  k: '<path d="M21.2 10.6V7.4H18.6V4.8H21.2V2.2H22.5V10.6Z" fill="{a}"/><path d="M22.5 10.6V2.2H23.8V4.8H26.4V7.4H23.8V10.6Z" fill="{t}"/>'
+    + lpRows([[10.6, 4.8], [13.2, 6.6], [16.8, 6], [18.8, 3.4], [20.2, 6.2], [21.6, 3.4], [30.2, 5.6], [34, 8.4], [36.6, 10.8], [38.4, 12.2], [41, 12.2]]),
+};
+// Toy blocks: snapped together from studded bricks, with one brick in the tip color.
+function brick(x, y, w, h, tone = '', studs = Math.max(1, Math.round(w / 5))) {
+  const f = tone ? ` fill="${tone}"` : '';
+  let s = '';
+  for (let i = 0; i < studs; i++) s += `<rect x="${+(x + w * (i + 0.5) / studs - 1.4).toFixed(2)}" y="${+(y - 1.5).toFixed(2)}" width="2.8" height="1.8" rx=".5"${f}/>`;
+  return s + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".8"${f}/><path d="M${x + 1} ${+(y + 1.1).toFixed(2)}H${x + w - 1}" fill="none" stroke="{a}" stroke-width=".8" stroke-linecap="round"/>`;
+}
+const BK_PLATE = brick(10.5, 38.4, 24, 2.8, '', 0), ACC = '{t}';
+const BLOCKS = {
+  p: BK_PLATE + brick(15, 32, 15, 6.4) + brick(17.5, 26.2, 10, 5.8, ACC, 2) + '<rect x="21.1" y="15.1" width="2.8" height="1.8" rx=".5"/><rect x="17" y="16.6" width="11" height="10" rx="4.6"/><path d="M19.4 20.4C19.6 19.2 20.4 18.3 21.6 18" fill="none" stroke="{a}" stroke-width=".9" stroke-linecap="round"/>',
+  r: BK_PLATE + brick(12.5, 31.2, 20, 7.2) + brick(13.5, 23.8, 18, 7.4) + brick(12.5, 16.6, 20, 7.2, ACC, 0) + brick(12.5, 11.2, 5, 5.4, '', 1) + brick(20, 11.2, 5, 5.4, '', 1) + brick(27.5, 11.2, 5, 5.4, '', 1),
+  n: BK_PLATE + brick(13, 31.2, 19, 7.2) + brick(19, 22.4, 12, 8.8, '', 0) + brick(27, 13.4, 4.5, 17.8, ACC, 1) + brick(11.5, 15.4, 18, 7, '', 0) + brick(21.5, 10.4, 6.5, 5, '', 1)
+    + '<rect x="15.4" y="17.2" width="2.4" height="2.4" rx=".4" fill="{l}" stroke="none"/>',
+  b: BK_PLATE + brick(14, 31.2, 17, 7.2) + brick(16, 24.6, 13, 6.6, ACC, 2) + '<rect x="21.1" y="9.2" width="2.8" height="1.8" rx=".5"/><path d="M16.4 24.6H28.6L25 10.8H20Z"/><path d="M25.2 14.2L21.6 19.6" fill="none" stroke="{l}" stroke-width="1.1" stroke-linecap="round"/>',
+  q: BK_PLATE + brick(13, 31.2, 19, 7.2) + brick(15, 24.4, 15, 6.8, ACC, 3) + [[13.6, 12.6], [17.6, 10.6], [21, 8.8], [24.4, 10.6], [28.4, 12.6]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3" height="${+(18.6 - y).toFixed(1)}" rx="1.5" fill="{t}"/>`).join('') + brick(13, 17.6, 19, 6.8, '', 0),
+  k: BK_PLATE + brick(13, 31.2, 19, 7.2) + brick(14.5, 23.8, 16, 7.4, ACC, 3) + brick(21, 4.6, 3, 12.6, '', 1) + brick(17.4, 7.8, 10.2, 3.2, '', 0) + brick(13, 16.8, 19, 7, '', 0),
+};
+// Sketchbook: the Staunton shapes drawn twice with a pencil, slightly off, and wobbled by a filter.
+const SKETCH = Object.fromEntries(Object.entries(STN).map(([t, g]) =>
+  [t, `<g fill="none" stroke-opacity=".5" stroke-width=".7" transform="translate(.8 -.6)">${g.replace(/ fill="[^"]*"/g, '')}</g>`]));
 // [fill, outline, detail color, tip color] per side.
 const SVG_SETS = {
   cones: { geo: CONE, w: ['url(#cnW)', '#6b4a1f', '#5a3a14'], b: ['url(#cnB)', '#1d0d05', '#e9c9a0'] },
@@ -2542,6 +2677,10 @@ const SVG_SETS = {
   blueprint: { geo: VEC, over: BP_LINE, sw: 1.1, w: ['url(#bpW)', '#1d4f93', '#1d4f93'], b: ['url(#bpB)', '#eaf2ff', '#eaf2ff'] },
   stained: { geo: STN, sw: 1.7, w: ['url(#sgW)', '#3a2614', '#3a2614'], b: ['url(#sgB)', '#05070c', '#05070c'] },
   holo: { geo: VEC, w: ['url(#hoW)', '#7d86a3', '#7d86a3'], b: ['url(#hoB)', '#05070c', '#9fe9f2'] },
+  robot: { geo: ROBOT, sw: 1.1, w: ['url(#rbW)', '#3a4654', '#5d6b7c', '#1fb8f5'], b: ['url(#rbB)', '#05070a', '#8a95a5', '#ff4b3e'] },
+  lowpoly: { geo: LOWPOLY, sw: .75, w: ['#e6c98e', '#4a3818', '#fbefd2', '#a9844a'], b: ['#1f6268', '#06191b', '#3a8f95', '#0f3a3f'] },
+  blocks: { geo: BLOCKS, sw: .9, w: ['#f6f1e4', '#5a5145', '#ffffff', '#e2473b'], b: ['#283763', '#0c1226', '#5a6fae', '#f2b632'] },
+  sketch: { geo: STN, over: SKETCH, filter: 'skF', sw: 1.1, w: ['#fbf8ef', '#2d2a26', '#2d2a26'], b: ['url(#skB)', '#1d1b18', '#fbf8ef'] },
   bloom: { geo: STN, over: BLOOM, w: ['url(#blW)', '#9c4a68', '#b65b7d', '#ff7aa8'], b: ['url(#blB)', '#0d2412', '#ffd2e1', '#ffc2d6'] },
   seaglass: { geo: STN, over: GLASS, w: ['url(#glW)', '#2f7d6a', '#ffffff'], b: ['url(#glB)', '#0a1736', '#bcd3ff'] },
   fallen: { geo: STN, over: FALLEN, w: ['url(#flW)', '#6b3d0e', '#8a5214', '#d9482b'], b: ['url(#flB)', '#1f0a03', '#f3c97a', '#f2b33d'] },
@@ -2553,7 +2692,7 @@ function setSVG(style, t, c) {
     const fill = s => s.replaceAll('{a}', a).replaceAll('{t}', tip || a).replaceAll('{l}', l);
     const over = S.over ? fill(typeof S.over === 'string' ? S.over : S.over[t]) : '';
     const snow = S.snow ? `<g fill="#fdfeff" stroke="#8db6d6" stroke-width=".7">${SNOWCAP[t]}</g>` : '';
-    pixCache.set(key, `<svg class="pc vec ${style} ${c}" viewBox="0 0 45 45" fill="${f}" stroke="${l}" stroke-width="${S.sw || 1.3}" stroke-linejoin="round" aria-hidden="true">${fill(S.geo[t])}${over}${snow}</svg>`);
+    pixCache.set(key, `<svg class="pc vec ${style} ${c}" viewBox="0 0 45 45" fill="${f}" stroke="${l}" stroke-width="${S.sw || 1.3}" stroke-linejoin="round" aria-hidden="true">${S.filter ? `<g filter="url(#${S.filter})">` : ''}${fill(S.geo[t])}${over}${snow}${S.filter ? '</g>' : ''}</svg>`);
   }
   return pixCache.get(key);
 }
@@ -3454,7 +3593,32 @@ function reviewText(i) {
     : `It gives away about ${pts} point${pts > 1 ? 's' : ''}${x.reply ? `: ${opp} can answer ${x.reply}` : ''}. Better was ${x.bestSan}.`;
   return `${num}${sym} ${label}. ${why}`;
 }
+// The bar under the board on phones: step through a past or finished game and read the review, with the board in view.
+function renderStepBar() {
+  const bar = $('stepBar'), show = !!G.s && G.hist.length > 0 && (G.view !== null || canWatch());
+  bar.hidden = !show;
+  if (!show) return;
+  const on = G.view === null ? G.hist.length : G.view, nav = bar.querySelectorAll('[data-nav]');
+  nav[0].disabled = nav[1].disabled = on === 0 || !!G.promo;
+  nav[2].disabled = nav[3].disabled = G.view === null;
+  const h = on > 0 ? G.hist[on - 1] : null, x = h && reviewOn() ? G.review.marks[on - 1] : null, mk = x && x.kind ? RV_KIND[x.kind] : null;
+  const lbl = h ? `<b>${h.before.full}${h.color === 'b' ? '…' : '.'} ${esc(h.san)}${mk ? mk[0] : ''}</b><small>Move ${on} of ${G.hist.length}</small>`
+    : `<b>Start</b><small>${G.hist.length} moves</small>`;
+  if ($('stepLbl')._h !== lbl) $('stepLbl').innerHTML = $('stepLbl')._h = lbl;
+  const note = $('stepNote'), txt = mk ? reviewText(on - 1) : '';
+  note.hidden = !txt;
+  note.textContent = txt;
+  note.className = 'step-note' + (mk ? ' k-' + x.kind : '');
+  const w = $('stepWatch'), playing = RP.on && !RP.paused, k = String(playing) + RP.on;
+  w.hidden = !canWatch();
+  if (w._k !== k) {
+    w._k = k;
+    w.innerHTML = icon(playing ? 'pause' : 'play');
+    w.setAttribute('aria-label', playing ? 'Pause replay' : RP.on ? 'Resume replay' : 'Watch game');
+  }
+}
 function renderReview() {
+  renderStepBar();
   const box = $('reviewBox'), on = reviewOn() && canWatch();
   box.hidden = !on;
   if (!on) return;
@@ -3514,14 +3678,24 @@ function toggleReplay() {
 }
 function userView(k) { stopReplay(); setView(k); } // the player took over: stop any replay
 
+// ---------- Phone tabs: Game, Setup and Chat under the board (CSS shows them below 880px wide) ----------
+function tagMobileTabs() {
+  for (const s of document.querySelectorAll('.controls > .sec')) s.dataset.mt = s.id === 'actionsSec' ? 'game' : 'setup';
+  for (const el of document.querySelector('.side').children) el.dataset.mt = /^(chat|asSeg|emotes)$/.test(el.id) || el.classList.contains('chat-h') ? 'chat' : 'game';
+}
+function setMobTab(t) {
+  document.documentElement.dataset.mt = t;
+  for (const b of $('mTabs').children) b.setAttribute('aria-selected', String(b.dataset.t === t));
+  if (t === 'chat') { const c = $('chat'); c.scrollTop = c.scrollHeight; }
+}
+
 // ---------- Full screen ----------
-// Real full screen where the browser allows it; otherwise an expanded view that hides the header and setup panel.
+// Real full screen where the browser allows it; otherwise the same board-only view inside the page (html.focus).
 let bigView = false;
 const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function setBig(on) {
   bigView = on;
-  document.documentElement.classList.toggle('expanded', on);
   renderFullscreen();
 }
 function toggleFullscreen() {
@@ -3538,13 +3712,16 @@ function toggleFullscreen() {
   setTimeout(() => { if (!settled) fallback(); }, 1200); // some embedded browsers never answer
 }
 function renderFullscreen() {
-  if (fsActive() && bigView) { bigView = false; document.documentElement.classList.remove('expanded'); }
+  if (fsActive() && bigView) bigView = false;
+  const root = document.documentElement, focus = fsActive() || bigView, was = root.classList.contains('focus');
+  root.classList.toggle('focus', focus);
+  if (focus && !was) window.scrollTo(0, 0);
   const b = $('fsBtn'), on = fsActive() || bigView, label = on ? 'Exit full screen' : 'Full screen';
   if (b._on !== on) { b._on = on; b.innerHTML = icon(on ? 'shrink' : 'expand'); }
   b.setAttribute('aria-pressed', String(on));
   b.setAttribute('aria-label', label);
   b.title = `${label} (F)`;
-  $('bigExit').hidden = !bigView;
+  $('bigExit').hidden = !focus;
 }
 
 // ---------- Piece slide animation ----------
@@ -4411,7 +4588,11 @@ function renderMoves() {
   });
   box.innerHTML = rows.map(r => `<div class="mrow"><span class="n">${r.n}.</span>${r.w || '<span class="mv dim">…</span>'}${r.b || '<span></span>'}</div>`).join('');
   const cur = box.querySelector('.cur');
-  if (G.view === null || !cur) box.scrollTop = box.scrollHeight; else cur.scrollIntoView({ block: 'nearest' });
+  if (G.view === null || !cur) { box.scrollTop = box.scrollHeight; return; }
+  // Scroll only the move list to the current move. (scrollIntoView would also scroll the page away from the board.)
+  const bb = box.getBoundingClientRect(), cb = cur.getBoundingClientRect();
+  if (cb.top < bb.top) box.scrollTop -= bb.top - cb.top + 4;
+  else if (cb.bottom > bb.bottom) box.scrollTop += cb.bottom - bb.bottom + 4;
 }
 function renderStatus() {
   const el = $('status');
@@ -4729,13 +4910,15 @@ function bind() {
   $('moves').addEventListener('click', e => { const b = e.target.closest('button[data-ply]'); if (b) userView(Number(b.dataset.ply)); });
   $('livePill').addEventListener('click', () => userView(G.hist.length));
   $('watchBtn').addEventListener('click', toggleReplay);
+  $('stepWatch').addEventListener('click', toggleReplay);
+  $('mTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) setMobTab(b.dataset.t); });
   $('overWatch').addEventListener('click', startReplay);
   $('replaySpeed').addEventListener('change', e => { settings.replay = e.target.value; saveSettings(); });
   $('fsBtn').addEventListener('click', toggleFullscreen);
-  $('bigExit').addEventListener('click', () => setBig(false));
+  $('bigExit').addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', renderFullscreen);
   document.addEventListener('webkitfullscreenchange', renderFullscreen);
-  $('moveNav').addEventListener('click', e => {
+  for (const navEl of [$('moveNav'), $('stepNav')]) navEl.addEventListener('click', e => {
     const b = e.target.closest('button[data-nav]');
     if (!b || b.disabled) return;
     const on = G.view === null ? G.hist.length : G.view;
@@ -4893,6 +5076,8 @@ function start(data) {
   runSplash();
   for (const el of document.querySelectorAll('[data-ic]')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.ic));
   buildBoard();
+  tagMobileTabs();
+  setMobTab('game');
   bind();
   $('logo').innerHTML = logoSVG();
   renderPoints();
