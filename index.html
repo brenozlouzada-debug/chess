@@ -5992,6 +5992,32 @@ const AI_BEAR = (main, inner, face, nose) => [
   ['e', 22.5, 29, 6.5, 5, '#ecd4b0'], ['e', 22.5, 26.8, 2.6, 1.8, nose],
   ['s', 'M22.5 28.6V30.4M20 31C21.5 32.2 23.5 32.2 25 31', AI_INK, .7],
 ];
+const AI_SKIN = '#f3d0a8';
+const AI_LATTICE = (cx, cy, rx, ry, gap, angles, col, w) => { // criss-cross lines kept inside an ellipse (a pineapple's skin, corn rows)
+  let d = '';
+  for (const a of angles) {
+    const vx = Math.cos(a), vy = Math.sin(a), R = Math.max(rx, ry);
+    for (let o = -R + gap / 2; o < R; o += gap) {
+      const px = cx - vy * o, py = cy + vx * o, dx = px - cx, dy = py - cy;
+      const A = vx * vx / (rx * rx) + vy * vy / (ry * ry), B = 2 * (dx * vx / (rx * rx) + dy * vy / (ry * ry)), C = dx * dx / (rx * rx) + dy * dy / (ry * ry) - 1, D = B * B - 4 * A * C;
+      if (D <= 0) continue;
+      const t1 = (-B - Math.sqrt(D)) / (2 * A) + .5, t2 = (-B + Math.sqrt(D)) / (2 * A) - .5;
+      if (t2 > t1) d += `M${wsNum(px + vx * t1)} ${wsNum(py + vy * t1)}L${wsNum(px + vx * t2)} ${wsNum(py + vy * t2)}`;
+    }
+  }
+  return ['s', d, col, w];
+};
+const AI_FACE_STD = [['o', 19.6, 18.6, 1, AI_DARK], ['o', 25.4, 18.6, 1, AI_DARK], ['o', 19.9, 18.3, .35, AI_WHITE], ['o', 25.7, 18.3, .35, AI_WHITE],
+  ['s', 'M20.4 21.6C21.6 22.8 23.4 22.8 24.6 21.6', AI_INK, .7], ['o', 17.4, 21.2, 1.2, '#ff8fb1'], ['o', 27.6, 21.2, 1.2, '#ff8fb1']];
+const AI_PERSON = (skin, before, after, face = AI_FACE_STD) => [ // a little person: what goes behind, body, head, face, then what goes on top
+  ...before, ['d', 'M13 41C13 32 17 27 22.5 27C28 27 32 32 32 41Z', 'M'], ['c', 22.5, 18, 8, skin], ...face, ...after];
+const AI_DEER = nose => [
+  ['s', 'M16 13C14 9 14 6 15.6 3M14.6 8.4L11 6.4M15 5.6L17.6 3.4M29 13C31 9 31 6 29.4 3M30.4 8.4L34 6.4M30 5.6L27.4 3.4', '#7a4a1e', 1.4],
+  ['e', 10.6, 17, 4, 2, 'M'], ['e', 34.4, 17, 4, 2, 'M'], ['e', 10.6, 17, 2.2, .9, '#f3e0c0', 0], ['e', 34.4, 17, 2.2, .9, '#f3e0c0', 0],
+  ['d', 'M13 18C13 12.5 17 11 22.5 11C28 11 32 12.5 32 18C32 25 28 34 22.5 36C17 34 13 25 13 18Z', 'M'],
+  ['e', 22.5, 31, 4.4, 3.8, '#f3e0c0', 0], ['o', 20, 15, .7, '#f3e0c0'], ['o', 25, 15, .7, '#f3e0c0'], ['o', 22.5, 13.4, .6, '#f3e0c0'],
+  ['c', 18.4, 20.6, 1.5, AI_DARK, 0], ['c', 26.6, 20.6, 1.5, AI_DARK, 0], ['o', 18.9, 20.1, .5, AI_WHITE], ['o', 27.1, 20.1, .5, AI_WHITE], ...nose,
+];
 const AI_THINGS = {
   // Animals
   turtle: ['#4f9d3a', [
@@ -6652,24 +6678,368 @@ const AI_THINGS = {
     ['r', 7, 7, 31, 31, 6, 'M'], ...[[14, 14], [31, 14], [22.5, 22.5], [14, 31], [31, 31]].map(([x, y]) => ['c', x, y, 2.6, '#e2412f', 0]),
   ]],
   // Chess pieces, in case someone asks for one
+  // More animals
+  tiger: ['#f28c28', [
+    ['c', 11.5, 11, 4.6, 'M'], ['c', 33.5, 11, 4.6, 'M'], ['c', 11.5, 11, 2.2, '#ffffff', 0], ['c', 33.5, 11, 2.2, '#ffffff', 0],
+    ['e', 22.5, 24, 14.5, 13, 'M'],
+    ['s', 'M22.5 11.2V16M18.4 11.8L19.6 15.6M26.6 11.8L25.4 15.6M8.8 21H13M8.6 25.4H12.6M36.2 21H32M36.4 25.4H32.4', AI_DARK, 1.3],
+    ['e', 22.5, 29.5, 7.5, 5.5, '#ffffff', 0],
+    ['e', 17, 21.5, 2, 2.8, AI_DARK, 0], ['e', 28, 21.5, 2, 2.8, AI_DARK, 0], ['o', 17.6, 20.6, .7, AI_WHITE], ['o', 28.6, 20.6, .7, AI_WHITE],
+    ['p', '20.6 26.4 24.4 26.4 22.5 28.6', '#ff8fb1'],
+    ['s', 'M22.5 28.6C22.5 30.4 20.6 31.4 19.2 30.3M22.5 28.6C22.5 30.4 24.4 31.4 25.8 30.3', AI_INK, .7],
+  ]],
+  zebra: ['#ffffff', [
+    ...AI_HORSE(AI_DARK, '#55504a'),
+    ['s', 'M17.4 33C20 31.6 24 31.2 28.4 32M17 37C20 35.6 24 35.4 28.4 36.4M17.6 26C20.4 24.6 23.4 25 26.4 26.6M19.6 20C22.4 18.6 25 19 27.4 20.6', AI_DARK, 1.3],
+  ]],
+  giraffe: ['#f6c744', [
+    ['d', 'M26.4 13L29.6 14C29 22 29 31 30.6 41H28.4Z', '#c27a25'],
+    ['d', 'M15 41C15 30 17 20 19.6 12H27.6C26.8 20 27 30 28.6 41Z', 'M'],
+    ['s', 'M22 6.5L21 2.6M27 6L27.6 2.2', '#c27a25', 1.4], ['c', 21, 2.2, 1.2, '#c27a25'], ['c', 27.6, 1.8, 1.2, '#c27a25'],
+    ['e', 17.4, 8.4, 2.8, 1.2, 'M'],
+    ['d', 'M18 9C18 5.5 22 4.5 27 5C32 5.5 36 8 36 12C36 15.5 32.5 17 28 16.6C22.5 16 18 13 18 9Z', 'M'],
+    ['e', 33, 12.4, 3.4, 3, '#e8b04a', 0], ['o', 34.4, 11.4, .5, AI_DARK],
+    ...[[19.6, 24, 1.8], [24.2, 19.6, 1.5], [24, 30, 2], [19, 34.8, 1.8], [25.4, 37, 1.6], [21, 17.4, 1.2]].map(([x, y, r]) => ['o', x, y, r, '#c27a25']),
+    ['c', 25, 9.6, 1.3, AI_DARK, 0], ['o', 25.4, 9.2, .45, AI_WHITE],
+  ]],
+  koala: ['#9aa0a8', [
+    ['c', 9.5, 14, 7, 'M'], ['c', 35.5, 14, 7, 'M'], ['c', 9.5, 14, 4.2, '#f6f1e6', 0], ['c', 35.5, 14, 4.2, '#f6f1e6', 0],
+    ['c', 22.5, 24.5, 13, 'M'],
+    ['c', 16.5, 22, 1.6, AI_DARK, 0], ['c', 28.5, 22, 1.6, AI_DARK, 0], ['o', 17, 21.5, .5, AI_WHITE], ['o', 29, 21.5, .5, AI_WHITE],
+    ['e', 22.5, 27, 3.4, 4.4, AI_DARK, 0], ['o', 21.4, 25.4, .8, '#6a7078'],
+    ['s', 'M19.6 33C21.4 34.2 23.6 34.2 25.4 33', AI_INK, .7], ['o', 13.6, 27, 1.5, '#ff8fb1'], ['o', 31.4, 27, 1.5, '#ff8fb1'],
+  ]],
+  sheep: ['#f6f1e6', [
+    ['r', 12.6, 31, 2.8, 9, 1.2, '#55504a'], ['r', 24.6, 31, 2.8, 9, 1.2, '#55504a'],
+    ['blob', 19.5, 25, 10.5, 12, 1.6, 'M'],
+    ['e', 29, 16.4, 2.6, 1.2, '#55504a'], ['e', 38.6, 16.4, 2.6, 1.2, '#55504a'],
+    ['e', 33.8, 20, 5, 6, '#55504a'], ['blob', 33.8, 14, 3, 7, 1, 'M'],
+    ['c', 32, 19.6, .9, AI_WHITE, 0], ['c', 35.6, 19.6, .9, AI_WHITE, 0], ['o', 32.2, 19.8, .45, AI_DARK], ['o', 35.8, 19.8, .45, AI_DARK],
+    ['s', 'M32.6 23.4L33.8 24.2L35 23.4', '#f6f1e6', .6],
+  ]],
+  chicken: ['#ffffff', [
+    ['d', 'M11 23C5.6 19 5.4 11.6 8.4 9.4C10 13.4 12.6 15.6 15.6 17.4Z', 'M'],
+    ['s', 'M19 34V40M25 34V40M17 40H21M23 40H27', '#f28c28', 1.1],
+    ['e', 21.5, 25, 11, 10, 'M'], ['d', 'M14 24C18 20 24 21 26 26C22 30 17 30 14 24Z', '#e9e2d0'],
+    ['c', 30, 15, 6, 'M'], ['d', 'M26 10.4C25 7 27 5.6 28.4 7C28.6 4.6 31.4 4.6 31.6 7C33 5.6 35 7 34 10.4Z', '#e2412f'],
+    ['p', '35.6 14 40 15.6 35.6 17.2', '#f6a12c'], ['e', 35.2, 19.2, 1.3, 2, '#e2412f'],
+    ['c', 31.5, 13.6, 1.1, AI_DARK, 0], ['o', 31.8, 13.2, .4, AI_WHITE],
+  ]],
+  parrot: ['#e2412f', [
+    ['r', 9, 35.6, 27, 2.4, 1.2, '#8a4b22'],
+    ['d', 'M18 30L12 43H16.4L21 32Z', '#2f6fd6'], ['d', 'M20 31L18.6 43.4H22.4L23 32Z', '#f6c744'],
+    ['e', 22, 23, 8.5, 12, 'M'],
+    ['d', 'M15 20C21 18 26 22 25 32C21 34 16 30 15 20Z', '#2f6fd6'], ['s', 'M16.6 24L23.4 25.4M17.8 28.4L23.6 29.4', '#f6c744', .9],
+    ['c', 25, 12.5, 7, 'M'], ['e', 28, 12.5, 3.2, 3.6, '#ffffff', 0],
+    ['c', 28.2, 12, 1.1, AI_DARK, 0], ['o', 28.5, 11.6, .4, AI_WHITE],
+    ['d', 'M31 10C35.5 9.6 37.6 13 36 17C35.2 15 33.6 14.6 31.6 15Z', '#3a3a3a'],
+    ['s', 'M20 34.6L19 36.6M24 34.6L25 36.6', '#9aa0a8', 1.2],
+  ]],
+  flamingo: ['#ff8fb1', [
+    ['s', 'M20.6 31V42.6M24 31L26.4 35L22.4 37', '#f27a9e', 1.1],
+    ['e', 21.5, 26, 9.5, 6.5, 'M'], ['d', 'M14.4 25C18.4 22 24.4 23 27.4 26C23.4 30 17.4 30 14.4 25Z', 'M2'],
+    ['s', 'M28.4 24.4C33 20 33 15 29 12C26 9.6 27 5.6 30.4 5', AI_INK, 4.2], ['s', 'M28.4 24.4C33 20 33 15 29 12C26 9.6 27 5.6 30.4 5', 'M', 2.8],
+    ['c', 31.5, 5.6, 3, 'M'], ['d', 'M34 4.6C37 4.6 38.6 6.8 38 9.6C37 8.4 35.8 8 34 8Z', AI_DARK], ['o', 31.8, 4.8, .7, AI_DARK],
+  ]],
+  peacock: ['#2f6fd6', [
+    ['d', 'M22.5 32C8 32 3 22 4 14C10 6 35 6 41 14C42 22 37 32 22.5 32Z', '#30a878'],
+    ['s', 'M22.5 32L8 17M22.5 32L12.5 10.5M22.5 32L19 7.6M22.5 32L26 7.6M22.5 32L32.5 10.5M22.5 32L37 17', '#1f7a5a', .6],
+    ...[[8, 17], [12.5, 10.5], [19, 7.6], [26, 7.6], [32.5, 10.5], [37, 17], [13.6, 21], [22.5, 14], [31.4, 21]].flatMap(([x, y]) => [['c', x, y, 2.2, '#f6c744', 0], ['c', x, y, 1.2, '#25407a', 0]]),
+    ['s', 'M20.6 38V41.6M24.4 38V41.6', '#9aa0a8', 1],
+    ['e', 22.5, 30, 6, 8.5, 'M'], ['c', 22.5, 20, 4.2, 'M'],
+    ['s', 'M22.5 16V12.6M21 16.4L19.8 13.2M24 16.4L25.2 13.2', 'M', .6], ['o', 22.5, 12.4, .8, 'M'], ['o', 19.8, 13, .7, 'M'], ['o', 25.2, 13, .7, 'M'],
+    ['c', 21, 19.6, .8, AI_DARK, 0], ['c', 24, 19.6, .8, AI_DARK, 0], ['p', '21.6 21.4 23.4 21.4 22.5 23.2', '#f6c744'],
+  ]],
+  hedgehog: ['#8a5a3a', [
+    ['p', Array.from({ length: 17 }, (_, i) => { const a = Math.PI + i * Math.PI / 16, r = i % 2 ? 13.6 : 9.6; return `${(19 + Math.cos(a) * r * 1.15).toFixed(1)} ${(28 + Math.sin(a) * r).toFixed(1)}`; }).join(' '), '#6b4a2e'],
+    ['e', 19, 29, 11.4, 8, 'M'],
+    ['s', 'M12 21L13 23M17 18.4L17.6 20.6M22.6 18.2L22.4 20.4M27 20.4L26 22.4M9.6 25L11 26.2', '#4a2e1a', .6],
+    ['d', 'M27 23C31 21 37 23 41 28C37 31.4 31 32 27 31Z', '#e8c9a0'],
+    ['o', 40.6, 27.8, 1.1, AI_DARK], ['o', 32.6, 25.4, .9, AI_DARK], ['o', 32.9, 25.1, .3, AI_WHITE], ['o', 33.6, 28.2, 1, '#ff8fb1'],
+    ['e', 14, 36.8, 2.6, 1.4, '#e8c9a0'], ['e', 25, 36.8, 2.6, 1.4, '#e8c9a0'],
+  ]],
+  squirrel: ['#c2702e', [
+    ['d', 'M15 38C6 36 3 26 7 18C10 12 16 11 18 15C15 18 14 24 17 30C18 33 18 36 15 38Z', 'M'],
+    ['e', 24, 30, 7.5, 9, 'M'], ['e', 25.5, 31.5, 4, 6, '#f3d9b1', 0],
+    ['p', '23.6 12.6 24.4 6.6 27.8 11', 'M'], ['p', '29 11 31.8 6.4 32.2 12', 'M'],
+    ['c', 27, 17, 6.2, 'M'],
+    ['c', 29, 16, 1.2, AI_DARK, 0], ['o', 29.4, 15.6, .4, AI_WHITE], ['o', 33, 18.4, .8, AI_DARK], ['o', 30.4, 19.8, 1.3, '#ff8fb1'],
+    ['e', 30.6, 27.6, 2.2, 2.6, '#a0612a'], ['d', 'M28.2 26.4C28.2 24 33 24 33 26.4Z', '#6b3d1e'],
+    ['e', 21, 39, 2.6, 1.3, 'M2'], ['e', 28, 39, 2.6, 1.3, 'M2'],
+  ]],
+  wolf: ['#7a8490', [
+    ['p', '10 18 12.5 4 20 12', 'M'], ['p', '35 18 32.5 4 25 12', 'M'],
+    ['p', '12.4 14.6 13.4 8 17.2 11.8', '#e8e8ee', 0], ['p', '32.6 14.6 31.6 8 27.8 11.8', '#e8e8ee', 0],
+    ['d', 'M8.5 20C9 13 15 10 22.5 10C30 10 36 13 36.5 20C37 26 33 30 29 33L22.5 39L16 33C12 30 8 26 8.5 20Z', 'M'],
+    ['d', 'M22.5 20C19 22 17 27 17.5 32L22.5 37L27.5 32C28 27 26 22 22.5 20Z', '#e8e8ee', 0],
+    ['e', 16.6, 20.4, 2.2, 1.4, '#f6c744'], ['e', 28.4, 20.4, 2.2, 1.4, '#f6c744'], ['o', 16.6, 20.4, .75, AI_DARK], ['o', 28.4, 20.4, .75, AI_DARK],
+    ['e', 22.5, 32.6, 2.4, 1.7, AI_DARK], ['s', 'M22.5 34.3V36', AI_INK, .6],
+  ]],
+  deer: ['#b5793e', AI_DEER([['e', 22.5, 30.6, 2, 1.4, AI_DARK], ['s', 'M20.6 33.4C21.8 34.4 23.2 34.4 24.4 33.4', AI_INK, .6]])],
+  reindeer: ['#8a5a3a', AI_DEER([['c', 22.5, 30.8, 2.6, '#e2412f'], ['o', 21.7, 30, .7, '#ffffff'], ['s', 'M20.6 34C21.8 35 23.2 35 24.4 34', AI_INK, .6]])],
+  hippo: ['#9a8ab0', [
+    ['c', 13, 9, 2.6, 'M'], ['c', 32, 9, 2.6, 'M'], ['c', 13, 9, 1.2, '#ffb3c6', 0], ['c', 32, 9, 1.2, '#ffb3c6', 0],
+    ['e', 22.5, 16, 11, 8, 'M'], ['e', 22.5, 29, 15, 10, 'M'],
+    ['e', 17, 25, 1.3, 1.8, 'M2', 0], ['e', 28, 25, 1.3, 1.8, 'M2', 0],
+    ['c', 17, 13, 2, AI_WHITE], ['o', 17.3, 13.2, 1, AI_DARK], ['c', 28, 13, 2, AI_WHITE], ['o', 28.3, 13.2, 1, AI_DARK],
+    ['s', 'M12 32C18 36 27 36 33 32', AI_INK, .8], ['r', 16.4, 32.6, 2, 2.2, .4, AI_WHITE], ['r', 26.6, 32.6, 2, 2.2, .4, AI_WHITE],
+    ['o', 10.5, 27, 1.8, '#ff8fb1'], ['o', 34.5, 27, 1.8, '#ff8fb1'],
+  ]],
+  crocodile: ['#4f9d3a', [
+    ['p', '12 25.4 13.5 22.6 15 25 16.5 22.2 18 24.6 19.5 21.8 21 24.6 22.5 22 24 25', 'M2'],
+    ['p', '2 31 14 26 14 34', 'M'], ['e', 21, 30, 11, 5.5, 'M'],
+    ['e', 14, 36, 2.6, 2, 'M2'], ['e', 27, 36, 2.6, 2, 'M2'],
+    ['d', 'M26 25C30 23 36 23 42 26C42.6 28 42 30 40 30.5H27Z', 'M'],
+    ['p', '29 30.4 39.6 30.4 38.8 31.8 37.8 30.4 36.8 31.8 35.8 30.4 34.8 31.8 33.8 30.4 32.8 31.8 31.8 30.4 30.8 31.8', AI_WHITE, 0],
+    ['c', 29.6, 23.4, 2.4, 'M'], ['c', 29.6, 23, 1.2, AI_WHITE, 0], ['o', 29.9, 23, .6, AI_DARK], ['o', 40.6, 25.6, .5, AI_DARK],
+    ['o', 17, 29, .9, 'M2'], ['o', 21, 31.4, .9, 'M2'], ['o', 25, 29, .9, 'M2'],
+  ]],
+  dolphin: ['#7fa8d6', [
+    ['d', 'M20 18C21 13 24 11 27 10.6C26 13 26 15 27 17Z', 'M2'],
+    ['d', 'M8 36C5 35 3 36.4 2.4 38.8C5 38 7 38.4 8.6 39.6C8.8 38.2 8.6 37 8 36Z', 'M2'],
+    ['d', 'M6 30C10 22 18 17 27 17C32 17 36 19 38 22L43 23.6C42.6 25 41 25.6 38.6 25.4C36 30 30 32 24 32C18 32 12 33 8 36C9 33 8.5 31 6 30Z', 'M'],
+    ['d', 'M26 25.5C30 26 34.5 25.8 38.6 25.4C36 29.6 30 31.6 24 32C24.6 29.6 25 27.4 26 25.5Z', '#e3eef9', 0],
+    ['d', 'M24 28C24 32 22 35 19 36C20 33 20 30 21 28Z', 'M2'],
+    ['c', 32, 21.2, 1.1, AI_DARK, 0], ['o', 32.3, 20.8, .4, AI_WHITE], ['s', 'M37.8 25.2C39.4 25.8 41 25.4 42 24.6', AI_INK, .6],
+  ]],
+  // More food
+  pineapple: ['#f6c744', [
+    ['d', 'M22.5 15C21 10 21.4 5 22.5 1.6C23.6 5 24 10 22.5 15Z', '#4f9d3a'], ['d', 'M21.5 15C17.6 11.6 15.6 8 15 4.6C18 6.6 20.6 9.6 22.6 14Z', '#4f9d3a'],
+    ['d', 'M23.5 15C27.4 11.6 29.4 8 30 4.6C27 6.6 24.4 9.6 22.4 14Z', '#4f9d3a'],
+    ['e', 22.5, 28, 10.5, 13.5, 'M'], AI_LATTICE(22.5, 28, 10.5, 13.5, 4, [Math.PI / 4, -Math.PI / 4], '#c98a1a', .7),
+  ]],
+  avocado: ['#5a8a2a', [
+    ['d', 'M22.5 4C28 4 31 9 32 15C34 21 37 25 37 31C37 38 30 42 22.5 42C15 42 8 38 8 31C8 25 11 21 13 15C14 9 17 4 22.5 4Z', 'M'],
+    ['d', 'M22.5 7C26.5 7 28.6 10.5 29.4 15.4C31 21 34 25 34 31C34 36.4 28.6 39.4 22.5 39.4C16.4 39.4 11 36.4 11 31C11 25 14 21 15.6 15.4C16.4 10.5 18.5 7 22.5 7Z', '#d8eb9a', 0],
+    ['c', 22.5, 30, 6, '#8a5a3a'], ['o', 20.4, 28, 1.4, '#b5793e'],
+    ['o', 19.6, 19, .9, AI_DARK], ['o', 25.4, 19, .9, AI_DARK], ['s', 'M21 21.4C22 22.4 23 22.4 24 21.4', AI_INK, .6],
+  ]],
+  broccoli: ['#4f9d3a', [
+    ['d', 'M18 25L16 41H29L27 25Z', '#a8d46a'], ['s', 'M20 30L19 38M25 30L26 38', '#8cbc4e', .8],
+    ['c', 13, 20, 6, 'M'], ['c', 32, 20, 6, 'M'], ['c', 17, 12, 6.5, 'M'], ['c', 28, 12, 6.5, 'M'], ['c', 22.5, 18, 7, 'M'],
+    ...[[12, 18], [15, 22], [16, 10], [19, 13.6], [27, 10], [30, 14], [31, 18.6], [34, 21.6], [21, 17], [24.6, 20.6], [22.5, 14]].map(([x, y]) => ['o', x, y, .8, 'M2']),
+  ]],
+  corn: ['#f6c744', [
+    ['e', 22.5, 20, 7, 16, 'M'], AI_LATTICE(22.5, 20, 7, 16, 2.6, [0, Math.PI / 2], '#d9a520', .6),
+    ['d', 'M22.5 42C14 40 10 32 12 22C14 28 18 32 22.5 34Z', '#6fb43a'], ['d', 'M22.5 42C31 40 35 32 33 22C31 28 27 32 22.5 34Z', '#6fb43a'],
+  ]],
+  tomato: ['#e2412f', [
+    ['e', 22.5, 26, 15, 13, 'M'], ['s', 'M12 21C13 18.4 15 16.6 17.4 16', '#ffffff', 1.4],
+    ['p', '22.5 13 25 10 24.6 13.8 29.4 12.6 26 15.4 28.4 17.6 23.6 16.4 22.5 18.6 21.4 16.4 16.6 17.6 19 15.4 15.6 12.6 20.4 13.8 20 10', '#4f9d3a'],
+    ['s', 'M22.5 13V9.4', '#3f7d2a', 1.2],
+  ]],
+  sushi: ['#ffffff', [
+    ['r', 7, 22, 31, 14, 6, 'M'], ...[[11, 30], [15, 33], [20, 29.6], [26, 33.4], [30, 29], [34, 32]].map(([x, y]) => ['o', x, y, .6, '#e9e2d0']),
+    ['d', 'M6 24C6 17 12 14 22.5 14C33 14 39 17 39 24C34 21 29 21 22.5 21C16 21 11 21 6 24Z', '#f28c5a'],
+    ['s', 'M12 18C14 20 15 21.4 15.4 22.6M19 16.2C21 18.4 22 20 22.4 21.4M26.6 16.2C28 18.2 29 19.8 29.4 21.4M33 17.6C34 19.6 34.4 21 34.6 22.2', '#ffd2b8', .9],
+    ['r', 19.4, 14, 6.2, 22.4, .6, '#2a3a2a'],
+  ]],
+  pancake: ['#f3c27a', [
+    ['e', 22.5, 38.4, 18, 3.4, '#ffffff'],
+    ['r', 8, 30, 29, 6.4, 3.2, 'M'], ['r', 8.5, 24, 28, 6.4, 3.2, 'M'], ['r', 9, 18, 27, 6.4, 3.2, 'M'],
+    ['d', 'M10 19C10 16.4 13 15.6 22.5 15.6C32 15.6 35 16.4 35 19V21C33 21 33 25 31 25C29 25 29.6 21.6 27 21.6C25 21.6 25 27 22.5 27C20 27 20.4 21.6 18 21.6C15.6 21.6 16 24 14 24C12 24 12 21 10 21Z', '#a0522a'],
+    ['r', 19, 11.6, 7, 4.6, 1, '#f6e06a'],
+  ]],
+  fries: ['#e2412f', [
+    ...[[13, 6, 20], [17.4, 3, 22], [22, 5, 20], [26.4, 3.6, 22], [30, 7, 18]].map(([x, y, h]) => ['r', x, y, 3.4, h, 1, '#f6c744']),
+    ['p', '10 18 35 18 32 41 13 41', 'M'], ['s', 'M10.8 22H34.2', 'M2', .9], ['c', 22.5, 30, 3.6, '#f6c744', 0],
+  ]],
+  chocolate: ['#6b3d1e', [
+    ['r', 9, 22, 27, 19, 1.5, '#e2412f'], ['r', 9, 19.6, 27, 3, .6, '#c8ccd2'],
+    ['r', 9, 4, 27, 16.6, 1.5, 'M'], ['s', 'M18 4.6V20M27 4.6V20M9.6 12.3H35.4', '#4a2a14', .9],
+    ['r', 14, 27, 17, 8, 1, '#f6e7c4'], ['s', 'M17 31H28', '#e2412f', 1.4],
+  ]],
+  'candy cane': ['#ffffff', [
+    ['s', 'M17 41V14C17 6 28 6 28 13', AI_INK, 7.4], ['s', 'M17 41V14C17 6 28 6 28 13', 'M', 5.6],
+    ['s', 'M15.6 38L18.4 35.6M15.6 32L18.4 29.6M15.6 26L18.4 23.6M15.6 20L18.4 17.6M15.8 13.4L18.6 11.8M19.6 8.4L21 6.4M24.2 6.6L25 9M26.8 11L29.2 10', '#e2412f', 2],
+  ]],
+  gingerbread: ['#c27a3a', [
+    ['d', 'M17 18H28C29 18 30 18.6 31 19.4L37 22.6C39 23.6 38.4 27 36 26.4L30 24.6V29L34 38.4C35 41 31.6 42.6 30.4 40.4L22.5 32L14.6 40.4C13.4 42.6 10 41 11 38.4L15 29V24.6L9 26.4C6.6 27 6 23.6 8 22.6L14 19.4C15 18.6 16 18 17 18Z', 'M'],
+    ['c', 22.5, 11.5, 6.5, 'M'],
+    ['s', 'M34 21.6L35 23.6L36 21.8L37 24M9 22L10 24L11 22.4L12 24.4M12.4 36L13.8 37.2L13 38.6M32.6 36L31.2 37.2L32 38.6', '#ffffff', .7],
+    ['c', 22.5, 23.6, 1.2, '#e2412f'], ['c', 22.5, 28.4, 1.2, '#4f9d3a'],
+    ['o', 20, 10.6, 1, AI_DARK], ['o', 25, 10.6, 1, AI_DARK], ['s', 'M19.8 13.6C21.4 15.2 23.6 15.2 25.2 13.6', '#ffffff', .8],
+  ]],
+  coffee: ['#2f6fd6', [
+    ['e', 22, 40, 15, 2.4, '#ffffff'],
+    ['s', 'M17 10C15 7.6 19 6 17 3M22.5 10C20.5 7.6 24.5 6 22.5 3M28 10C26 7.6 30 6 28 3', '#c8ccd2', 1.2],
+    ['s', 'M33 19C40 18 40 30 33 30', AI_INK, 4.2], ['s', 'M33 19C40 18 40 30 33 30', 'M', 2.6],
+    ['r', 10, 13, 24, 26, 4, 'M'], ['e', 22, 15.4, 10.4, 1.8, '#6b3d1e', 0],
+    ['o', 17.6, 25, 1, AI_DARK], ['o', 26.4, 25, 1, AI_DARK], ['s', 'M20 28C21.4 29.6 23.6 29.6 25 28', AI_INK, .7],
+    ['o', 15.4, 27.6, 1.4, '#ff8fb1'], ['o', 28.6, 27.6, 1.4, '#ff8fb1'],
+  ]],
+  honey: ['#e8a23c', [
+    ['d', 'M12 18C8 22 7 30 10 36C12 40 17 41 22.5 41C28 41 33 40 35 36C38 30 37 22 33 18Z', 'M'],
+    ['d', 'M12 18H33V21C33 23 31 23 31 21.4C31 24.6 28 25 28 22C28 26 24.6 26.4 24.6 22.4C24.6 24 22 24.4 22 22C22 27 18 27.4 18 22.4C18 23.6 15 24 15 21.6C15 23 12 23 12 21Z', '#f6c744'],
+    ['r', 11, 14, 23, 5, 2.4, 'M2'], ['r', 15, 28, 15, 8, 1.6, '#f6f1e6'], ['s', 'M18 32H27', '#c27a12', 1.2],
+    ['use', 'bee', 24, 1, .3],
+  ]],
+  // Dress-up
+  santa: ['#e2412f', AI_PERSON(AI_SKIN, [], [
+    ['d', 'M14.6 19C14.6 27 18 31 22.5 31C27 31 30.4 27 30.4 19C28 22.6 25 23.4 22.5 23.4C20 23.4 17 22.6 14.6 19Z', '#ffffff'],
+    ['c', 22.5, 19.8, 1.4, '#ff8fb1'],
+    ['d', 'M14 14C14 7 18 3 24 3C29 3 33 6 35 11C33 9.6 31 9.4 30 10.4L31 14Z', 'M'], ['c', 35.4, 11.8, 2.2, '#ffffff'], ['r', 13, 12.4, 19, 3.6, 1.8, '#ffffff'],
+    ['s', 'M22.5 31V41', '#ffffff', 1.4], ['r', 13.4, 34, 18.2, 2.6, 0, AI_DARK], ['r', 20.6, 33.4, 3.8, 3.8, .6, '#f6c744'],
+  ], AI_FACE_STD.slice(0, 4))],
+  wizard: ['#3a4a9a', AI_PERSON(AI_SKIN, [], [
+    ['d', 'M15.4 20C15 30 19 36 22.5 38C26 36 30 30 29.6 20C27 23 25 23.6 22.5 23.6C20 23.6 18 23 15.4 20Z', '#e8e8ee'],
+    ['p', '11.4 15 33.6 15 25 .4', 'M'], ['e', 22.5, 14.6, 13, 2.4, 'M'], ['star', 23.6, 9, 2, '#f6c744'], ['o', 19.4, 12.4, .6, '#f6c744'], ['o', 26.6, 5, .5, '#f6c744'],
+    ['star', 17.6, 35, 1.6, '#f6c744'], ['star', 28, 37, 1.3, '#f6c744'],
+    ['s', 'M33 39L39 29', '#8a4b22', 1.2], ['star', 39.4, 28, 2, '#f6c744'],
+  ], AI_FACE_STD.slice(0, 4))],
+  witch: ['#2a2622', AI_PERSON('#9ed36a', [
+    ['d', 'M14 15C11.6 23 12.6 29 10.6 33C14.6 32 16.4 28 16.4 23.6ZM31 15C33.4 23 32.4 29 34.4 33C30.4 32 28.6 28 28.6 23.6Z', '#e2412f'],
+  ], [
+    ['p', '22.5 18.6 24.6 22.4 22 21.6', '#8cc45a'],
+    ['d', 'M14.4 14.2L21.6 1L27 4.4L24.4 4.6L30.6 14.2Z', 'M'], ['e', 22.5, 14.4, 14, 2.4, 'M'], ['r', 16.2, 11.2, 13.2, 2.4, 0, '#7a5cd6'], ['r', 21, 10.8, 3.4, 3.2, .4, '#f6c744'],
+  ])],
+  pirate: ['#e2412f', AI_PERSON(AI_SKIN, [], [
+    ['s', 'M15.4 34H29.6M14.2 38H30.8', '#ffffff', 1.6],
+    ['s', 'M15.2 14.6L25.4 18.4L30.4 17.4', AI_DARK, .7], ['c', 25.4, 18.6, 2, AI_DARK],
+    ['d', 'M11 14C11 9 16 6 22.5 6C29 6 34 9 34 14C30 12.6 26 12.4 22.5 12.4C19 12.4 15 12.6 11 14Z', AI_DARK],
+    ['c', 22.5, 9.2, 1.5, '#ffffff', 0], ['s', 'M20.6 11.4L24.4 12.4M24.4 11.4L20.6 12.4', '#ffffff', .5],
+  ], [['o', 19.6, 18.6, 1, AI_DARK], ['o', 19.9, 18.3, .35, AI_WHITE], ['s', 'M20.4 21.6C21.6 22.8 23.4 22.8 24.6 21.6', AI_INK, .7]])],
+  ninja: ['#2a2622', AI_PERSON('#2a2622', [
+    ['s', 'M29 14C33 13 36 15 38 13M29 15.4C33 16 35 18.6 37.6 18', '#e2412f', 1.2],
+  ], [
+    ['r', 15.2, 16, 14.6, 5, 2.4, AI_SKIN, 0], ['o', 19.8, 18.6, 1, AI_DARK], ['o', 25.2, 18.6, 1, AI_DARK],
+    ['r', 14.6, 12, 15.8, 2.6, 1, '#e2412f'], ['r', 13.4, 33, 18.2, 2.4, 0, '#e2412f'], ['shape', 'star', 33, 30, 6, 6, '#c8ccd2'],
+  ], [])],
+  astronaut: ['#f6f1e6', AI_PERSON('#f6f1e6', [['r', 12, 26, 21, 12, 2, '#c8ccd2']], [
+    ['r', 16, 13.4, 13, 9.6, 4.4, '#25407a'], ['s', 'M18 16.4C18.6 15.2 19.6 14.8 20.8 14.8', '#ffffff', .9],
+    ['r', 18.5, 31, 8, 5, 1, '#9aa0a8'], ['o', 20.4, 33.4, .8, '#e2412f'], ['o', 22.6, 33.4, .8, '#f6c744'], ['o', 24.8, 33.4, .8, '#5cb83a'],
+    ['r', 27, 29.4, 3, 2, .2, '#2f6fd6'],
+  ], [])],
+  clown: ['#7a5cd6', AI_PERSON('#ffffff', [['c', 13.6, 15, 4.4, '#f28c28'], ['c', 31.4, 15, 4.4, '#f28c28']], [
+    ['d', 'M17.6 22.2C19 26 26 26 27.4 22.2C25 23.4 20 23.4 17.6 22.2Z', '#e2412f'], ['c', 22.5, 20, 1.8, '#e2412f'],
+    ['e', 22.5, 27.6, 9, 2.6, '#f6c744'], ['c', 22.5, 32.4, 1.4, '#f6c744'], ['c', 22.5, 37, 1.4, '#f6c744'],
+    ['p', '18 11 27 11 22.5 2.6', '#5cb83a'], ['c', 22.5, 2.6, 1.4, '#f6c744'],
+  ], AI_FACE_STD.slice(0, 4))],
+  princess: ['#ff8fb1', AI_PERSON(AI_SKIN, [
+    ['d', 'M14 16C12 24 13 30 12 34H18L16.6 22ZM31 16C33 24 32 30 33 34H27L28.4 22Z', '#f6c744'],
+  ], [
+    ['d', 'M14.4 18C14 12 18 9.6 22.5 9.6C27 9.6 31 12 30.6 18C28 15 25 13.6 22.5 13.6C20 13.6 17 15 14.4 18Z', '#f6c744'],
+    ['p', '17 11 18.4 6.4 20.4 9.4 22.5 5 24.6 9.4 26.6 6.4 28 11', '#f6c744'], ['c', 22.5, 9, .9, '#e2412f'],
+    ['star', 18.4, 35, 1.2, '#ffffff'], ['star', 26.6, 33, 1.2, '#ffffff'],
+  ])],
+  mummy: ['#e9e0c8', AI_PERSON('#e9e0c8', [], [
+    ['s', 'M16.2 13.4L29 14.6M16.2 22.8L28.8 21.4M15 31L30 29.6M14 35.4L31 36.2M13.4 39.4L31.6 38.8', '#c8bc98', .8],
+    ['r', 16, 16.6, 13, 4, 1.6, AI_DARK], ['c', 19.6, 18.6, 1.2, '#ffffff', 0], ['c', 25.4, 18.6, 1.2, '#ffffff', 0], ['o', 19.8, 18.8, .5, AI_DARK], ['o', 25.6, 18.8, .5, AI_DARK],
+  ], [])],
+  zombie: ['#4a6fa0', AI_PERSON('#9ed36a', [
+    ['s', 'M15 30L5 26M30 30L40 26', AI_INK, 4.2], ['s', 'M15 30L5 26M30 30L40 26', 'M', 2.8], ['c', 5, 26, 2, '#9ed36a'], ['c', 40, 26, 2, '#9ed36a'],
+  ], [
+    ['s', 'M24.4 13L28.6 15M25.4 12.6L24.8 14.4M26.6 13.2L26 15M27.8 13.8L27.2 15.6', AI_DARK, .5],
+    ['s', 'M20 22.6H25M21 22V23.2M22.5 22V23.2M24 22V23.2', AI_DARK, .6], ['p', '17 38 20 35 22.5 38 25 35 28 38 28 41 17 41', '#3a5580', 0],
+  ], [['c', 19.4, 18.6, 1.5, '#ffffff'], ['o', 19.4, 18.6, .6, AI_DARK], ['o', 25.4, 18.4, 1, AI_DARK]])],
+  vampire: ['#3a2f4a', AI_PERSON('#e8e0f0', [
+    ['d', 'M8 41C9 30 11 22 14 18L22.5 24L31 18C34 22 36 30 37 41Z', '#2a2622'], ['d', 'M11 41C12 32 13.4 26 15.4 22L22.5 27L29.6 22C31.6 26 33 32 34 41Z', '#c8322a'],
+  ], [
+    ['d', 'M14.4 17C14.2 11.6 18 9.6 22.5 9.6C27 9.6 30.8 11.6 30.6 17C28 14 25.6 13 22.5 15.6C19.4 13 17 14 14.4 17Z', '#2a2622'],
+    ['p', '20.8 22.2 21.8 22.2 21.3 23.8', '#ffffff', 0], ['p', '23.2 22.2 24.2 22.2 23.7 23.8', '#ffffff', 0],
+    ['p', '19.6 29.4 22.5 30.8 19.6 32.2', '#e2412f'], ['p', '25.4 29.4 22.5 30.8 25.4 32.2', '#e2412f'],
+  ])],
+  // More things
+  truck: ['#2f6fd6', [
+    ['r', 4, 13, 23, 19, 1.5, '#f6f1e6'], ['d', 'M27 32V18H35C37 18 38 19 39 21L41.6 26V32Z', 'M'],
+    ['p', '29.4 20.4 35 20.4 38.4 26 29.4 26', '#9fd3ff'], ['r', 3, 31, 39.6, 3, 1, '#9aa0a8'],
+    ['c', 11, 35, 4, AI_DARK], ['c', 33, 35, 4, AI_DARK], ['c', 11, 35, 1.6, '#c8ccd2', 0], ['c', 33, 35, 1.6, '#c8ccd2', 0], ['c', 40.6, 28.6, 1, '#f6e06a'],
+  ]],
+  'fire truck': ['#e2412f', [
+    ['r', 3, 16, 29, 16, 1.5, 'M'], ['d', 'M30 32V12H36C38 12 39 13 40 15L42 20V32Z', 'M'],
+    ['p', '32 14.4 36.4 14.4 39.6 20 32 20', '#9fd3ff'], ['r', 32, 8.6, 5, 3.4, 1, '#2f6fd6'],
+    ['s', 'M4 12.6H28M4 15.4H28M7 12.6V15.4M11 12.6V15.4M15 12.6V15.4M19 12.6V15.4M23 12.6V15.4M27 12.6V15.4', '#c8ccd2', .9],
+    ['r', 3, 24, 39, 2.2, 0, '#ffffff', 0], ['r', 2, 31, 41, 3, 1, '#9aa0a8'],
+    ['c', 10, 35, 4, AI_DARK], ['c', 34, 35, 4, AI_DARK], ['c', 10, 35, 1.6, '#c8ccd2', 0], ['c', 34, 35, 1.6, '#c8ccd2', 0],
+  ]],
+  helicopter: ['#f6c744', [
+    ['s', 'M6 7H39', AI_DARK, 1.4], ['r', 21.4, 7, 2.2, 5, .5, '#6a7078'],
+    ['p', '7 22 24 20 24 26 7 24', 'M'], ['s', 'M5 18.4V27.6', AI_DARK, 1.1], ['c', 5.2, 23, 1.2, '#6a7078'],
+    ['s', 'M16 37.4H38M20 32L19 37.4M32 32L33 37.4', '#6a7078', 1.2],
+    ['e', 26, 23, 12, 9.4, 'M'], ['d', 'M28 15C33.6 15 37.6 19 38 23H28Z', '#9fd3ff'], ['r', 19.4, 20, 5, 8, 1, 'M2'],
+  ]],
+  submarine: ['#f6c744', [
+    ['s', 'M26 13V5H31', '#6a7078', 1.6], ['e', 3.4, 26, 1.4, 4.6, '#6a7078'],
+    ['r', 21, 11, 10, 8, 2, 'M'], ['e', 22.5, 26, 19, 9, 'M'],
+    ...[13, 22.5, 32].map(x => ['c', x, 26, 2.2, '#9fd3ff', '#6a7078', 1]),
+    ['c', 40, 15.6, 1.4, '#bfe3ff', '#7fc4ff', .5], ['c', 42, 10.6, 1, '#bfe3ff', '#7fc4ff', .5], ['c', 39.4, 6.6, .8, '#bfe3ff', '#7fc4ff', .5],
+  ]],
+  kite: ['#e2412f', [
+    ['s', 'M22.5 34C20 37 25 39 22 42.6', AI_INK, .6], ['p', '19.6 36.2 22.2 37.2 19.6 38.2', '#f6c744'], ['p', '25.4 38.6 22.8 39.6 25.4 40.6', '#2f6fd6'],
+    ['p', '22.5 3 35 17 22.5 34 10 17', 'M'], ['p', '22.5 3 35 17 22.5 17', '#f6c744', 0], ['p', '22.5 17 10 17 22.5 34', '#f6c744', 0],
+    ['s', 'M22.5 3V34M10 17H35', AI_INK, .7],
+  ]],
+  drum: ['#e2412f', [
+    ['s', 'M12 4L22 14M33 4L23 14', '#c98a4a', 1.4], ['c', 11.6, 3.6, 1.4, '#f6e7c4'], ['c', 33.4, 3.6, 1.4, '#f6e7c4'],
+    ['r', 8, 18, 29, 19, 2, 'M'], ['s', 'M8.6 22L14 33L19.6 22L25.4 33L31 22L36.4 33', '#f6c744', 1],
+    ['r', 7, 33.6, 31, 4, 2, '#f6c744'], ['e', 22.5, 18, 14.5, 4.4, '#f6f1e6'],
+  ]],
+  camera: ['#2a2622', [
+    ['r', 13, 9, 9, 6, 1.5, 'M'], ['r', 30, 9.6, 5, 3.6, 1, '#e2412f'],
+    ['r', 5, 13, 35, 24, 4, 'M'], ['r', 5.4, 17, 34.2, 4, 0, '#6a7078', 0],
+    ['c', 22.5, 25, 8.4, '#9aa0a8'], ['c', 22.5, 25, 6, '#25407a', 0], ['c', 22.5, 25, 3, '#141a2e', 0], ['o', 20.2, 22.6, 1.2, '#ffffff'],
+  ]],
+  candle: ['#e2412f', [
+    ['c', 22.5, 9, 6, '#fff3b0', 0],
+    ['d', 'M22.5 3C25.6 6.6 26 9.6 25.2 11.6C24.6 13.2 23.6 13.8 22.5 13.8C21.4 13.8 20.4 13.2 19.8 11.6C19 9.6 19.4 6.6 22.5 3Z', '#f28c28'],
+    ['d', 'M22.5 7.4C24 9.4 24 11 23.4 12C23 12.6 22 12.6 21.6 12C21 11 21 9.4 22.5 7.4Z', '#f6c744', 0], ['s', 'M22.5 13.8V16', AI_DARK, .6],
+    ['e', 22.5, 38.6, 12, 3, '#e8b04a'], ['r', 16, 16, 13, 22, 1.5, 'M'],
+    ['d', 'M16 17.6H29V20C29 22 27 22 27 20.4C27 24 24 24.4 24 21.4C24 22.6 21 23 21 21C21 25 18 25.4 18 21.6C18 22.4 16 22.4 16 21Z', '#ffffff'],
+  ]],
+  lighthouse: ['#ffffff', [
+    ['p', '22.5 9 3 4 3 14', '#fff3b0', 0], ['p', '22.5 9 42 4 42 14', '#fff3b0', 0],
+    ['p', '17 6.4 28 6.4 22.5 1', '#e2412f'], ['r', 18, 6.4, 9, 6, 1, '#f6e06a'], ['s', 'M21 6.6V12.2M24 6.6V12.2', AI_DARK, .5],
+    ['r', 15.6, 12.2, 13.8, 2.4, .6, AI_DARK], ['p', '17 14.6 28 14.6 31 38 14 38', 'M'],
+    ['p', '16.2 21 28.8 21 29.5 26.6 15.5 26.6', '#e2412f', 0], ['p', '14.8 32 30.2 32 31 38 14 38', '#e2412f', 0],
+    ['r', 20.6, 31, 3.8, 7, 1.6, '#8a4b22'],
+    ['d', 'M2 38C5 36 8 36 11 38C14 40 17 40 20 38C23 36 26 36 29 38C32 40 35 40 38 38C40 37 42 37 43 38V43H2Z', '#2f6fd6'],
+  ]],
+  treasure: ['#a0612a', [
+    ['c', 15, 7.6, 2.2, '#f6c744'], ['c', 20, 6.6, 2.2, '#f6c744'], ['c', 27, 7, 2.2, '#f6c744'], ['shape', 'diamond', 30, 3.4, 4, 5, '#e2412f'],
+    ['d', 'M7 20V15C7 10 12 8.4 22.5 8.4C33 8.4 38 10 38 15V20Z', 'M'], ['r', 7, 20, 31, 18, 1.5, 'M'],
+    ['r', 11, 9, 3.4, 29, 0, '#f6c744'], ['r', 31, 9, 3.4, 29, 0, '#f6c744'], ['r', 7, 19, 31, 2.4, 0, '#f6c744'],
+    ['r', 19.5, 18, 6, 7, 1.2, '#f6c744'], ['c', 22.5, 21, .9, AI_DARK, 0], ['r', 22.1, 21.4, .8, 2, .2, AI_DARK, 0], ['star', 39, 5, 2, '#fff3b0'],
+  ]],
+  coin: ['#e8b04a', [
+    ['c', 22.5, 22.5, 16, 'M'], ['c', 22.5, 22.5, 12.6, '', 'M2', 1.2], ['star', 22.5, 22.5, 7, '#fff3b0'],
+    ['s', 'M12 15C13 12.4 15 10.6 17.6 9.6', '#fff3b0', 1.4],
+  ]],
+  rock: ['#8a8f98', [
+    ['d', 'M5 36C4 29 7 22 12 18C15 13 21 11 27 13C33 14.6 38 19 40 25C42 30 41 34 38 37Z', 'M'],
+    ['s', 'M12 25L15 27L14 30M30 18L32 21', 'M2', .7], ['o', 33, 31, 1.6, '#a8adb5'], ['o', 11, 32, 1.2, '#a8adb5'],
+    ['o', 20, 25, 1, AI_DARK], ['o', 27, 25, 1, AI_DARK], ['s', 'M21.6 28.4C22.8 29.6 24.2 29.6 25.4 28.4', AI_INK, .6],
+    ['o', 17.6, 27.6, 1.2, '#ff8fb1'], ['o', 29.4, 27.6, 1.2, '#ff8fb1'],
+  ]],
+  'palm tree': ['#4f9d3a', [
+    ['e', 23, 41, 12, 2.4, '#f3d9a0'],
+    ['d', 'M20 41C21 32 22 22 21 14H25C26 22 26 32 28 41Z', '#a0612a'], ['s', 'M21.2 36H26.6M21.6 30H25.8M21.8 24H25.6M21.6 18.6H25.2', '#7a4a1e', .8],
+    ['d', 'M23 14C18 9 10 9 5 14C10 12.6 15 13 19 16Z', 'M'], ['d', 'M23 14C28 9 36 9 41 14C36 12.6 31 13 27 16Z', 'M'],
+    ['d', 'M23 13C20 7 15 4 9 5C14 6.6 18 9.4 21 14Z', 'M'], ['d', 'M23 13C26 7 31 4 37 5C32 6.6 28 9.4 25 14Z', 'M'],
+    ['d', 'M23 13C23 8 25 4 28 2C27 6 26 9.6 25 13.6Z', 'M'], ['c', 21.4, 15.6, 1.8, '#6b3d1e'], ['c', 25, 15.6, 1.8, '#6b3d1e'],
+  ]],
+  ornament: ['#e2412f', [
+    ['s', 'M22.5 6C20.6 6 20.6 3 22.5 3C24.4 3 24.4 6 22.5 6', '#c8ccd2', .9], ['r', 19.4, 6, 6.2, 4.4, 1, '#e8b04a'],
+    ['c', 22.5, 25, 15, 'M'], ['s', 'M8.4 24L11.2 21L14 24L16.8 21L19.6 24L22.4 21L25.2 24L28 21L30.8 24L33.6 21L36.4 24', '#f6c744', 1.2],
+    ['o', 15, 30, 1.2, '#ffffff'], ['o', 22.5, 32, 1.2, '#ffffff'], ['o', 30, 30, 1.2, '#ffffff'], ['s', 'M12 17C13.4 14 15.6 12.2 18.4 11.4', '#ffffff', 1.4],
+  ]],
   king: ['#f6f1e6', [['piece', 'k']]], queen: ['#f6f1e6', [['piece', 'q']]], rook: ['#f6f1e6', [['piece', 'r']]],
   bishop: ['#f6f1e6', [['piece', 'b']]], knight: ['#f6f1e6', [['piece', 'n']]], pawn: ['#f6f1e6', [['piece', 'p']]],
 };
 // Other words for the same things. A value can carry a colour too: [thing, colour].
 const AI_ALIAS = {
   bunny: 'rabbit', hare: 'rabbit', kitty: 'cat', kitten: 'cat', puppy: 'dog', doggy: 'dog', doggo: 'dog', pup: 'dog',
-  tortoise: 'turtle', honeybee: 'bee', bumblebee: 'bee', birdie: 'bird', bluebird: 'bird', robin: ['bird', '#e2412f'], parrot: ['bird', '#4f9d3a'],
-  chicken: 'chick', hen: 'chick', duckling: 'chick', ducky: 'duck', piggy: 'pig', piglet: 'pig', bull: 'cow', calf: 'cow',
+  tortoise: 'turtle', honeybee: 'bee', bumblebee: 'bee', birdie: 'bird', bluebird: 'bird', robin: ['bird', '#e2412f'],
+  hen: 'chicken', rooster: 'chicken', cockerel: 'chicken', chook: 'chicken', duckling: 'chick', ducky: 'duck', piggy: 'pig', piglet: 'pig', bull: 'cow', calf: 'cow',
   mice: 'mouse', rat: 'mouse', serpent: 'snake', ladybird: 'ladybug', bug: 'ladybug', beetle: 'ladybug', insect: 'ladybug',
-  moth: 'butterfly', squid: 'octopus', lobster: 'crab', dolphin: ['whale', '#7fa8d6'], goldfish: 'fish', teddy: 'bear', 'teddy bear': 'bear',
+  moth: 'butterfly', squid: 'octopus', lobster: 'crab', goldfish: 'fish', teddy: 'bear', 'teddy bear': 'bear',
   grizzly: 'bear', ape: 'monkey', chimp: 'monkey', gorilla: ['monkey', '#55504a'], dino: 'dinosaur', trex: 'dinosaur',
-  't rex': 'dinosaur', pony: 'horse', donkey: ['horse', '#9aa0a8'], jelly: 'jellyfish', vampire: 'bat', tiger: ['cat', '#f28c28'], lioness: 'lion',
+  't rex': 'dinosaur', pony: 'horse', donkey: ['horse', '#9aa0a8'], jelly: 'jellyfish', lioness: 'lion',
   sunflower: ['flower', '#f6c744'], rose: ['flower', '#e2412f'], tulip: ['flower', '#ff8fb1'], daisy: ['flower', '#ffffff'], blossom: 'flower', plant: 'cactus',
   oak: 'tree', 'apple tree': 'tree', xmas: 'christmas tree', 'xmas tree': 'christmas tree', christmas: 'christmas tree', fir: 'pine',
   flame: 'fire', campfire: 'fire', hill: 'mountain', mountains: 'mountain', thunder: 'lightning', bolt: 'lightning', storm: 'rain', droplet: 'raindrop',
   drop: 'raindrop', water: 'raindrop', snow: 'snowflake', sunny: 'sun', sunshine: 'sun', saturn: 'planet', world: 'earth', globe: 'earth',
   space: 'rocket', spaceship: 'rocket', shuttle: 'rocket', airplane: 'plane', aeroplane: 'plane', jet: 'plane', ship: 'boat', sailboat: 'boat',
-  automobile: 'car', truck: 'car', taxi: ['car', '#f6c744'], 'school bus': 'bus', locomotive: 'train',
+  automobile: 'car', taxi: ['car', '#f6c744'], 'school bus': 'bus', locomotive: 'train',
   doughnut: 'donut', icecream: 'ice cream', 'ice-cream': 'ice cream', gelato: 'ice cream', cone: 'ice cream', hamburger: 'burger',
   cheeseburger: 'burger', hotdog: 'hot dog', sausage: 'hot dog', muffin: 'cupcake', biscuit: 'cookie', lolly: 'lollipop', sweets: 'candy',
   melon: 'watermelon', berry: 'strawberry', grape: 'grapes', toadstool: 'mushroom', 'jack o lantern': 'pumpkin', halloween: 'pumpkin',
@@ -6679,7 +7049,24 @@ const AI_ALIAS = {
   smile: 'smiley', face: 'smiley', emoji: 'smiley', monster: 'alien', martian: 'alien', saucer: 'ufo',
   football: 'ball', soccer: 'ball', 'soccer ball': 'ball', 'beach ball': 'ball', cup: 'trophy', prize: 'trophy', award: 'trophy', medal: 'trophy',
   knife: 'sword', blade: 'sword', armor: 'shield', armour: 'shield', bot: 'robot', android: 'robot', spook: 'ghost', boo: 'ghost', skeleton: 'skull',
-  die: 'dice', home: 'house', cottage: 'house', palace: 'castle', fort: 'castle', tiara: 'crown', princess: 'crown', prince: 'crown',
+  die: 'dice', home: 'house', cottage: 'house', palace: 'castle', fort: 'castle', tiara: 'crown', prince: 'crown',
+  tigress: 'tiger', 'koala bear': 'koala', lamb: 'sheep', ram: 'sheep', sheeps: 'sheep', macaw: 'parrot', parakeet: 'parrot', budgie: 'parrot',
+  cockatoo: ['parrot', '#ffffff'], peafowl: 'peacock', peahen: 'peacock', porcupine: 'hedgehog', chipmunk: 'squirrel', wolves: 'wolf',
+  husky: ['wolf', '#9aa0a8'], coyote: ['wolf', '#b5793e'], fawn: 'deer', stag: 'deer', moose: ['deer', '#6b4a2e'], elk: 'deer', rudolph: 'reindeer',
+  caribou: 'reindeer', hippopotamus: 'hippo', croc: 'crocodile', alligator: 'crocodile', gator: 'crocodile', lizard: ['crocodile', '#8cc45a'], porpoise: 'dolphin',
+  ananas: 'pineapple', guacamole: 'avocado', avo: 'avocado', cauliflower: ['broccoli', '#f6f1e6'], maize: 'corn', 'corn on the cob': 'corn', cob: 'corn',
+  'sushi roll': 'sushi', maki: 'sushi', waffle: 'pancake', flapjack: 'pancake', 'french fries': 'fries', chips: 'fries', 'chocolate bar': 'chocolate',
+  choc: 'chocolate', 'candy bar': 'chocolate', candycane: 'candy cane', peppermint: 'candy cane', 'gingerbread man': 'gingerbread', gingerbreadman: 'gingerbread',
+  'ginger bread': 'gingerbread', mug: 'coffee', tea: ['coffee', '#e2412f'], latte: 'coffee', cocoa: 'coffee', 'hot chocolate': 'coffee',
+  'honey pot': 'honey', honeypot: 'honey', beehive: 'honey', hive: 'honey',
+  'santa claus': 'santa', claus: 'santa', 'father christmas': 'santa', 'saint nick': 'santa', 'st nick': 'santa', mage: 'wizard', sorcerer: 'wizard',
+  magician: 'wizard', merlin: 'wizard', 'pirate captain': 'pirate', buccaneer: 'pirate', samurai: 'ninja', spaceman: 'astronaut', 'space man': 'astronaut',
+  cosmonaut: 'astronaut', jester: 'clown', joker: 'clown', fairy: 'princess', dracula: 'vampire', 'count dracula': 'vampire', undead: 'zombie',
+  lorry: 'truck', pickup: 'truck', 'dump truck': ['truck', '#f6c744'], firetruck: 'fire truck', 'fire engine': 'fire truck', firefighter: 'fire truck',
+  chopper: 'helicopter', heli: 'helicopter', sub: 'submarine', drums: 'drum', 'drum kit': 'drum', photo: 'camera', cam: 'camera',
+  'light house': 'lighthouse', chest: 'treasure', 'treasure chest': 'treasure', loot: 'treasure', money: 'coin', penny: 'coin', cash: 'coin',
+  stone: 'rock', pebble: 'rock', boulder: 'rock', 'pet rock': 'rock', palm: 'palm tree', 'coconut tree': 'palm tree', coconut: 'palm tree',
+  bauble: 'ornament', 'christmas ball': 'ornament', decoration: 'ornament',
   ufos: 'ufo', unicorns: 'unicorn', keys: 'key', guitars: 'guitar', 'birthday cake': 'cake', birthday: 'cake', party: 'balloon',
 };
 const AI_NAMES = Object.keys(AI_THINGS);
@@ -6858,13 +7245,13 @@ function aiMask(d) {
   aiMasks.set(d, M);
   return M;
 }
-function aiBand(M, ya, yb, xa = -9, xb = 54) { // the part of a zone inside a box, as one shape
+function aiBand(M, ya, yb, xa = -9, xb = 54) { // the part of a zone inside a box (its sides can change with y), as one shape
   ya = Math.max(ya, M.box.y0); yb = Math.min(yb, M.box.y1);
   const Lp = [], Rp = [];
   for (let y = ya; y < yb + .3; y += .3) {
     const yy = Math.min(y, yb), r = M.row(Math.min(Math.max(yy, M.box.y0 + .02), M.box.y1 - .02));
     if (!r) continue;
-    const l = Math.max(r[0], xa), rr = Math.min(r[1], xb);
+    const l = Math.max(r[0], typeof xa === 'function' ? xa(yy) : xa), rr = Math.min(r[1], typeof xb === 'function' ? xb(yy) : xb);
     if (rr - l < .05) continue;
     Lp.push([l, yy]); Rp.push([rr, yy]);
   }
@@ -6989,12 +7376,32 @@ function aiPat(spec, M, rnd, col) {
     }
   } else if (kind === 'portholes') {
     for (let y = b.y0 + 1.6; y < b.y1 - 1; y += 2.6) if (aiFits(M, cx, y, 1.1)) out.push({ d: aiCirc(cx, y, .8), f: '#9fd3ff', s: '#6a7078', w: .35 });
+  } else if (kind === 'diag') { // slanted stripes, like a candy cane
+    const per = num(1, 2.6), sl = .75;
+    for (let o = -h * sl - per; o < w + per; o += per) fill(aiBand(M, b.y0, b.y1, y => b.x0 + o + (y - b.y0) * sl, y => b.x0 + o + per / 2 + (y - b.y0) * sl));
+  } else if (kind === 'ladder') {
+    const x1 = b.x0 + w * .3, x2 = b.x0 + w * .7;
+    let d = aiClip(M, x1, b.y0, x1, b.y1) + aiClip(M, x2, b.y0, x2, b.y1);
+    for (let y = b.y0 + 1.2; y < b.y1 - .6; y += 1.8) d += aiClip(M, x1, y, x2, y);
+    line(d, .55);
+  } else if (kind === 'squares') {
+    let d = '';
+    for (let x = b.x0 + 2.4; x < b.x1; x += 2.4) d += aiClip(M, x, b.y0, x, b.y1);
+    for (let y = b.y0 + 2.4; y < b.y1; y += 2.4) d += aiClip(M, b.x0, y, b.x1, y);
+    line(d, .5);
+  } else if (kind === 'pit') { // one round stone in the middle, like an avocado's
+    const y = b.y0 + h * .62, r0 = M.row(y) || [cx - 2, cx + 2], m = (r0[0] + r0[1]) / 2, r = Math.min(2.8, (r0[1] - r0[0]) * .3, h * .22);
+    out.push({ d: aiCirc(m, y, r), f: C, s: aiShade(C), w: .4 }, { d: aiCirc(m - r * .35, y - r * .35, r * .3), f: '#ffffff', s: '', w: 0 });
+  } else if (kind === 'wraps') { // bandages
+    let d = '';
+    for (let y = b.y0 + 1, i = 0; y < b.y1; y += 1.7, i++) d += aiClip(M, b.x0, y, b.x1, y + (i % 2 ? .9 : -.9));
+    line(d, .55);
   }
   return out;
 }
 
 // The face, on the piece's head: a list of features, drawn in order.
-const AI_FACE_KEEP = new Set(['big', 'frogeyes', 'patches', 'alien', 'robot', 'glasses']); // these bring their own white
+const AI_FACE_KEEP = new Set(['big', 'frogeyes', 'patches', 'alien', 'robot', 'glasses', 'visor', 'ninjamask']); // these bring their own white
 const aiLum = hex => { if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return 1; const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
 function aiFace(tokens, t, col, L, bg) {
   const F = AI_AT[t].face, side = !F, s = side ? AI_SIDE_FACE.s : F[2], out = [];
@@ -7045,6 +7452,27 @@ function aiFace(tokens, t, col, L, bg) {
     else if (tok === 'carrot') P(side ? wsPoly([[12.4, 18.6], [12.4, 19.8], [8.2, 19.4]]) : wsPoly([[nx, ny - .3 * s], [nx + 3.6 * s, ny + .3 * s], [nx, ny + .9 * s]]), '#f28c28', 'D', .4);
     else if (tok === 'trunk') { const d = side ? 'M11.6 19C9.6 20.6 9.4 23.6 10.6 25.4' : `M${n(nx)} ${n(ny - .4 * s)}C${n(nx)} ${n(ny + 3 * s)} ${n(nx + .4 * s)} ${n(ny + 5 * s)} ${n(nx + 2.4 * s)} ${n(ny + 5.6 * s)}`; P(d, '', 'D', 3 * s); P(d, '', col('M'), 2 * s); }
     else if (tok === 'tusks') for (const g of side ? [-1] : [-1, 1]) { const x = side ? 12.4 : nx + g * 1.4 * s, y = side ? 21 : ny + 1.4 * s, d = `M${n(x)} ${n(y)}C${n(x + g * .2 * s)} ${n(y + 1.2 * s)} ${n(x + g * .9 * s)} ${n(y + 1.8 * s)} ${n(x + g * 1.6 * s)} ${n(y + 1.8 * s)}`; P(d, '', 'D', 1.1 * s); P(d, '', W, .6 * s); }
+    else if (tok === 'beard') P(side ? 'M17.2 19.4C17.8 23.4 15.8 26.4 12.4 26.8C11.2 25 11 22.8 11.6 21.2C13.4 21.6 15.6 21 17.2 19.4Z'
+      : wsFmt([['M', F[0] - 3.8 * s, F[1] + .6 * s], ['C', F[0] - 4 * s, F[1] + 4.6 * s, F[0] - 1.6 * s, F[1] + 6.4 * s, F[0], F[1] + 6.6 * s], ['C', F[0] + 1.6 * s, F[1] + 6.4 * s, F[0] + 4 * s, F[1] + 4.6 * s, F[0] + 3.8 * s, F[1] + .6 * s],
+        ['C', F[0] + 2.4 * s, F[1] + 2.2 * s, F[0] + 1 * s, F[1] + 2.4 * s, F[0], F[1] + 1.6 * s], ['C', F[0] - 1 * s, F[1] + 2.4 * s, F[0] - 2.4 * s, F[1] + 2.2 * s, F[0] - 3.8 * s, F[1] + .6 * s], ['Z']]), col(L.beard || '#f4f4f6'), 'D', .5);
+    else if (tok === 'rednose') { const [x, y] = side ? [10.8, 19] : [nx, ny + .3 * s]; P(aiCirc(x, y, 1.2 * s), '#e2412f', 'D', .4); P(aiCirc(x - .4 * s, y - .4 * s, .35 * s), W, 0); }
+    else if (tok === 'bignose') { const [x, y] = side ? [11.2, 18.8] : [nx, ny + .4 * s]; P(wsEllipse(x, y, 1.5 * s, 1.9 * s), D, 0); P(aiCirc(x - .5 * s, y - .7 * s, .4 * s), '#6a7078', 0); }
+    else if (tok === 'eyepatch') {
+      const [x, y] = eyes[eyes.length - 1];
+      if (!side) { const [ex, ey] = eyes[0]; P(wsEllipse(ex, ey, .8 * s, 1.05 * s), D, 0); P(aiCirc(ex + .28 * s, ey - .38 * s, .3 * s), W, 0); }
+      P(`M${n(x + 1.1 * s)} ${n(y - .9 * s)}L${n(x + 3.6 * s)} ${n(y - 2.6 * s)}M${n(x - 1.1 * s)} ${n(y - .9 * s)}L${n(x - 3.6 * s)} ${n(y - 2.4 * s)}`, '', '#2a2622', .45);
+      P(aiCirc(x, y, 1.35 * s), '#2a2622', 0);
+    } else if (tok === 'ninjamask') { // a band of skin across the eyes, with its own dark eyes
+      out.push(aiF(side ? aiXf(wsRoundRect(-3.2, -1.3, 6.4, 2.6, 1.2), 16.4, 14, 1, .3) : wsRoundRect(F[0] - 4.4 * s, F[1] - 1.8 * s, 8.8 * s, 2.8 * s, 1.3 * s), AI_SKIN, AI_INK, .45));
+      for (const [x, y] of eyes) out.push(aiF(wsEllipse(x, y + .1 * s, .75 * s, .85 * s), '#2a2622', 0), aiF(aiCirc(x + .25 * s, y - .25 * s, .25 * s), W, 0));
+    } else if (tok === 'visor') {
+      P(side ? aiXf(wsEllipse(0, 0, 4.2, 3.4), 14.6, 16.4, 1, .35) : wsRoundRect(F[0] - 4.6 * s, F[1] - 2.8 * s, 9.2 * s, 5.6 * s, 2.4 * s), '#25407a', 'D', .6);
+      const [x, y] = side ? [12.6, 15] : [F[0] - 3 * s, F[1] - 1.4 * s];
+      P(`M${n(x)} ${n(y + 1.2 * s)}C${n(x + .2 * s)} ${n(y + .2 * s)} ${n(x + .8 * s)} ${n(y - .2 * s)} ${n(x + 1.8 * s)} ${n(y - .3 * s)}`, '', '#ffffff', .6);
+    } else if (tok === 'stitches') {
+      const [x, y] = side ? [19.6, 11] : [F[0] + 2.8 * s, F[1] + 1 * s];
+      P(`M${n(x - 2 * s)} ${n(y + .4 * s)}L${n(x + 2 * s)} ${n(y - .4 * s)}` + [-1.2, 0, 1.2].map(i => `M${n(x + (i - .3) * s)} ${n(y - (.7 + i * .08) * s)}L${n(x + (i + .3) * s)} ${n(y + (.7 - i * .08) * s)}`).join(''), '', 'D', .4);
+    }
     else if (tok === 'glasses') { for (const [x, y] of eyes) P(aiCirc(x, y, 1.7 * s), '', D, .6); if (!side) P(`M${n(eyes[0][0] + 1.7 * s)} ${n(eyes[0][1])}C${n(F[0] - .5 * s)} ${n(eyes[0][1] - .6 * s)} ${n(F[0] + .5 * s)} ${n(eyes[0][1] - .6 * s)} ${n(eyes[1][0] - 1.7 * s)} ${n(eyes[1][1])}`, '', D, .5); }
   }
   return out;
@@ -7063,6 +7491,7 @@ const AI_PARTS = {
   'ears-fox': ['head', .8, '', 'b', [['M-3 1.4L.8 -6.6L3.3 1.6Z', 'C'], ['M-1.4 .6L.7 -4.3L1.8 .7Z', '#2a2622', 0]]],
   'ears-round': ['head', .95, '', 'b', [[aiCirc(0, -1.6, 2.9), 'C'], [aiCirc(0, -1.6, 1.6), 'C2', 0]]],
   'ears-big': ['head', 1, '', 'b', [[aiCirc(0, -2.4, 4), 'C'], [aiCirc(0, -2.4, 2.5), '#ffb3c6', 0]]],
+  'ears-fluffy': ['head', 1, '', 'b', [[aiCirc(0, -2.4, 4.2), 'C'], [aiCirc(0, -2.4, 2.6), '#f6f1e6', 0]]],
   'ears-long': ['head', .32, '', 'b', [['M-1.9 1.2C-2.8 -4 -2 -9.6 0 -10C2 -9.6 2.8 -4 1.9 1.2Z', 'C'], ['M-.9 .4C-1.4 -3.6 -1 -7.6 0 -8C1 -7.6 1.4 -3.6 .9 .4Z', '#ff8fb1', 0]]],
   'ears-pig': ['head', .8, '', 'b', [['M-2.3 1L.7 -3.8L2.6 1Z', 'C'], ['M-1 .4L.6 -2.2L1.4 .4Z', '#e8789a', 0]]],
   'ears-horse': ['head', .5, '', 'b', [['M-1.7 1.2C-1.6 -2 -.6 -4.6 .5 -6C1.5 -3.8 1.9 -1 1.7 1.2Z', 'C'], ['M-.7 .4C-.6 -1.6 0 -3.2 .5 -4C1 -2.6 1.1 -1 .9 .4Z', 'C2', 0]]],
@@ -7119,6 +7548,25 @@ const AI_PARTS = {
   popcorn: ['crest', 0, '#fff6d8', 'f', [[aiCirc(-1.6, -1.2, 1.6), 'C'], [aiCirc(1.4, -1.6, 1.7), 'C'], [aiCirc(0, -3.2, 1.6), 'C']]],
   candle: ['crest', 0, '#30c6b4', 'f', [['M-.6 .6V-3.6H.6V.6Z', 'C'], ['M0 -3.8C-.8 -4.4 -.6 -5.4 0 -6.2C.6 -5.4 .8 -4.4 0 -3.8Z', '#f28c28', 0]]],
   mast: ['crest', 0, '#ffffff', 'f', [['M0 .5V-7.4', '', '#6b3d0e', .7], ['M.4 -7L4.6 -.8H.4Z', 'C']]],
+  knobs: ['head', .3, '#c27a25', 'b', [['M0 .8V-3.4', '', 'D', 1.9], ['M0 .8V-3.4', '', 'C', 1.1], [aiCirc(0, -3.9, 1.1), 'C']]],
+  antlers: ['head', .4, '#7a4a1e', 'b', [['M0 1C-.2 -2 .4 -4.4 1.8 -6.4M.6 -3L-1.6 -4.6M1.3 -5L3.4 -5.6', '', 'D', 1.7], ['M0 1C-.2 -2 .4 -4.4 1.8 -6.4M.6 -3L-1.6 -4.6M1.3 -5L3.4 -5.6', '', 'C', 1]]],
+  comb: ['crest', 0, '#e2412f', 'f', [['M-2.6 .6C-3.6 -1 -2.6 -2.4 -1.4 -1.8C-1.6 -3.6 1 -4 1 -2.2C2 -3.4 4 -2.6 3 -.4L2.6 .6Z', 'C']]],
+  fin: ['crest', 0, '', 'b', [['M-2.4 1C-1.6 -2.4 .6 -4.6 3 -5C2.2 -3 2 -1 2.6 1Z', 'C2']]],
+  santahat: ['crest', 0, '#e2412f', 'f', [['M-3.6 .4C-3.4 -3.6 -1.2 -6 2 -6.2C3.8 -6.2 5.4 -5 6 -3.2C4.6 -3.8 3.4 -3.6 2.8 -2.6L3.6 .4Z', 'C'], [wsRoundRect(-4.2, -.6, 8.4, 2.2, 1.1), '#ffffff'], [aiCirc(6.2, -2.6, 1.3), '#ffffff']]],
+  wizardhat: ['crest', 0, '#3a4a9a', 'f', [[wsEllipse(0, .4, 5.4, 1.2), 'C'], ['M-3.4 .2L.8 -8.4L3.4 .2Z', 'C'], [aiStar(.6, -3, 1.3), '#f6c744', 0]]],
+  witchhat: ['crest', 0, '#2a2622', 'f', [[wsEllipse(0, .4, 5.8, 1.3), 'C'], ['M-3.2 .2L-.4 -7.6L2.6 -6L1 -6.2L3.2 .2Z', 'C'], [wsRoundRect(-3, -1.4, 6.2, 1.4, .3), '#7a5cd6', 0]]],
+  piratehat: ['crest', 0, '#2a2622', 'f', [['M-5.6 .6C-5.6 -3 -3 -4.8 0 -4.8C3 -4.8 5.6 -3 5.6 .6C3.6 -.4 1.8 -.6 0 -.6C-1.8 -.6 -3.6 -.4 -5.6 .6Z', 'C'], [aiCirc(0, -2.6, 1), '#ffffff', 0]]],
+  tiara: ['crest', 0, '#f6c744', 'f', [['M-3.4 .6L-2.6 -2L-1.4 -.6L0 -3.2L1.4 -.6L2.6 -2L3.4 .6Z', 'C'], [aiCirc(0, -1, .55), '#e2412f', 0]]],
+  butter: ['crest', 0, '#f6e06a', 'f', [[wsRoundRect(-2.4, -2.6, 4.8, 3.2, .6), 'C']]],
+  fries: ['crest', 0, '#f6c744', 'b', [-3, -1.5, 0, 1.5, 3].map((x, i) => [wsRoundRect(x - .65, -6 + (i % 2) * 1.4, 1.3, 7, .4), 'C'])],
+  steam: ['crest', 0, '#c8ccd2', 'f', [['M-1.6 0C-2.6 -1.4 -.6 -2.4 -1.6 -4M1.4 0C.4 -1.4 2.4 -2.4 1.4 -4', '', 'C', .8]]],
+  rotor: ['crest', 0, '#2a2622', 'f', [['M0 .6V-1.6', '', 'D', 1], ['M-9 -1.8H9', '', 'C', 1]]],
+  periscope: ['crest', 0, '#6a7078', 'f', [['M0 .6V-4.6H2.6', '', 'C', 1.2]]],
+  sticks: ['crest', 0, '#c98a4a', 'f', [['M-4 -4.4L1 .4M4 -4.4L-1 .4', '', 'C', .9], [aiCirc(-4.2, -4.6, .9), '#f6e7c4'], [aiCirc(4.2, -4.6, .9), '#f6e7c4']]],
+  palm: ['crest', 0, '#4f9d3a', 'f', [['M0 0C-2.4 -2.6 -6 -2.8 -8 -.4C-5.4 -1 -3 -.6 -1 1Z', 'C'], ['M0 0C2.4 -2.6 6 -2.8 8 -.4C5.4 -1 3 -.6 1 1Z', 'C'],
+    ['M0 -.4C-1.4 -3.4 -4 -5.4 -6.6 -5.2C-4.4 -4.2 -2.6 -2.4 -1 .2Z', 'C'], ['M0 -.4C1.4 -3.4 4 -5.4 6.6 -5.2C4.4 -4.2 2.6 -2.4 1 .2Z', 'C'], [aiCirc(-.9, .4, .9), '#6b3d1e'], [aiCirc(.9, .4, .9), '#6b3d1e']]],
+  hanger: ['crest', 0, '#e8b04a', 'f', [[wsRoundRect(-1.6, -1.6, 3.2, 2.2, .4), 'C'], ['M0 -1.6C-1.2 -1.8 -1.2 -3.6 0 -3.6C1.2 -3.6 1.2 -1.8 0 -1.6', '', '#c8ccd2', .5]]],
+  kitetail: ['tail', 0, '', 'f', [['M0 0C2 1.4 1.4 3.4 3.4 4.6C5 5.6 5 7.4 6.6 8.4', '', 'D', .5], ['M1 .4L2.4 -.6L2.2 1.2Z', '#f6c744', 0], ['M3.6 4.6L5 3.6L4.8 5.4Z', '#2f6fd6', 0], ['M6.2 8.2L7.6 7.2L7.4 9Z', '#f6c744', 0]]],
 };
 function aiWear(spec, t, col, sil, back, front, main) { // one part, put in place
   const words = spec.trim().split(/\s+/), [kind, c0] = words, AT = AI_AT[t], [hx, hy, rx, ry] = AT.head;
@@ -7164,7 +7612,16 @@ function aiWear(spec, t, col, sil, back, front, main) { // one part, put in plac
     for (const g of t === 'n' ? [1] : [1, -1]) { const x = t === 'n' ? 25.6 : hx + g * (rx + 1.3), y = t === 'n' ? 9.6 : hy - ry * .25; back.push(F(aiXf(wsEllipse(0, 0, 2.4, 1.15), x, y, hk, g * .35), C1)); back.push(F(aiXf(wsEllipse(.3 * g, 0, 1.3, .55), x, y, hk, g * .35), '#ffb3c6', 0)); }
   } else if (kind === 'ears-elephant') {
     for (const g of t === 'n' ? [1] : [1, -1]) { const x = t === 'n' ? 26.4 : hx + g * (rx + 2), y = t === 'n' ? 14 : hy + ry * .35; back.push(F(wsEllipse(x, y, 3.7 * hk, 4.7 * hk), C1)); back.push(F(wsEllipse(x + g * .4, y, 2.3 * hk, 3.3 * hk), '#ffc6d6', 0)); }
-  } else if (kind === 'feet') for (const g of [1, -1]) front.push(F(wsEllipse(22.5 + g * 6.8, 35.7, 2.9, 1.55), C1, 'D', .55));
+  } else if (kind === 'fan') { // a peacock's tail, spread out behind the piece
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (1.08 + i * .84 / 8), x = 22.5 + Math.cos(a) * 12.5, y = 31 + Math.sin(a) * 14.5, ex = 22.5 + Math.cos(a) * 17, ey = 31 + Math.sin(a) * 19.4;
+      back.push(F(aiXf(wsEllipse(0, 0, 2.6, 6.8), x, y, 1, a + Math.PI / 2), C || '#30a878', 'D', .45), F(aiCirc(ex, ey, 1.9), '#f6c744', 0), F(aiCirc(ex, ey, 1.1), '#2f6fd6', 0));
+    }
+  } else if (kind === 'cape') {
+    const r = sil.row(AT.arms) || [18, 27], y = AT.arms - .4;
+    back.push(F(wsFmt([['M', r[0] + .6, y], ['C', r[0] - 3.4, y + 5, r[0] - 6, y + 11, r[0] - 6.6, 38.6], ['L', r[1] + 6.6, 38.6], ['C', r[1] + 6, y + 11, r[1] + 3.4, y + 5, r[1] - .6, y], ['Z']]), C1));
+  } else if (kind === 'bubbles') for (const [x, y, r] of [[6.4, 9, 1.4], [38.6, 12, 1.1], [5.4, 23, .9], [39.6, 27, 1.2], [37.4, 5, .8]]) front.push(F(aiCirc(x, y, r), C || '#bfe3ff', '#7fc4ff', .4));
+  else if (kind === 'feet') for (const g of [1, -1]) front.push(F(wsEllipse(22.5 + g * 6.8, 35.7, 2.9, 1.55), C1, 'D', .55));
   else if (kind === 'toes') for (const g of [1, -1]) front.push(F(aiXf('M0 0L-1.3 1.7M0 0V2M0 0L1.3 1.7', 22.5 + g * 4, 34.4, 1), '', C1, .8));
   else if (kind === 'tentacles') {
     const r = sil.row(33.4) || [17, 28], m = (r[0] + r[1]) / 2, list = ['M0 0C.6 2.4 2.6 3.2 3.4 5.4', 'M0 0C1.6 1.6 4.6 1.4 6.4 3.4', 'M0 0C2.4 .4 6 -.6 8.6 1.2'];
@@ -7193,9 +7650,11 @@ function aiWear(spec, t, col, sil, back, front, main) { // one part, put in plac
     for (const [x, y, r] of [[6.4, 9, 1.6], [38.6, 12, 1.3], [5.4, 23, 1.1], [39.6, 27, 1.4]]) front.push(kind === 'stars' ? F(aiStar(x, y, r), C1, 'D', .35) : F(aiSpark(x, y, r * 1.2), C1, 0));
   } else if (kind === 'spikes') {
     for (const f of [.15, .45, .75]) { const y = AT.arms + 1 + (AT.tail - AT.arms) * f, r = sil.row(y); if (r) back.push(F(aiXf('M0 -1.6L2.6 0L0 1.6Z', r[1] - .4, y, 1), C1)); }
-  } else if (kind === 'starmark' || kind === 'clockface' || kind === 'window') {
+  } else if (kind === 'starmark' || kind === 'clockface' || kind === 'window' || kind === 'lens' || kind === 'lock') {
     const [x, y, size] = AT.emb, r = size * .4;
     if (kind === 'starmark') front.push(F(aiStar(x, y, r), C1, 'D', .45));
+    else if (kind === 'lens') front.push(F(aiCirc(x, y, r * 1.15), '#9aa0a8', 'D', .5), F(aiCirc(x, y, r * .8), '#25407a', 0), F(aiCirc(x, y, r * .4), '#141a2e', 0), F(aiCirc(x - r * .35, y - r * .35, r * .18), '#ffffff', 0));
+    else if (kind === 'lock') front.push(F(wsRoundRect(x - r * .62, y - r * .5, r * 1.24, r * 1.3, r * .2), '#f6c744', 'D', .5), F(aiCirc(x, y + r * .05, r * .2), '#2a2622', 0), F(wsRoundRect(x - r * .08, y + r * .1, r * .16, r * .45, r * .05), '#2a2622', 0));
     else if (kind === 'window') front.push(F(aiCirc(x, y, r * .9), '#9fd3ff', '#9aa0a8', 1), F(`M${n(x - r * .45)} ${n(y - r * .1)}C${n(x - r * .4)} ${n(y - r * .45)} ${n(x - r * .2)} ${n(y - r * .55)} ${n(x + r * .05)} ${n(y - r * .6)}`, '', '#ffffff', .5));
     else { front.push(F(aiCirc(x, y, r), '#ffffff', 'D', .6)); front.push(F(`M${n(x)} ${n(y)}V${n(y - r * .65)}M${n(x)} ${n(y)}L${n(x + r * .45)} ${n(y + r * .25)}`, '', 'D', .5)); }
   }
@@ -7203,7 +7662,8 @@ function aiWear(spec, t, col, sil, back, front, main) { // one part, put in plac
 
 // Each thing as a costume: c body, top, collar, base and trim colours (default: the body colour, or a darker shade
 // of it for the collar and base); mz the muzzle; pat and tpat the patterns on the body and on the top (";" between
-// several); face the face features; parts the ears, wings, tails and the rest; n changes some of these on the knight.
+// several); head the colour of the part the face goes on (a person's skin); face the face features; parts the ears,
+// wings, tails and the rest; n changes some of these on the knight.
 const AI_LOOK = {
   turtle: { c: '#4f9d3a', top: '#9ed36a', collar: '#2e7d4f', base: '#2e7d4f', pat: 'hex #2e7d4f', face: 'eyes smile cheeks', parts: 'feet #9ed36a; tail #9ed36a' },
   bee: { c: '#f6c744', collar: '#3a2a1a', base: '#3a2a1a', trim: '#e8b04a', pat: 'stripes #3a2a1a 3', face: 'eyes smile cheeks', parts: 'wings-bug; antennae #3a2a1a' },
@@ -7328,6 +7788,61 @@ const AI_LOOK = {
   diamond: { c: '#30c6b4', pat: 'facets #1f8a7d', tpat: 'facets #1f8a7d', parts: 'sparkles #ffffff' },
   magnet: { c: '#e2412f', top: '#c8ccd2', base: '#c8ccd2', trim: '#c8ccd2', parts: 'sparks' },
   dice: { c: '#ffffff', pat: 'pips #2a2622', tpat: 'pips #2a2622 .8 1' },
+  tiger: { c: '#f28c28', mz: '#ffffff', pat: 'stripes #2a2622 3', face: 'eyes muzzle whiskers', parts: 'ears-round; tail' },
+  zebra: { c: '#ffffff', mz: '#9aa0a8', collar: '#2a2622', base: '#2a2622', pat: 'stripes #2a2622 4', face: 'eyes muzzle', parts: 'hair #2a2622; ears-horse; tufttail #2a2622' },
+  giraffe: { c: '#f6c744', mz: '#f3e0c0', collar: '#c27a25', base: '#c27a25', pat: 'patches #c27a25 4', face: 'eyes muzzle', parts: 'knobs; ears-horse; tufttail #c27a25' },
+  koala: { c: '#9aa0a8', pat: 'belly #e8e8ee', face: 'eyes bignose cheeks', parts: 'ears-fluffy; paws' },
+  sheep: { c: '#f6f1e6', head: '#55504a', collar: '#55504a', base: '#55504a', pat: 'bubbles #ffffff .9', face: 'eyes smile', parts: 'ears-side #55504a', n: { pat: 'bubbles #ffffff .9' } },
+  chicken: { c: '#ffffff', face: 'eyes beak', parts: 'comb; wings-bird #e9e2d0; toes #f28c28' },
+  parrot: { c: '#e2412f', pat: 'belly #f6c744', face: 'eyes beak', parts: 'wings-bird #2f6fd6; spiketail #2f6fd6' },
+  flamingo: { c: '#ff8fb1', face: 'eyes beak cheeks', parts: 'wings-bird; toes #f27a9e' },
+  peacock: { c: '#2f6fd6', pat: 'chevrons #1f4fa6', face: 'eyes beak', parts: 'fan; tuft' },
+  hedgehog: { c: '#8a5a3a', head: '#e8c9a0', pat: 'spines #f3e0c0', face: 'eyes nose smile', parts: 'rays #6b4a2e' },
+  squirrel: { c: '#c2702e', pat: 'belly #f3d9b1', face: 'eyes teeth cheeks', parts: 'ears-tuft; bushy' },
+  wolf: { c: '#7a8490', mz: '#e8e8ee', pat: 'belly #e8e8ee', face: 'eyes muzzle', parts: 'ears-fox; bushy' },
+  deer: { c: '#b5793e', mz: '#f3e0c0', pat: 'spots #f3e0c0 .55 6', face: 'eyes muzzle', parts: 'antlers; ears-side' },
+  reindeer: { c: '#8a5a3a', pat: 'belly #d9b48a', face: 'eyes rednose smile', parts: 'antlers; ears-side; scarf #e2412f' },
+  hippo: { c: '#9a8ab0', face: 'eyes cowmuzzle', parts: 'ears-round' },
+  crocodile: { c: '#4f9d3a', pat: 'belly #cfe9a8; hex #3f7d2a .9', face: 'eyes sharkteeth', parts: 'spikes #2e7d4f; spiketail' },
+  dolphin: { c: '#7fa8d6', pat: 'belly #e3eef9', face: 'eyes smile cheeks', parts: 'fin; flippers; fishtail' },
+  pineapple: { c: '#f6c744', pat: 'grid #c98a1a', tpat: 'grid #c98a1a', parts: 'leaves' },
+  avocado: { c: '#d8eb9a', base: '#3f6a1f', collar: '#3f6a1f', pat: 'pit #8a5a3a', face: 'eyes smile cheeks' },
+  broccoli: { c: '#a8d46a', top: '#4f9d3a', collar: '#4f9d3a', base: '#7aa83e', tpat: 'bubbles #3f8f3a .9', parts: 'mane #4f9d3a', n: { c: '#4f9d3a', pat: 'bubbles #3f8f3a .9' } },
+  corn: { c: '#f6c744', base: '#6fb43a', collar: '#6fb43a', pat: 'bubbles #f6d65a .55', tpat: 'bubbles #f6d65a .55', parts: 'leafarms #6fb43a' },
+  tomato: { c: '#e2412f', pat: 'shine', tpat: 'shine', parts: 'leaves' },
+  sushi: { c: '#ffffff', top: '#f28c5a', collar: '#2a3a2a', base: '#2a3a2a', pat: 'dots #e9e2d0', tpat: 'ribs #ffd2b8 2', n: { pat: 'hband #f28c5a 0 .42; dots #e9e2d0; vband #2a3a2a 2' } },
+  pancake: { c: '#f3c27a', base: '#ffffff', pat: 'stripes #c98a3a 3', tpat: 'drips #a0522a', parts: 'butter' },
+  fries: { c: '#e2412f', top: '#f6c744', trim: '#f6c744', pat: 'vband #ffffff 1.2', tpat: 'vstripes #e0ad2a 2', parts: 'fries' },
+  chocolate: { c: '#6b3d1e', collar: '#c8ccd2', base: '#e2412f', pat: 'squares #4a2a14', tpat: 'squares #4a2a14' },
+  'candy cane': { c: '#ffffff', base: '#e2412f', collar: '#e2412f', trim: '#e2412f', pat: 'diag #e2412f', tpat: 'diag #e2412f' },
+  gingerbread: { c: '#c27a3a', pat: 'zigzag #ffffff .12; zigzag #ffffff .88', face: 'eyes smile', parts: 'buttons #e2412f; paws' },
+  coffee: { c: '#2f6fd6', top: '#6b3d1e', face: 'eyes smile cheeks', parts: 'handles; steam' },
+  honey: { c: '#e8a23c', collar: '#f6f1e6', pat: 'hex #d48a1a', tpat: 'drips #f6c744', parts: 'emb bee' },
+  santa: { c: '#e2412f', head: '#f3d0a8', collar: '#ffffff', base: '#2a2622', trim: '#ffffff', pat: 'hband #2a2622 .4 .52; vband #ffffff 1.4', face: 'eyes rednose beard', parts: 'santahat' },
+  wizard: { c: '#3a4a9a', head: '#f3d0a8', pat: 'stars #f6c744 .8 4', face: 'eyes beard', parts: 'wizardhat' },
+  witch: { c: '#2a2622', head: '#9ed36a', collar: '#7a5cd6', face: 'eyes smile', parts: 'witchhat; hair #e2412f' },
+  pirate: { c: '#e2412f', head: '#f3d0a8', collar: '#2a2622', base: '#2a2622', pat: 'stripes #ffffff 3', face: 'eyepatch smile', parts: 'piratehat' },
+  ninja: { c: '#2a2622', collar: '#e2412f', pat: 'hband #e2412f .5 .6', face: 'ninjamask', parts: 'scarf #e2412f' },
+  astronaut: { c: '#f6f1e6', collar: '#9aa0a8', base: '#9aa0a8', face: 'visor', parts: 'panel' },
+  clown: { c: '#7a5cd6', head: '#ffffff', collar: '#f6c744', pat: 'ornaments x .9 5', face: 'eyes rednose bigsmile', parts: 'ears-round #f28c28' },
+  princess: { c: '#ff8fb1', head: '#f3d0a8', collar: '#ffffff', trim: '#f6c744', pat: 'hearts #ffd1e0 .8 4', face: 'eyes smile cheeks', parts: 'hair #f6c744; tiara' },
+  mummy: { c: '#e9e0c8', pat: 'wraps #c8bc98', tpat: 'wraps #c8bc98', face: 'big' },
+  zombie: { c: '#4a6fa0', head: '#9ed36a', collar: '#3a5580', pat: 'patches #3a5580 3', face: 'eyes stitches teeth', parts: 'paws #9ed36a' },
+  vampire: { c: '#3a2f4a', head: '#e8e0f0', collar: '#c8322a', face: 'eyes fangs', parts: 'cape #8a1a1a; hair #2a2622' },
+  truck: { c: '#2f6fd6', top: '#9fd3ff', pat: 'hband #f6f1e6 .3 .7', parts: 'windows #9fd3ff; wheels; lights' },
+  'fire truck': { c: '#e2412f', top: '#c8ccd2', pat: 'ladder #c8ccd2; hband #ffffff .8 .88', parts: 'wheels; lights; antenna #2f6fd6' },
+  helicopter: { c: '#f6c744', top: '#9fd3ff', parts: 'rotor; window; spiketail' },
+  submarine: { c: '#f6c744', pat: 'portholes', parts: 'periscope; fins; bubbles' },
+  kite: { c: '#e2412f', pat: 'vband #f6c744 1; hband #f6c744 .45 .55', tpat: 'vband #f6c744 1', parts: 'kitetail' },
+  drum: { c: '#e2412f', top: '#f6f1e6', collar: '#f6c744', base: '#f6c744', pat: 'zigzag #f6c744 .5', parts: 'sticks' },
+  camera: { c: '#2a2622', collar: '#9aa0a8', base: '#6a7078', parts: 'lens' },
+  candle: { c: '#e2412f', pat: 'shine', tpat: 'drips #ffffff', parts: 'flame; glow #f6c744' },
+  lighthouse: { c: '#ffffff', top: '#f6e06a', collar: '#2a2622', trim: '#e2412f', pat: 'stripes #e2412f 2', parts: 'glow #f6c744; waves #2f6fd6' },
+  treasure: { c: '#a0612a', collar: '#f6c744', trim: '#f6c744', pat: 'vband #f6c744 1.2; hband #f6c744 .5 .58', parts: 'lock; sparkles #f6c744' },
+  coin: { c: '#e8b04a', pat: 'shine; ribs #c98a1a 4', tpat: 'shine', parts: 'starmark #fff3b0; sparkles #fff3b0' },
+  rock: { c: '#8a8f98', pat: 'patches #767b84 3; dots #a8adb5', face: 'eyes smile cheeks' },
+  'palm tree': { c: '#a0612a', top: '#4f9d3a', collar: '#4f9d3a', base: '#f3d9a0', trim: '#4f9d3a', pat: 'ridges #7a4a1e', parts: 'palm', n: { c: '#4f9d3a', base: '#a0612a', pat: 'veins #3f7d2a' } },
+  ornament: { c: '#e2412f', pat: 'shine; zigzag #f6c744 .5', tpat: 'shine', parts: 'hanger' },
 };
 // Asking for a colour repaints the look: the body's colour and the colours near it follow, the rest stays.
 function aiHsl(hex) {
@@ -7365,6 +7880,7 @@ function aiCostume(it, t, small) { // the chess piece t, dressed up as a thing
   const col = v => !v ? '' : v === 'M' ? main : v === 'M2' ? shade : tint(v);
   const zone = { base: col(L.base) || shade, collar: col(L.collar) || shade, top: col(L.top) || main };
   zone.trim = col(L.trim) || zone.collar;
+  zone.head = col(L.head) || zone.top;
   const rnd = aiRng(aiHash(it.name + t)), sil = aiMask(wsSil(t).d), back = [], body = [], front = [], face = (L.face || '').trim();
   const grouped = (list, from) => { const g = wsGroupId(); for (let i = from; i < list.length; i++) list[i].g = g; };
   for (const spec of (L.parts || '').split(';')) {
@@ -7378,7 +7894,7 @@ function aiCostume(it, t, small) { // the chess piece t, dressed up as a thing
     if (p.f === 'ink') { if (!face) body.push({ d: p.d, f: AI_INK, s: '', w: 0 }); return; } // the knight's eye
     if (!p.f) { if (t === 'n') body.push({ d: p.d, f: '', s: shade, w: p.w }); else if (!face) body.push({ d: p.d, f: '', s: AI_INK, w: p.w }); return; } // the knight's mane, the bishop's slit
     const isTop = AI_TOP[t].includes(i), isTrim = AI_TRIM[t].includes(i);
-    body.push({ d: p.d, f: i < 2 ? zone.base : i === 2 ? main : i === 3 ? zone.collar : isTrim ? zone.trim : isTop ? zone.top : main, s: AI_INK, w: 1.1 });
+    body.push({ d: p.d, f: i < 2 ? zone.base : i === 2 ? main : i === 3 ? zone.collar : isTrim ? zone.trim : i === AI_TOP[t][0] ? zone.head : isTop ? zone.top : main, s: AI_INK, w: 1.1 });
     const pat = i === 2 ? L.pat : i === AI_TOP[t][0] ? L.tpat : '';
     if (!pat) return;
     const M = aiMask(p.d);
@@ -7390,7 +7906,7 @@ function aiCostume(it, t, small) { // the chess piece t, dressed up as a thing
     }
     body.push({ d: p.d, f: '', s: AI_INK, w: 1.1 }); // the outline again, over the pattern's edges
   });
-  if (face) { const list = aiFace(face, t, col, L, t === 'n' || t === 'r' && !L.top ? main : zone.top); grouped(list, 0); front.unshift(...list); }
+  if (face) { const list = aiFace(face, t, col, L, t === 'n' ? main : zone.head); grouped(list, 0); front.unshift(...list); }
   let out = [...back, ...body, ...front].filter(s => s.d && (s.f || (s.s && s.w))).map(s => /[HV]/.test(s.d) ? { ...s, d: wsFmt(wsParse(s.d)) } : s); // the workshop keeps only M, L, C and Z
   // Keep it inside the square, standing on its base: shrink it toward the middle of the base if anything sticks out.
   const B = out.reduce((b, s) => { const o = wsBox(s.d), e = (s.s && s.w ? s.w / 2 : 0); return { x0: Math.min(b.x0, o.x0 - e), y0: Math.min(b.y0, o.y0 - e), x1: Math.max(b.x1, o.x1 + e), y1: Math.max(b.y1, o.y1 + e) }; }, { x0: 45, y0: 45, x1: 0, y1: 0 });
@@ -7421,10 +7937,11 @@ function aiBuild(R, t, add) { // the new shapes for one piece
   });
   return out;
 }
-const AI_SOME = new Set(['grapes', 'popcorn', 'cheese', 'glasses', 'rain', 'fire']);
+const AI_SOME = new Set(['grapes', 'popcorn', 'cheese', 'glasses', 'rain', 'fire', 'fries', 'sushi', 'chocolate', 'honey', 'coffee', 'broccoli', 'corn', 'treasure', 'gingerbread']);
 function aiSay(it, small) { // "a small red turtle"
   const words = [small ? 'small' : '', it.color ? it.color.name : '', it.name].filter(Boolean).join(' ');
   if (it.name === 'earth' && !small && !it.color) return 'the Earth';
+  if (it.name === 'santa' && !small && !it.color) return 'Santa';
   return (AI_SOME.has(it.name) ? 'some ' : /^[aeiou]/.test(words) && !/^(uni|ufo)/.test(words) ? 'an ' : 'a ') + words;
 }
 function aiRun(text) {
