@@ -530,6 +530,75 @@ html{overflow-anchor:none}
 .spot-result{min-height:1.4em;margin:10px 0 0;font-size:15px}
 .spot-result .plus{color:var(--gold)}
 @media (max-width:440px){.sheet.spot{padding:16px 12px}.spot-foot{flex-direction:column;align-items:stretch}.spot-target{font-size:28px}}
+/* Piece workshop */
+.sheet.ws{width:min(100%,1010px)}
+.modal:has(.sheet.ws){padding:8px}
+.ws-sub{font-size:14px;line-height:1.4}
+.ws-grid{display:grid;gap:16px}
+@media(min-width:880px){.ws-grid{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+.ws-main{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "stage" "tools" "rest"}
+@media(min-width:880px){.ws-main{grid-template-columns:102px minmax(0,1fr);grid-template-areas:"tabs tabs" "tools stage" "tools rest";align-items:start}}
+.ws-pieces{grid-area:tabs;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ws-pieces button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:4px 2px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer;--sz:38px}
+.ws-pieces button:hover{background:rgba(255,255,255,.1)}
+.ws-pieces button[aria-selected=true]{border-color:var(--acc);background:rgba(48,198,180,.16);box-shadow:inset 0 0 0 1px var(--acc)}
+.ws-pieces button.empty .pc{outline:1.5px dashed rgba(255,255,255,.35);outline-offset:-4px;border-radius:6px}
+.ws-pieces .pc{width:36px;height:36px}
+.ws-tools{grid-area:tools;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(min-width:880px){.ws-tools{grid-template-columns:repeat(2,48px)}}
+.ws-tools button{min-height:46px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;display:grid;place-items:center;cursor:pointer}
+.ws-tools button:hover{background:rgba(255,255,255,.12)}
+.ws-tools button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.ws-tools .ic{width:22px;height:22px}
+.ws-stage{grid-area:stage;min-width:0}
+.ws-canvas{display:block;width:100%;max-width:max(250px,min(480px,calc(100dvh - 290px)));aspect-ratio:1;margin:0 auto;border-radius:10px;touch-action:none;cursor:crosshair;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12);user-select:none;-webkit-user-select:none}
+.ws-canvas:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.ws-hint{margin:8px auto 0;max-width:480px;min-height:2.8em;font-size:13px;line-height:1.4;text-align:center}
+.ws-rest{grid-area:rest;display:grid;gap:10px;min-width:0}
+.ws-stamp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;--sz:40px}
+.ws-stamp button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer}
+.ws-stamp button[aria-pressed=true]{border-color:var(--acc);background:rgba(48,198,180,.2);box-shadow:inset 0 0 0 1px var(--acc)}
+.ws-stamp .pc{width:34px;height:34px}
+.ws-polybar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.1)}
+.ws-polybar span{flex:1;font-weight:700;font-size:14px}
+.ws-selbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.ws-op{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:11.5px;font-weight:700;line-height:1.1;cursor:pointer}
+.ws-op:hover{background:rgba(255,255,255,.13)}
+.ws-edit{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ws-edit .btn{flex:1 1 auto;padding:0 10px;font-size:14px}
+.ws-edit .seg{flex:1 1 200px;margin:0}
+.ws-side{display:grid;gap:8px;min-width:0}
+.ws-side h3{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--mute)}
+.ws-side h3:first-child{margin-top:0}
+.ws-side .seg{margin:0}
+.ws-target button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.chip{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid rgba(255,255,255,.6);flex:none}
+.chip.none,.ws-swatches .none{background:linear-gradient(135deg,transparent 44%,#ff5b4f 44% 56%,transparent 56%),rgba(255,255,255,.08)}
+.ws-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.ws-swatches button{height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.2);cursor:pointer;padding:0}
+.ws-swatches button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.ws-widths{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ws-side .check{font-size:14px}
+.ws-start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ws-start .btn{padding:0 6px;font-size:14px}
+.ws-prev{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;--sz:16.66cqw}
+.ws-name{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ws-name input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.ws-darkrow{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ws-small{margin:0!important;font-size:12.5px;line-height:1.4}
+.ws-ink{display:grid;gap:6px;margin-top:4px}
+.ws-inkbar{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.ws-inkbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#30c6b4,#f6c744 60%,#ff8a5b);transition:width .25s}
+.ws-inkline{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mute)}
+.ws-inkline b{font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums}
+.ws-save{width:100%;min-height:50px;font-size:16px}
+.ws-note{margin:0!important;min-height:1.2em;font-size:13.5px;line-height:1.4}
+.ws-links{display:flex;gap:16px;flex-wrap:wrap}
+.ws-del{color:#ffb9b3}
+.ws-open{width:100%;margin-top:10px}
+.ws-card{border-color:rgba(48,198,180,.45);background:linear-gradient(rgba(48,198,180,.1),rgba(255,255,255,.03))}
+.wbadge.mine{background:rgba(48,198,180,.18);color:#9ff0e4}
+@media (max-width:440px){.sheet.ws{padding:16px 12px}.ws-sub{font-size:13.5px}}
 .modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(10,6,4,.62)}
 .sheet{position:relative;width:min(100%,460px);max-height:calc(100vh - 32px);overflow:auto;background:var(--sheet);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .sheet h2{margin:0 0 6px;font-size:30px;font-weight:800}
@@ -806,6 +875,7 @@ html{overflow-anchor:none}
     <div class="sec">
       <div class="sec-row"><h2 class="sec-h">Your look</h2><button class="link" id="lookBtn" type="button">Customize</button></div>
       <ul class="look" id="look"></ul>
+      <button class="btn ws-open" id="wsOpenBtn" type="button" data-ic="brush">Draw your own pieces</button>
       <p class="note" id="storeNote">Points, unlocks and trophies are saved in this browser.</p>
     </div>
     <div class="sec" id="appSec">
@@ -943,6 +1013,69 @@ html{overflow-anchor:none}
         <h3 class="earn">Testing tools</h3>
         <label class="check">Sandbox: try every item for free<input type="checkbox" id="sandboxChk" role="switch"></label>
         <button class="btn" id="resetShop" type="button">Reset shop progress</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="wsModal" hidden>
+  <div class="sheet ws" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
+    <button class="x" type="button" data-close aria-label="Close the workshop">×</button>
+    <div class="shop-head">
+      <h2 id="wsTitle">Piece workshop</h2>
+      <span class="coins"><span class="coin" aria-hidden="true"></span><b id="wsPts">0</b><span>pts</span></span>
+    </div>
+    <p class="ws-sub">Draw your own chess pieces. Start from a chess piece, then add shapes, straight lines and tiny pieces. Saving costs 20 to 100 pts: the more ink you use, the more it costs.</p>
+    <div class="ws-grid">
+      <div class="ws-main">
+        <div class="ws-pieces" id="wsPieces" role="tablist" aria-label="Piece you are drawing"></div>
+        <div class="ws-tools" id="wsTools" role="toolbar" aria-label="Drawing tools"></div>
+        <div class="ws-stage">
+          <svg class="ws-canvas" id="wsCanvas" viewBox="0 0 45 45" tabindex="0" role="img" aria-label="Drawing area. With a shape picked, arrow keys move it and Delete removes it."></svg>
+          <p class="ws-hint" id="wsHint" aria-live="polite"></p>
+        </div>
+        <div class="ws-rest">
+          <div class="ws-stamp" id="wsStamp" role="group" aria-label="Tiny piece to place" hidden></div>
+          <div class="ws-polybar" id="wsPolyBar" hidden><span id="wsPolyN"></span><button class="btn primary" id="wsPolyDone" type="button">Finish shape</button><button class="btn" id="wsPolyCancel" type="button">Cancel</button></div>
+          <div class="ws-selbar" id="wsSelBar" role="group" aria-label="Picked shape" hidden>
+            <button class="ws-op" type="button" data-op="del" data-ic="trash">Delete</button>
+            <button class="ws-op" type="button" data-op="copy" data-ic="copy">Copy</button>
+            <button class="ws-op" type="button" data-op="up" data-ic="front">Forward</button>
+            <button class="ws-op" type="button" data-op="down" data-ic="back">Back</button>
+            <button class="ws-op" type="button" data-op="flip" data-ic="mirror">Flip</button>
+            <button class="ws-op" type="button" data-op="left" data-ic="turnl">Turn left</button>
+            <button class="ws-op" type="button" data-op="right" data-ic="turnr">Turn right</button>
+            <button class="ws-op" type="button" data-op="small" data-ic="smaller">Smaller</button>
+            <button class="ws-op" type="button" data-op="big" data-ic="bigger">Bigger</button>
+          </div>
+          <div class="ws-edit">
+            <button class="btn" id="wsUndo" type="button" data-ic="undo">Undo</button>
+            <button class="btn" id="wsRedo" type="button" data-ic="redo">Redo</button>
+            <button class="btn" id="wsClear" type="button" data-ic="trash">Clear piece</button>
+            <div class="seg two" id="wsViewSeg" role="group" aria-label="Show the drawing as"><button type="button" data-v="w">As White</button><button type="button" data-v="b">As Black</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="ws-side">
+        <h3>Colour</h3>
+        <div class="seg two ws-target" id="wsTargetSeg" role="group" aria-label="Colour to change"><button type="button" data-v="f"><i class="chip" id="wsFillChip"></i>Fill</button><button type="button" data-v="s"><i class="chip" id="wsLineChip"></i>Line</button></div>
+        <div class="ws-swatches" id="wsSwatches" role="group" aria-label="Colours"></div>
+        <h3>Line width</h3>
+        <div class="seg ws-widths" id="wsWidthSeg" role="group" aria-label="Line width"></div>
+        <label class="check">Mirror: copy new shapes to the other side<input type="checkbox" id="wsMirror" role="switch"></label>
+        <label class="check">Snap to the grid<input type="checkbox" id="wsSnap" role="switch"></label>
+        <h3>Start this piece over</h3>
+        <div class="ws-start" id="wsStartRow"><button class="btn" type="button" data-start="stn">Chess piece</button><button class="btn" type="button" data-start="taco">Taco</button><button class="btn" type="button" data-start="empty">Empty</button></div>
+        <label class="check">Start all six pieces over<input type="checkbox" id="wsAll" role="switch"></label>
+        <h3>Your set</h3>
+        <div class="mini ws-prev" id="wsPrev" role="img" aria-label="Your set as it looks on the board"></div>
+        <label class="ws-name">Name<input id="wsName" type="text" maxlength="24" autocomplete="off" spellcheck="false"></label>
+        <div class="ws-darkrow"><span>Black's colours</span><div class="seg two" id="wsDarkSeg" role="group" aria-label="Black's colours"><button type="button" data-v="1">Darker</button><button type="button" data-v="0">Same as White</button></div></div>
+        <p class="ws-small">Side and Opposite paint always swap between White and Black. Darker also dims every other colour on Black's pieces, so the two sides never look alike.</p>
+        <div class="ws-ink"><div class="ws-inkbar"><i id="wsInkBar"></i></div><div class="ws-inkline"><span id="wsInkPct">Ink used: 0%</span><b id="wsPrice">20 pts</b></div></div>
+        <button class="btn primary ws-save" id="wsSave" type="button"><span id="wsSaveLbl">Pay 20 pts and save</span></button>
+        <p class="ws-note" id="wsNote" aria-live="polite"></p>
+        <div class="ws-links"><button class="link" id="wsNew" type="button" hidden>Start a new set</button><button class="link ws-del" id="wsDel" type="button" hidden>Delete this set</button></div>
       </div>
     </div>
   </div>
@@ -1977,6 +2110,16 @@ const allowance = n => n === Infinity ? 'Unlimited' : n ? `${n} per game` : 'Non
 // Line icons on a 24x24 grid, drawn with the current text color.
 const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
+  front: '<path d="M5 20h14"/><path d="M12 16V4M7 9l5-5 5 5"/>',
+  back: '<path d="M5 4h14"/><path d="M12 8v12M7 15l5 5 5-5"/>',
+  mirror: '<path d="M12 3v18"/><path d="M9 7L3 17h6z"/><path d="M15 7l6 10h-6z"/>',
+  turnl: '<path d="M4 4v5h5"/><path d="M4.6 14a8 8 0 1 0 1.9-8.3L4 9"/>',
+  turnr: '<path d="M20 4v5h-5"/><path d="M19.4 14a8 8 0 1 1-1.9-8.3L20 9"/>',
+  smaller: '<rect x="8" y="8" width="8" height="8" rx="1"/><path d="M3 3l3.5 3.5M21 3l-3.5 3.5M3 21l3.5-3.5M21 21l-3.5-3.5"/>',
+  bigger: '<rect x="8" y="8" width="8" height="8" rx="1"/><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/>',
+  brush: '<path d="M14.5 4.5l5 5L10 19l-5.5 1 1-5.5z"/><path d="M12.5 6.5l5 5"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   flip: '<path d="M7 4v13M4 14l3 3 3-3"/><path d="M17 20V7M14 10l3-3 3 3"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
@@ -3116,6 +3259,7 @@ function logoSVG() {
 function pieceHTML(p, style = shop.equip.pieces) {
   const t = p.toLowerCase(), c = p === t ? 'b' : 'w';
   if (SVG_SETS[style]) return setSVG(style, t, c);
+  if (typeof style === 'string' && style.startsWith('my')) { const m = mineSet(style); if (m) return mineSVG(m, t, c); } // drawn in the workshop
   if (style === 'pixel') return pixelSVG(t, c);
   if (style === 'lcd') return pixelSVG(t, c, LCD_COL[c], 0.16);
   if (style === 'vector') return vectorSVG(t, c);
@@ -5005,9 +5149,10 @@ function renderShop() {
   const cat = shopCat, now = SEASONS.indexOf(seasonNow());
   // The free pick first, then this season's collection, the regular items, and the seasons to come in the order they open.
   const turn = it => (SEASONS.indexOf(seasonById(it.season)) - now + 4) % 4;
-  const rank = (it, i) => i === 0 ? 0 : !it.season ? 2 : turn(it) === 0 ? 1 : 2 + turn(it);
+  const rank = (it, i) => i === 0 ? 0 : it.mine ? .5 : !it.season ? 2 : turn(it) === 0 ? 1 : 2 + turn(it); // your own sets right after the free one
   const list = CATALOG[cat].map((it, i) => ({ it, r: rank(it, i), i })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.it);
-  $('shopGrid').innerHTML = list.map(it => {
+  const ws = cat !== 'pieces' ? '' : `<div class="item ws-card"><div class="pv">${wsCardArt()}</div><div class="iname">Piece workshop</div><p class="idesc">Draw your own set: start from a chess piece, then add shapes, straight lines and tiny pieces. Saving costs 20 to 100 pts, and the more ink you use, the more it costs.</p><div class="ifoot"><span class="price">20 to 100 pts</span><button class="btn primary" type="button" data-act="ws">${icon('brush')}Open</button></div></div>`;
+  $('shopGrid').innerHTML = ws + list.map(it => {
     const owned = isOwned(cat, it.id), on = shop.equip[cat] === it.id, open = inSeason(it), S = it.season && seasonById(it.season);
     let btn;
     if (on) btn = '<button class="btn" type="button" disabled>Equipped</button>';
@@ -5017,11 +5162,722 @@ function renderShop() {
     const price = it.price === 0 ? '<span class="price own">Free</span>' : owned ? '<span class="price own">Owned</span>'
       : !open ? `<span class="price soon">Opens ${seasonOpens(S)}</span>` : `<span class="price">${it.price} pts</span>`;
     const extraBuy = !owned && shop.sandbox && open ? `<button class="link" type="button" data-act="buy" data-id="${it.id}">Buy it for ${it.price} pts</button>` : '';
-    const badge = S ? `<span class="wbadge ${S.id}">${icon(S.icon)}${S.name}</span>` : '';
-    return `<div class="item${on ? ' on' : ''}${S ? ' s-' + S.id : ''}${open || owned ? '' : ' closed'}"><div class="pv">${preview(cat, it)}</div><div class="iname">${esc(it.name)}${badge}</div><p class="idesc">${esc(it.d)}</p><div class="ifoot">${price}${btn}</div>${extraBuy}</div>`;
+    const badge = S ? `<span class="wbadge ${S.id}">${icon(S.icon)}${S.name}</span>` : it.mine ? '<span class="wbadge mine">Yours</span>' : '';
+    const edit = it.mine ? `<button class="link" type="button" data-act="wsedit" data-id="${it.id}">Edit in the workshop</button>` : '';
+    return `<div class="item${on ? ' on' : ''}${S ? ' s-' + S.id : ''}${open || owned ? '' : ' closed'}"><div class="pv">${preview(cat, it)}</div><div class="iname">${esc(it.name)}${badge}</div><p class="idesc">${esc(it.d)}</p><div class="ifoot">${price}${btn}</div>${extraBuy}${edit}</div>`;
   }).join('');
 }
 function openShop() { renderShop(); openModal('shopModal'); }
+
+// ---------- Piece workshop: draw your own set ----------
+// Every shape is one path made only of absolute M, L, C and Z commands, so moving, resizing, turning and flipping
+// a shape just moves its points. A colour is a hex value, '' for none, 'side' (light on White's pieces, dark on
+// Black's) or 'ink' (the opposite). Saving costs 20 to 100 points, set by how much ink the shapes use.
+const WS_TYPES = ['k', 'q', 'r', 'b', 'n', 'p'];
+const WS_SIDE = { w: ['#f6f1e6', '#1d1915'], b: ['#2a2622', '#ece4d4'] }; // [side, opposite]
+const WS_EDGE = '#111111';
+const WS_COLORS = [['#ffffff', 'White'], ['#9aa0a8', 'Grey'], ['#111111', 'Black'], ['#e2412f', 'Red'], ['#f28c28', 'Orange'],
+  ['#f6c744', 'Yellow'], ['#e8b04a', 'Taco shell'], ['#8a4b22', 'Brown'], ['#5cb83a', 'Green'], ['#2e7d4f', 'Dark green'],
+  ['#30c6b4', 'Teal'], ['#2f6fd6', 'Blue'], ['#7a5cd6', 'Violet'], ['#ff8fb1', 'Pink']];
+const WS_WIDTHS = [[.8, 'Thin'], [1.3, 'Medium'], [2.4, 'Thick'], [4, 'Marker']];
+const WS_INK_FULL = 12000; // square units of ink, over all six pieces, that cost the full 100 points (plain chess pieces use about 3,900)
+const WS_MAX = 8; // saved sets you can keep
+const WS_K = .5523; // how far a curve's handles reach to make a quarter circle
+const WS_TOOLS = [ // [id, name, how to use it, icon]
+  ['select', 'Select', 'Tap a shape to pick it, then drag to move it. Drag the round handle to make it bigger or smaller.', '<path d="M6 3l12 8.5-5.6 1.3 3.4 6.6-2.6 1.3-3.3-6.6L6 18.5z"/>'],
+  ['pen', 'Pen', 'Drag to draw freehand. The pen uses the Line colour.', '<path d="M3 17c2.5-5.5 4.5-6 6.5-2s4 4.2 6-.8 3.6-5.2 5.5-4.2"/>'],
+  ['line', 'Straight line', 'Drag from one end to the other. Lines snap to level, upright and 45 degrees.', '<path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="5" r="1.6"/>'],
+  ['rect', 'Rectangle', '', '<rect x="4" y="6" width="16" height="12"/>'],
+  ['round', 'Rounded box', '', '<rect x="4" y="6" width="16" height="12" rx="4.5"/>'],
+  ['ellipse', 'Circle', '', '<circle cx="12" cy="12" r="8"/>'],
+  ['tri', 'Triangle', '', '<path d="M12 4l9 16H3z"/>'],
+  ['diamond', 'Diamond', '', '<path d="M12 3l8 9-8 9-8-9z"/>'],
+  ['star', 'Star', '', '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>'],
+  ['heart', 'Heart', '', '<path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>'],
+  ['hex', 'Hexagon', '', '<path d="M7.5 4h9l4.5 8-4.5 8h-9L3 12z"/>'],
+  ['poly', 'Any shape', 'Tap to place each corner. Tap the first corner again, or press Finish shape, to close it.', '<path d="M4 18l3.5-12 7.5 3.5 5-3-1.5 13z"/><circle cx="4" cy="18" r="1.4"/><circle cx="7.5" cy="6" r="1.4"/><circle cx="20" cy="6.5" r="1.4"/>'],
+  ['piece', 'Tiny piece', 'Pick a piece below, then tap to drop a tiny copy, or drag a box to choose its size.', '<circle cx="12" cy="6.8" r="2.8"/><path d="M9.6 11h4.8l1.6 7H8z"/><path d="M6 20.5h12"/>'],
+  ['paint', 'Paint', 'Tap a shape to give it the colour picked below: Fill colours the inside, Line the outline.', '<path d="M4.5 11.5L11 5l7 7-6.5 6.5z"/><path d="M11 5L9 3"/><path d="M19.5 15.5c1 1.5 1.5 2.5 1.5 3.2a1.5 1.5 0 0 1-3 0c0-.7.5-1.7 1.5-3.2z"/>'],
+  ['erase', 'Eraser', 'Tap or drag over shapes to rub them out.', '<path d="M8 20h12"/><path d="M4.6 15.4l8.9-8.9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7.2z"/>'],
+];
+const WS_BOX_TOOLS = ['rect', 'round', 'ellipse', 'tri', 'diamond', 'star', 'heart', 'hex', 'piece'];
+const WS = { draft: null, t: 'k', tool: 'pen', target: 's', fill: 'side', line: WS_EDGE, w: 1.3, view: 'w', mirror: false, snap: false,
+  stamp: 'p', all: false, sel: -1, act: null, poly: null, hover: null, undo: {}, redo: {}, from: '', saveTimer: 0, raf: 0 };
+
+// Path data in and out.
+const wsNum = v => +v.toFixed(2);
+function wsParse(d) { // any M/L/H/V/C/Z path → [['M', x, y], ['L', x, y], ['C', x1, y1, x2, y2, x, y], ['Z']] in absolute points
+  const tok = String(d).match(/[MLHVCZmlhvcz]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g) || [];
+  const out = [];
+  let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0;
+  const num = () => +tok[i++];
+  while (i < tok.length) {
+    if (/[a-z]/i.test(tok[i])) cmd = tok[i++];
+    const C = cmd.toUpperCase(), rel = cmd !== C;
+    if (C === 'Z') { out.push(['Z']); x = sx; y = sy; if (i < tok.length && !/[a-z]/i.test(tok[i])) break; continue; }
+    if (i >= tok.length || /[a-z]/i.test(tok[i])) continue;
+    if (C === 'M' || C === 'L') {
+      x = num() + (rel ? x : 0); y = num() + (rel ? y : 0);
+      out.push([C, x, y]);
+      if (C === 'M') { sx = x; sy = y; cmd = rel ? 'l' : 'L'; }
+    } else if (C === 'H') { x = num() + (rel ? x : 0); out.push(['L', x, y]); }
+    else if (C === 'V') { y = num() + (rel ? y : 0); out.push(['L', x, y]); }
+    else if (C === 'C') {
+      const p = [num(), num(), num(), num(), num(), num()];
+      if (rel) for (let k = 0; k < 6; k += 2) { p[k] += x; p[k + 1] += y; }
+      out.push(['C', ...p]); x = p[4]; y = p[5];
+    } else break; // arcs and the rest are never written here
+    if (out.length && out[out.length - 1].some(v => typeof v === 'number' && !Number.isFinite(v))) { out.pop(); break; }
+  }
+  return out;
+}
+const wsFmt = segs => segs.map(s => s[0] + s.slice(1).map(wsNum).join(' ')).join('');
+const wsMap = (d, fn) => wsFmt(wsParse(d).map(s => { const o = [s[0]]; for (let k = 1; k < s.length; k += 2) o.push(...fn(s[k], s[k + 1])); return o; }));
+function wsBox(d) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of wsParse(d)) for (let k = 1; k < s.length; k += 2) { x0 = Math.min(x0, s[k]); x1 = Math.max(x1, s[k]); y0 = Math.min(y0, s[k + 1]); y1 = Math.max(y1, s[k + 1]); }
+  return x0 === Infinity ? { x0: 0, y0: 0, x1: 0, y1: 0 } : { x0, y0, x1, y1 };
+}
+const wsPoly = pts => wsFmt([['M', ...pts[0]], ...pts.slice(1).map(p => ['L', ...p]), ['Z']]);
+function wsEllipse(cx, cy, rx, ry) {
+  const k = WS_K;
+  return wsFmt([['M', cx + rx, cy], ['C', cx + rx, cy + k * ry, cx + k * rx, cy + ry, cx, cy + ry], ['C', cx - k * rx, cy + ry, cx - rx, cy + k * ry, cx - rx, cy],
+    ['C', cx - rx, cy - k * ry, cx - k * rx, cy - ry, cx, cy - ry], ['C', cx + k * rx, cy - ry, cx + rx, cy - k * ry, cx + rx, cy], ['Z']]);
+}
+function wsRoundRect(x, y, w, h, r) {
+  r = Math.min(r || 0, w / 2, h / 2);
+  if (r <= 0) return wsPoly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  const k = WS_K * r, X = x + w, Y = y + h;
+  return wsFmt([['M', x + r, y], ['L', X - r, y], ['C', X - r + k, y, X, y + r - k, X, y + r], ['L', X, Y - r], ['C', X, Y - r + k, X - r + k, Y, X - r, Y],
+    ['L', x + r, Y], ['C', x + r - k, Y, x, Y - r + k, x, Y - r], ['L', x, y + r], ['C', x, y + r - k, x + r - k, y, x + r, y], ['Z']]);
+}
+// Shapes drawn into a box (x, y, width, height).
+const WS_SHAPES = {
+  rect: (x, y, w, h) => wsPoly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]),
+  round: (x, y, w, h) => wsRoundRect(x, y, w, h, Math.min(w, h) * .28),
+  ellipse: (x, y, w, h) => wsEllipse(x + w / 2, y + h / 2, w / 2, h / 2),
+  tri: (x, y, w, h) => wsPoly([[x + w / 2, y], [x + w, y + h], [x, y + h]]),
+  diamond: (x, y, w, h) => wsPoly([[x + w / 2, y], [x + w, y + h / 2], [x + w / 2, y + h], [x, y + h / 2]]),
+  star: (x, y, w, h) => { // five points: the tips reach the box's top, sides and bottom
+    const rx = w / 1.902, ry = h / 1.809;
+    return wsPoly(Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : 1; return [x + w / 2 + Math.cos(a) * r * rx, y + ry + Math.sin(a) * r * ry]; }));
+  },
+  heart: (x, y, w, h) => { const P = (u, v) => [x + u * w, y + v * h]; return wsFmt([['M', ...P(.5, .26)], ['C', ...P(.38, .02), ...P(0, .04), ...P(0, .33)], ['C', ...P(0, .6), ...P(.3, .76), ...P(.5, 1)], ['C', ...P(.7, .76), ...P(1, .6), ...P(1, .33)], ['C', ...P(1, .04), ...P(.62, .02), ...P(.5, .26)], ['Z']]); },
+  hex: (x, y, w, h) => wsPoly([[x + w * .25, y], [x + w * .75, y], [x + w, y + h / 2], [x + w * .75, y + h], [x + w * .25, y + h], [x, y + h / 2]]),
+};
+// Staunton markup (the shapes the shop's sets share) → workshop shapes. Marks such as the knight's eye use the
+// opposite colour; everything else is the side's colour with a dark outline.
+function wsFromMarkup(markup) {
+  const out = [];
+  for (const m of markup.matchAll(/<(path|rect|circle)\b([^>]*)\/>/g)) {
+    const a = {};
+    for (const [, k, v] of m[2].matchAll(/([\w-]+)="([^"]*)"/g)) a[k] = v;
+    const d = m[1] === 'path' ? wsFmt(wsParse(a.d)) : m[1] === 'circle' ? wsEllipse(+a.cx, +a.cy, +a.r, +a.r) : wsRoundRect(+a.x, +a.y, +a.width, +a.height, +(a.rx || 0));
+    out.push(a.fill === 'none' ? { d, f: '', s: 'ink', w: +(a['stroke-width'] || 1.3) } : a.fill === '{a}' ? { d, f: 'ink', s: '', w: 0 } : { d, f: 'side', s: WS_EDGE, w: 1.3 });
+  }
+  return out;
+}
+const wsStaunton = t => wsFromMarkup(STN[t]);
+// Tiny pieces: each Staunton outline as one path. Every part turns the same way, so where parts overlap the fill
+// stays solid instead of leaving a hole.
+function wsArea(sub) {
+  const pts = [];
+  for (const s of sub) for (let k = 1; k < s.length; k += 2) pts.push([s[k], s[k + 1]]);
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; a += x1 * y2 - x2 * y1; }
+  return a / 2;
+}
+function wsReverse(sub) {
+  const list = [];
+  let p = [sub[0][1], sub[0][2]];
+  for (const s of sub) if (s[0] === 'L' || s[0] === 'C') { list.push([p, s]); p = [s[s.length - 2], s[s.length - 1]]; }
+  const out = [['M', ...p]];
+  for (let i = list.length - 1; i >= 0; i--) { const [from, s] = list[i]; out.push(s[0] === 'L' ? ['L', ...from] : ['C', s[3], s[4], s[1], s[2], ...from]); }
+  if (sub[sub.length - 1][0] === 'Z') out.push(['Z']);
+  return out;
+}
+function wsSolid(d) {
+  const subs = [];
+  for (const s of wsParse(d)) { if (s[0] === 'M' || !subs.length) subs.push([]); subs[subs.length - 1].push(s); }
+  return wsFmt(subs.flatMap(sub => wsArea(sub) < 0 ? wsReverse(sub) : sub));
+}
+let WS_SIL = null;
+function wsSil(t) {
+  if (!WS_SIL) WS_SIL = Object.fromEntries(WS_TYPES.map(k => { const d = wsSolid(wsFromMarkup(STN_SIL[k]).map(s => s.d).join('')); return [k, { d, box: wsBox(d) }]; }));
+  return WS_SIL[t];
+}
+function wsStamp(t, x0, y0, x1, y1) { // a tiny piece fitted inside a box, in the middle of it
+  const S = wsSil(t), b = S.box, k = Math.min((x1 - x0) / (b.x1 - b.x0), (y1 - y0) / (b.y1 - b.y0));
+  const ox = (x0 + x1) / 2 - (b.x0 + b.x1) / 2 * k, oy = (y0 + y1) / 2 - (b.y0 + b.y1) / 2 * k;
+  return wsMap(S.d, (x, y) => [ox + x * k, oy + y * k]);
+}
+// The taco, for testing: a folded shell with lettuce, meat, tomato and cheese, and the chess piece it stands for
+// riding inside so every piece can still be told apart.
+function wsTaco(t) {
+  const k = WS_K;
+  const bowl = (cx, cy, rx, ry) => wsFmt([['M', cx - rx, cy], ['C', cx - rx, cy + k * ry, cx - k * rx, cy + ry, cx, cy + ry], ['C', cx + k * rx, cy + ry, cx + rx, cy + k * ry, cx + rx, cy], ['Z']]);
+  const bumps = (x0, x1, y, high, n, deep) => { // a wavy strip: n bumps along the top, flat underneath
+    const step = (x1 - x0) / n, seg = [['M', x0, y]];
+    for (let i = 0; i < n; i++) { const a = x0 + i * step; seg.push(['C', a + step * .05, y - high, a + step * .95, y - high, a + step, y]); }
+    seg.push(['L', x1, y + deep], ['L', x0, y + deep], ['Z']);
+    return wsFmt(seg);
+  };
+  const S = wsSil(t), sc = .58, piece = wsMap(S.d, (x, y) => [22.5 + (x - 22.5) * sc, 27.4 + (y - S.box.y1) * sc]);
+  const edge = '#7a4a12', dot = (x, y) => ({ d: wsEllipse(x, y, .85, .6), f: '#c27a25', s: '', w: 0 });
+  return [
+    { d: bowl(22.5, 24.4, 17.4, 17), f: '#cf8f30', s: edge, w: .9 }, // the back of the shell
+    { d: piece, f: 'side', s: WS_EDGE, w: 1.1 },
+    { d: bumps(5.6, 39.4, 25.6, 3.4, 7, 2.6), f: '#5cb83a', s: '#2c6a1a', w: .6 }, // lettuce
+    { d: bumps(6.6, 38.4, 26.9, 2.2, 9, 1.8), f: '#8a4b22', s: '#4a2410', w: .6 }, // meat
+    { d: wsEllipse(12.6, 24.6, 2.2, 2.2), f: '#e2412f', s: '#7a1a10', w: .5 }, // tomatoes
+    { d: wsEllipse(32.4, 24.4, 2.2, 2.2), f: '#e2412f', s: '#7a1a10', w: .5 },
+    { d: 'M9 23.4L10.8 21.6', f: '', s: '#ffd23f', w: 1.1 }, // cheese
+    { d: 'M16.2 24.2L17.4 22.2', f: '', s: '#ffd23f', w: 1.1 },
+    { d: 'M27.4 24L28.8 22.2', f: '', s: '#ffd23f', w: 1.1 },
+    { d: 'M35.4 24.2L36.8 22.6', f: '', s: '#ffd23f', w: 1.1 },
+    { d: bowl(22.5, 26.4, 16.6, 15.4), f: '#e8b04a', s: edge, w: .9 }, // the front of the shell
+    dot(13.2, 31.6), dot(18.6, 37.4), dot(26.6, 35.2), dot(32.4, 30.4), dot(22.6, 30.8), dot(16.4, 34.4),
+  ];
+}
+const WS_START = { stn: wsStaunton, taco: wsTaco, empty: () => [] };
+
+// Colours on the board. "Darker" Black pieces dim every fixed colour, so the two sides never look alike.
+function wsDarken(hex) {
+  const n = parseInt(hex.slice(1), 16), mix = (v, to) => Math.round(v * .5 + to * .5);
+  return '#' + [mix(n >> 16, 18), mix((n >> 8) & 255, 14), mix(n & 255, 11)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+const wsPaint = (k, c, dark) => !k ? 'none' : k === 'side' ? WS_SIDE[c][0] : k === 'ink' ? WS_SIDE[c][1] : c === 'b' && dark ? wsDarken(k) : k;
+const wsShapeSVG = (s, c, dark) => `<path d="${s.d}" fill="${wsPaint(s.f, c, dark)}"${s.s && s.w ? ` stroke="${wsPaint(s.s, c, dark)}" stroke-width="${s.w}"` : ''}/>`;
+const wsPieceSVG = (list, c, dark) => `<svg class="pc vec mine ${c}" viewBox="0 0 45 45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${list.map(s => wsShapeSVG(s, c, dark)).join('')}</svg>`;
+
+// Saved sets live in the shop as piece sets of their own.
+let MINE = [];
+function mineSet(id) { return MINE.find(m => m.id === id); }
+const mineItem = m => ({ id: m.id, name: m.name || 'My set', price: m.paid, d: 'Your own set, drawn in the piece workshop.', mine: true });
+function mineSVG(m, t, c) {
+  const key = 'mine' + m.id + t + c;
+  if (!pixCache.has(key)) pixCache.set(key, wsPieceSVG(m.pieces[t], c, m.dark));
+  return pixCache.get(key);
+}
+function wsForget(id) { // drop the drawings cached for a set, so the board shows its new version
+  for (const t of WS_TYPES) for (const c of 'wb') pixCache.delete('mine' + id + t + c);
+  for (const c of cells) c._key = null;
+}
+const WS_D_RE = /^[MLCZ0-9 .e+-]{2,40000}$/;
+const wsCol = v => v === '' || v === 'side' || v === 'ink' || (typeof v === 'string' && /^#[0-9a-f]{6}$/.test(v));
+const wsName = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+function wsCleanSet(raw, saved) {
+  if (!raw || typeof raw !== 'object' || !raw.pieces || typeof raw.pieces !== 'object') return null;
+  const id = typeof raw.id === 'string' && /^my[a-z0-9]{1,16}$/.test(raw.id) ? raw.id : '';
+  if (saved && !id) return null;
+  const shapes = list => Array.isArray(list) ? list.filter(s => s && typeof s.d === 'string' && WS_D_RE.test(s.d) && wsCol(s.f) && wsCol(s.s)
+    && Number.isFinite(s.w) && s.w >= 0 && s.w <= 8).slice(0, 500).map(s => ({ d: s.d, f: s.f, s: s.s, w: s.w })) : [];
+  const set = { id, name: wsName(raw.name), dark: raw.dark !== false, pieces: Object.fromEntries(WS_TYPES.map(t => [t, shapes(raw.pieces[t])])) };
+  if (saved) set.paid = Number.isInteger(raw.paid) ? Math.min(100, Math.max(0, raw.paid)) : 0;
+  else set.dirty = raw.dirty === true;
+  return set;
+}
+function loadMine() {
+  const raw = store.get('chessArena.mine'), seen = new Set();
+  MINE = (Array.isArray(raw) ? raw : []).map(r => wsCleanSet(r, true))
+    .filter(m => m && !seen.has(m.id) && seen.add(m.id) && WS_TYPES.every(t => m.pieces[t].length)).slice(0, WS_MAX);
+  for (let i = CATALOG.pieces.length - 1; i >= 0; i--) if (CATALOG.pieces[i].mine) CATALOG.pieces.splice(i, 1);
+  for (const m of MINE) CATALOG.pieces.push(mineItem(m));
+}
+const saveMine = () => store.set('chessArena.mine', MINE);
+
+// Ink: each shape is painted on a small hidden canvas and its pixels counted. Shapes painted over other shapes
+// still count, the way real ink would.
+let wsCan = null;
+const wsInkCache = new Map();
+function wsCtx() {
+  if (!wsCan) { wsCan = document.createElement('canvas'); wsCan.width = wsCan.height = 135; }
+  return wsCan.getContext('2d', { willReadFrequently: true });
+}
+function wsInk(s) {
+  const key = s.d + '|' + (s.f ? 1 : 0) + '|' + (s.s ? s.w : 0);
+  let v = wsInkCache.get(key);
+  if (v === undefined) {
+    const x = wsCtx(), p = new Path2D(s.d);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 135, 135); x.setTransform(3, 0, 0, 3, 0, 0); // 3 pixels per unit
+    x.fillStyle = x.strokeStyle = '#000';
+    if (s.f) x.fill(p);
+    if (s.s && s.w > 0) { x.lineWidth = s.w; x.lineCap = x.lineJoin = 'round'; x.stroke(p); }
+    const a = x.getImageData(0, 0, 135, 135).data;
+    let n = 0;
+    for (let i = 3; i < a.length; i += 4) n += a[i];
+    v = n / 255 / 9;
+    if (wsInkCache.size > 4000) wsInkCache.clear();
+    wsInkCache.set(key, v);
+  }
+  return v;
+}
+const wsInkTotal = pieces => WS_TYPES.reduce((a, t) => a + pieces[t].reduce((b, s) => b + wsInk(s), 0), 0);
+const wsPrice = ink => Math.min(100, Math.max(20, Math.round(20 + 80 * ink / WS_INK_FULL)));
+function wsCost() { // what saving would cost now: a saved set you own only pays for extra ink
+  const D = WS.draft, price = wsPrice(wsInkTotal(D.pieces)), old = D.id && mineSet(D.id), owned = !!old && isOwned('pieces', old.id);
+  return { price, old, owned, cost: owned ? Math.max(0, price - old.paid) : price };
+}
+
+// Drafts, undo and redo.
+function wsFresh() { return { id: '', name: '', dark: true, dirty: false, pieces: Object.fromEntries(WS_TYPES.map(t => [t, wsStaunton(t)])) }; }
+const wsCopy = o => JSON.parse(JSON.stringify(o));
+const wsList = () => WS.draft.pieces[WS.t];
+function wsKeepDraft(now) {
+  clearTimeout(WS.saveTimer);
+  if (now) store.set('chessArena.wsDraft', WS.draft);
+  else WS.saveTimer = setTimeout(() => store.set('chessArena.wsDraft', WS.draft), 300);
+}
+function wsPush(t = WS.t) {
+  const u = WS.undo[t] || (WS.undo[t] = []);
+  u.push(JSON.stringify(WS.draft.pieces[t]));
+  if (u.length > 80) u.shift();
+  WS.redo[t] = [];
+}
+function wsChanged() { WS.draft.dirty = true; wsKeepDraft(); wsRender(); }
+function wsUndo(back = true) {
+  const from = (back ? WS.undo : WS.redo)[WS.t], to = (back ? WS.redo : WS.undo)[WS.t] || ((back ? WS.redo : WS.undo)[WS.t] = []);
+  if (!from || !from.length) return;
+  to.push(JSON.stringify(wsList()));
+  WS.draft.pieces[WS.t] = JSON.parse(from.pop());
+  WS.sel = -1; WS.poly = null;
+  wsChanged();
+}
+function wsAdd(s) {
+  wsPush();
+  const list = wsList();
+  list.push(s);
+  if (WS.mirror) { // the mirror copy, unless the shape is already the same both ways round
+    const d = wsMap(s.d, (x, y) => [45 - x, y]), key = v => wsParse(v).flatMap(g => { const o = []; for (let k = 1; k < g.length; k += 2) o.push(Math.round(g[k] * 5) + ',' + Math.round(g[k + 1] * 5)); return o; }).sort().join(' ');
+    if (key(d) !== key(s.d)) list.push({ ...s, d });
+  }
+  WS.sel = -1;
+  wsChanged();
+}
+
+// Pointer gestures on the drawing area.
+function wsPoint(e) {
+  const m = $('wsCanvas').getScreenCTM();
+  if (!m) return [22.5, 22.5];
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  return [Math.min(46, Math.max(-1, p.x)), Math.min(46, Math.max(-1, p.y))];
+}
+const wsSnap = ([x, y]) => WS.snap ? [Math.round(x), Math.round(y)] : [wsNum(x), wsNum(y)];
+function wsAngle(a, b) { // snaps a straight line to level, upright or 45 degrees when it is close
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+  if (len < .5) return b;
+  const ang = Math.atan2(dy, dx), near = Math.round(ang / (Math.PI / 4)) * (Math.PI / 4);
+  return Math.abs(ang - near) > .1 ? b : [wsNum(a[0] + Math.cos(near) * len), wsNum(a[1] + Math.sin(near) * len)];
+}
+function wsHit(x, y) { // the top shape under a point; thin lines get a little extra room
+  const list = wsList(), ctx = wsCtx();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = list.length - 1; i >= 0; i--) {
+    const s = list[i], p = new Path2D(s.d);
+    if (s.f && ctx.isPointInPath(p, x, y)) return i;
+    ctx.lineWidth = Math.max(s.s ? s.w : 0, 1.2) + 1;
+    if (ctx.isPointInStroke(p, x, y)) return i;
+  }
+  return -1;
+}
+function wsSimplify(pts, eps) { // keeps the points that matter in a freehand line (Ramer-Douglas-Peucker)
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]];
+  keep[0] = keep[pts.length - 1] = 1;
+  while (stack.length) {
+    const [a, b] = stack.pop(), [ax, ay] = pts[a], [bx, by] = pts[b], L = Math.hypot(bx - ax, by - ay);
+    let m = -1, md = eps;
+    for (let i = a + 1; i < b; i++) {
+      const [px, py] = pts[i], d = L < 1e-6 ? Math.hypot(px - ax, py - ay) : Math.abs((bx - ax) * (ay - py) - (ax - px) * (by - ay)) / L;
+      if (d > md) { md = d; m = i; }
+    }
+    if (m > 0) { keep[m] = 1; stack.push([a, m], [m, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+const wsLineKey = () => WS.line || WS.fill || 'ink';
+function wsSelBox() { const s = wsList()[WS.sel]; return s ? wsBox(s.d) : null; }
+function wsDown(e) {
+  if (e.button > 0 || !WS.draft) return;
+  e.preventDefault();
+  const svg = $('wsCanvas');
+  try { svg.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is already gone */ }
+  const raw = wsPoint(e), p = wsSnap(raw), tool = WS.tool, list = wsList();
+  WS.hover = raw;
+  if (tool === 'select') {
+    const b = wsSelBox();
+    if (b && Math.hypot(raw[0] - b.x1, raw[1] - b.y1) < 2.4) { // the resize handle
+      const c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+      WS.act = { kind: 'scale', orig: list[WS.sel].d, c, r0: Math.max(.5, Math.hypot(raw[0] - c[0], raw[1] - c[1])), moved: false };
+      return;
+    }
+    WS.sel = wsHit(...raw);
+    WS.act = WS.sel >= 0 ? { kind: 'move', orig: list[WS.sel].d, a: raw, moved: false } : null;
+    wsRender();
+    return;
+  }
+  if (tool === 'paint' || tool === 'erase') { WS.act = { kind: tool, done: new Set(), pushed: false }; wsRub(raw); return; }
+  if (tool === 'poly') { wsPolyTap(p); return; }
+  WS.act = tool === 'pen' ? { kind: 'pen', pts: [raw] } : { kind: tool === 'line' ? 'line' : 'box', a: p, b: p, moved: false };
+  wsLive();
+}
+function wsMove(e) {
+  if (!WS.draft) return;
+  const raw = wsPoint(e), A = WS.act;
+  WS.hover = raw;
+  if (!A) { if (WS.poly) wsLive(); return; }
+  if (A.kind === 'pen') {
+    const l = A.pts[A.pts.length - 1];
+    if (Math.hypot(raw[0] - l[0], raw[1] - l[1]) > .2) A.pts.push(raw);
+  } else if (A.kind === 'line' || A.kind === 'box') {
+    A.b = wsSnap(raw);
+    if (A.kind === 'line') A.b = wsAngle(A.a, A.b);
+    A.moved = A.moved || Math.hypot(A.b[0] - A.a[0], A.b[1] - A.a[1]) > .8;
+  } else if (A.kind === 'move') {
+    let dx = raw[0] - A.a[0], dy = raw[1] - A.a[1];
+    if (WS.snap) { dx = Math.round(dx); dy = Math.round(dy); }
+    if (!A.moved && Math.hypot(dx, dy) < .4) return;
+    if (!A.moved) { wsPush(); A.moved = true; }
+    wsList()[WS.sel].d = wsMap(A.orig, (x, y) => [x + dx, y + dy]);
+  } else if (A.kind === 'scale') {
+    const k = Math.max(.06, Math.hypot(raw[0] - A.c[0], raw[1] - A.c[1]) / A.r0);
+    if (!A.moved) { wsPush(); A.moved = true; }
+    wsList()[WS.sel].d = wsMap(A.orig, (x, y) => [A.c[0] + (x - A.c[0]) * k, A.c[1] + (y - A.c[1]) * k]);
+  } else wsRub(raw);
+  wsLive();
+}
+function wsUp(e) {
+  const A = WS.act;
+  WS.act = null;
+  if (!A || !WS.draft) return;
+  if (e && e.type === 'pointercancel' && (A.kind === 'pen' || A.kind === 'line' || A.kind === 'box')) { wsRender(); return; }
+  if (A.kind === 'pen') {
+    const pts = wsSimplify(A.pts, .12).map(([x, y]) => [wsNum(x), wsNum(y)]);
+    const d = pts.length === 1 ? `M${pts[0][0]} ${pts[0][1]}L${wsNum(pts[0][0] + .01)} ${pts[0][1]}` : wsFmt([['M', ...pts[0]], ...pts.slice(1).map(p => ['L', ...p])]);
+    wsAdd({ d, f: '', s: wsLineKey(), w: WS.w });
+  } else if (A.kind === 'line') {
+    if (!A.moved) { wsRender(); return; }
+    wsAdd({ d: wsFmt([['M', ...A.a], ['L', ...A.b]]), f: '', s: wsLineKey(), w: WS.w });
+  } else if (A.kind === 'box') {
+    let x0 = Math.min(A.a[0], A.b[0]), x1 = Math.max(A.a[0], A.b[0]), y0 = Math.min(A.a[1], A.b[1]), y1 = Math.max(A.a[1], A.b[1]);
+    if (!A.moved) { const r = WS.tool === 'piece' ? 7 : 5; x0 = A.a[0] - r; x1 = A.a[0] + r; y0 = A.a[1] - r; y1 = A.a[1] + r; } // a tap drops one
+    x1 = Math.max(x1, x0 + .6); y1 = Math.max(y1, y0 + .6);
+    const d = WS.tool === 'piece' ? wsStamp(WS.stamp, x0, y0, x1, y1) : WS_SHAPES[WS.tool](x0, y0, x1 - x0, y1 - y0);
+    wsAdd({ d, f: WS.fill || (WS.line ? '' : 'side'), s: WS.line, w: WS.line ? WS.w : 0 });
+  } else if (A.moved || A.pushed) wsChanged();
+  else wsRender();
+}
+function wsRub(raw) { // paint or erase whatever shape is under the pointer
+  const A = WS.act, list = wsList(), i = wsHit(...raw);
+  if (i < 0 || A.done.has(list[i])) return;
+  const s = list[i], open = !s.d.includes('Z'), col = WS.target === 'f' ? WS.fill : WS.line;
+  if (A.kind === 'paint') {
+    const same = open ? s.s === (col || s.s) : WS.target === 'f' ? s.f === col : s.s === col && (!col || s.w);
+    if (same) { A.done.add(s); return; }
+  }
+  if (!A.pushed) { wsPush(); A.pushed = true; }
+  if (A.kind === 'erase') { list.splice(i, 1); WS.sel = -1; }
+  else {
+    A.done.add(s);
+    if (open) { if (col) s.s = col; } // lines and pen strokes only have a line to colour
+    else if (WS.target === 'f') s.f = col;
+    else { s.s = col; if (col && !s.w) s.w = WS.w; }
+  }
+  wsLive();
+}
+function wsPolyTap(p) {
+  if (!WS.poly) { WS.poly = [p]; wsRender(); return; }
+  const f = WS.poly[0], l = WS.poly[WS.poly.length - 1];
+  if (WS.poly.length >= 3 && Math.hypot(p[0] - f[0], p[1] - f[1]) < 1.8) { wsPolyDone(); return; }
+  if (Math.hypot(p[0] - l[0], p[1] - l[1]) < .4) return; // the same spot again
+  WS.poly.push(p);
+  wsRender();
+}
+function wsPolyDone() {
+  const pts = WS.poly;
+  WS.poly = null;
+  if (pts && pts.length >= 3) wsAdd({ d: wsPoly(pts), f: WS.fill || (WS.line ? '' : 'side'), s: WS.line, w: WS.line ? WS.w : 0 });
+  else wsRender();
+}
+function wsSelOp(op) {
+  const list = wsList(), i = WS.sel, s = list[i];
+  if (!s) return;
+  if ((op === 'up' && i === list.length - 1) || (op === 'down' && i === 0)) return;
+  wsPush();
+  const b = wsBox(s.d), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+  const turn = a => { const c = Math.cos(a), n = Math.sin(a); s.d = wsMap(s.d, (x, y) => [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]); };
+  const scale = k => { s.d = wsMap(s.d, (x, y) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
+  if (op === 'del') { list.splice(i, 1); WS.sel = -1; }
+  else if (op === 'copy') { list.splice(i + 1, 0, { ...s, d: wsMap(s.d, (x, y) => [x + 2, y + 2]) }); WS.sel = i + 1; }
+  else if (op === 'up' || op === 'down') { const j = op === 'up' ? i + 1 : i - 1; list.splice(i, 1); list.splice(j, 0, s); WS.sel = j; }
+  else if (op === 'flip') s.d = wsMap(s.d, (x, y) => [2 * cx - x, y]);
+  else if (op === 'left') turn(-Math.PI / 12);
+  else if (op === 'right') turn(Math.PI / 12);
+  else if (op === 'small') scale(1 / 1.15);
+  else if (op === 'big') scale(1.15);
+  wsChanged();
+}
+function wsNudge(dx, dy) {
+  const s = wsList()[WS.sel];
+  if (!s) return;
+  wsPush();
+  s.d = wsMap(s.d, (x, y) => [x + dx, y + dy]);
+  wsChanged();
+}
+function wsStart(kind) { // start this piece (or all six) over from a chess piece, a taco or nothing
+  for (const t of WS.all ? WS_TYPES : [WS.t]) { wsPush(t); WS.draft.pieces[t] = WS_START[kind](t); }
+  WS.sel = -1; WS.poly = null;
+  wsChanged();
+}
+
+// Drawing.
+function wsLive() { if (!WS.raf) WS.raf = requestAnimationFrame(() => { WS.raf = 0; wsDrawCanvas(); }); }
+function wsDrawCanvas() {
+  const D = WS.draft, c = WS.view, A = WS.act, list = wsList(), lineCol = k => wsPaint(k, c, D.dark);
+  let h = `<rect width="45" height="45" style="fill:var(${c === 'w' ? '--ltc' : '--dkc'})"/><g class="ws-gridl" fill="none" style="color:${c === 'w' ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.16)'}">`;
+  for (let v = 5; v < 45; v += 5) h += `<path d="M${v} 0V45M0 ${v}H45" stroke="currentColor" stroke-width="${v === 40 ? .14 : .07}"/>`;
+  h += `<path d="M22.5 0V45" stroke="${WS.mirror ? '#30c6b4' : 'currentColor'}" stroke-width="${WS.mirror ? .22 : .14}" stroke-dasharray="1 .7"/></g>`;
+  h += `<g stroke-linecap="round" stroke-linejoin="round">${list.map(s => wsShapeSVG(s, c, D.dark)).join('')}`;
+  let live = '';
+  if (A && A.kind === 'pen') live = `<path d="${wsFmt([['M', ...A.pts[0]], ...A.pts.slice(1).map(p => ['L', ...p]), ...(A.pts.length === 1 ? [['L', A.pts[0][0] + .01, A.pts[0][1]]] : [])])}" fill="none" stroke="${lineCol(wsLineKey())}" stroke-width="${WS.w}"/>`;
+  else if (A && A.kind === 'line' && A.moved) live = `<path d="M${A.a.join(' ')}L${A.b.join(' ')}" fill="none" stroke="${lineCol(wsLineKey())}" stroke-width="${WS.w}"/>`;
+  else if (A && A.kind === 'box' && A.moved) {
+    const x0 = Math.min(A.a[0], A.b[0]), x1 = Math.max(A.a[0], A.b[0]) + .01, y0 = Math.min(A.a[1], A.b[1]), y1 = Math.max(A.a[1], A.b[1]) + .01;
+    const d = WS.tool === 'piece' ? wsStamp(WS.stamp, x0, y0, x1, y1) : WS_SHAPES[WS.tool](x0, y0, x1 - x0, y1 - y0);
+    live = wsShapeSVG({ d, f: WS.fill || (WS.line ? '' : 'side'), s: WS.line, w: WS.line ? WS.w : 0 }, c, D.dark)
+      + `<rect x="${x0}" y="${y0}" width="${wsNum(x1 - x0)}" height="${wsNum(y1 - y0)}" fill="none" stroke="#30c6b4" stroke-width=".18" stroke-dasharray=".8 .6"/>`;
+  }
+  if (live && WS.mirror) live += `<g opacity=".45" transform="matrix(-1 0 0 1 45 0)">${live}</g>`;
+  h += live + '</g>';
+  if (WS.poly) {
+    const pts = WS.hover ? [...WS.poly, wsSnap(WS.hover)] : WS.poly, f = WS.poly[0];
+    h += `<path d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="#30c6b4" stroke-width=".3" stroke-dasharray="1 .6"/>`
+      + WS.poly.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 0 && WS.poly.length >= 3 ? 1.3 : .7}" fill="${i === 0 ? '#ffd23f' : '#30c6b4'}" stroke="#04221e" stroke-width=".2"/>`).join('');
+    if (WS.poly.length >= 3) h += `<circle cx="${f[0]}" cy="${f[1]}" r="1.8" fill="none" stroke="#ffd23f" stroke-width=".2"/>`;
+  }
+  const b = WS.tool === 'select' && wsSelBox();
+  if (b) h += `<rect x="${wsNum(b.x0 - .6)}" y="${wsNum(b.y0 - .6)}" width="${wsNum(b.x1 - b.x0 + 1.2)}" height="${wsNum(b.y1 - b.y0 + 1.2)}" fill="none" stroke="#30c6b4" stroke-width=".25" stroke-dasharray=".9 .6"/>`
+    + `<circle cx="${wsNum(b.x1)}" cy="${wsNum(b.y1)}" r="1.3" fill="#30c6b4" stroke="#fff" stroke-width=".3"/>`;
+  $('wsCanvas').innerHTML = h;
+}
+function wsSwatch(k, label) {
+  const bg = k === '' ? '' : k === 'side' ? `background:linear-gradient(135deg,${WS_SIDE.w[0]} 50%,${WS_SIDE.b[0]} 50%)`
+    : k === 'ink' ? `background:linear-gradient(135deg,${WS_SIDE.w[1]} 50%,${WS_SIDE.b[1]} 50%)` : `background:${k}`;
+  return `<button type="button" class="${k === '' ? 'none' : ''}" data-c="${k}" style="${bg}" aria-label="${esc(label)}" title="${esc(label)}"></button>`;
+}
+function wsRender() {
+  if (!WS.draft || $('wsModal').hidden) return;
+  const D = WS.draft, list = wsList();
+  if (WS.tool !== 'select' || !list[WS.sel]) WS.sel = -1;
+  const sel = list[WS.sel];
+  wsDrawCanvas();
+  $('wsPieces').innerHTML = WS_TYPES.map(t => `<button type="button" role="tab" data-t="${t}" aria-selected="${t === WS.t}" class="${D.pieces[t].length ? '' : 'empty'}">${wsPieceSVG(D.pieces[t], WS.view, D.dark)}<span>${ucfirst(NAMES[t])}</span></button>`).join('');
+  for (const b of $('wsTools').children) b.setAttribute('aria-pressed', String(b.dataset.tool === WS.tool));
+  const tool = WS_TOOLS.find(x => x[0] === WS.tool);
+  $('wsHint').textContent = `${tool[1]}: ${tool[2] ? tool[2].charAt(0).toLowerCase() + tool[2].slice(1) : `drag to draw a ${tool[1].toLowerCase()}, or tap to drop one.`}`;
+  $('wsStamp').hidden = WS.tool !== 'piece';
+  for (const b of $('wsStamp').children) b.setAttribute('aria-pressed', String(b.dataset.t === WS.stamp));
+  $('wsPolyBar').hidden = !WS.poly;
+  if (WS.poly) { $('wsPolyN').textContent = `${WS.poly.length} corner${WS.poly.length === 1 ? '' : 's'}`; $('wsPolyDone').disabled = WS.poly.length < 3; }
+  $('wsSelBar').hidden = !sel;
+  $('wsUndo').disabled = !(WS.undo[WS.t] || []).length;
+  $('wsRedo').disabled = !(WS.redo[WS.t] || []).length;
+  $('wsClear').disabled = !list.length;
+  for (const b of $('wsViewSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === WS.view));
+  for (const b of $('wsTargetSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === WS.target));
+  $('wsFillChip').style.background = WS.fill ? wsPaint(WS.fill, WS.view, false) : '';
+  $('wsFillChip').classList.toggle('none', !WS.fill);
+  $('wsLineChip').style.background = WS.line ? wsPaint(WS.line, WS.view, false) : '';
+  $('wsLineChip').classList.toggle('none', !WS.line);
+  const cur = WS.target === 'f' ? WS.fill : WS.line;
+  for (const b of $('wsSwatches').children) b.setAttribute('aria-pressed', String(b.dataset.c === cur));
+  for (const b of $('wsWidthSeg').children) b.setAttribute('aria-pressed', String(+b.dataset.w === WS.w));
+  $('wsMirror').checked = WS.mirror; $('wsSnap').checked = WS.snap; $('wsAll').checked = WS.all;
+  for (const b of $('wsDarkSeg').children) b.setAttribute('aria-pressed', String((b.dataset.v === '1') === D.dark));
+  $('wsPrev').innerHTML = ['w', 'b'].flatMap((c, r) => WS_TYPES.map((t, i) => `<div class="sq ${(r + i) % 2 ? 'd' : 'l'}"><div class="slot">${wsPieceSVG(D.pieces[t], c, D.dark)}</div></div>`)).join('');
+  if (document.activeElement !== $('wsName')) $('wsName').value = D.name;
+  $('wsName').placeholder = (D.id && mineSet(D.id) && mineSet(D.id).name) || `My set ${MINE.length + 1}`;
+  wsRenderPrice();
+}
+function wsRenderPrice() {
+  const D = WS.draft, ink = wsInkTotal(D.pieces), { price, old, owned, cost } = wsCost(), pct = Math.min(100, Math.round(ink / WS_INK_FULL * 100));
+  const empty = WS_TYPES.filter(t => !D.pieces[t].length);
+  $('wsInkBar').style.width = pct + '%';
+  $('wsInkPct').textContent = `Ink used: ${pct}%`;
+  $('wsPrice').textContent = `${price} pts`;
+  $('wsPts').textContent = shop.points;
+  let note = '', ok = true;
+  if (empty.length) { ok = false; note = `Draw something on every piece first. Still empty: ${andList(empty.map(t => NAMES[t]))}.`; }
+  else if (!old && MINE.length >= WS_MAX) { ok = false; note = `You already keep ${WS_MAX} sets, the most there is room for. Open one from the shop and delete it to make space.`; }
+  else if (shop.points < cost) { ok = false; note = `You need ${cost - shop.points} more points. Use less ink to make the set cheaper, or win a few games first.`; }
+  else if (owned) note = cost ? `You paid ${old.paid} pts for this set before, so you only pay the ${cost} pts of extra ink.` : `You paid ${old.paid} pts for this set before, so saving changes is free unless they need more ink.`;
+  $('wsSave').disabled = !ok;
+  $('wsSaveLbl').textContent = owned ? (cost ? `Pay ${cost} pts and save changes` : 'Save changes') : `Pay ${cost} pts and save`;
+  $('wsNote').textContent = note;
+  $('wsNew').hidden = !D.id;
+  $('wsDel').hidden = !old;
+}
+
+// Opening, saving and deleting.
+function wsLoad(id) { const m = mineSet(id); return { id: m.id, name: m.name, dark: m.dark, dirty: false, pieces: wsCopy(m.pieces) }; }
+function openWorkshop(id) {
+  if (!WS.draft) WS.draft = wsCleanSet(store.get('chessArena.wsDraft'), false) || wsFresh();
+  if (WS.draft.id && !mineSet(WS.draft.id)) WS.draft.id = '';
+  const fromShop = !$('shopModal').hidden;
+  const go = () => {
+    WS.from = fromShop ? 'shop' : '';
+    WS.sel = -1; WS.poly = null; WS.act = null;
+    if (fromShop) closeModal('shopModal');
+    openModal('wsModal');
+    wsRender();
+    const tb = $('wsTools').querySelector('[aria-pressed="true"]');
+    if (tb) tb.focus({ preventScroll: true });
+  };
+  if (id && mineSet(id) && WS.draft.id !== id) {
+    const load = () => { WS.draft = wsLoad(id); WS.undo = {}; WS.redo = {}; wsKeepDraft(true); go(); };
+    if (WS.draft.dirty) ask('Open this set?', 'The drawing in the workshop is not saved yet. Opening this set replaces it.', load);
+    else load();
+    return;
+  }
+  go();
+}
+function closeWorkshop() {
+  WS.poly = null; WS.act = null; WS.sel = -1;
+  wsKeepDraft(true);
+  closeModal('wsModal');
+  if (WS.from === 'shop') { WS.from = ''; openShop(); }
+}
+function wsNewSet() {
+  const fresh = () => { WS.draft = wsFresh(); WS.undo = {}; WS.redo = {}; WS.sel = -1; WS.poly = null; wsKeepDraft(true); wsRender(); };
+  if (WS.draft.dirty) ask('Start a new set?', 'Your changes to this set are not saved yet. A new set starts from plain chess pieces.', fresh);
+  else fresh();
+}
+function wsSave() {
+  const D = WS.draft, { price, old, owned, cost } = wsCost();
+  if (WS_TYPES.some(t => !D.pieces[t].length) || (!old && MINE.length >= WS_MAX) || shop.points < cost) { wsRenderPrice(); return; }
+  const name = wsName(D.name) || (old && old.name) || `My set ${MINE.length + 1}`;
+  shop.points -= cost;
+  const set = { id: old ? old.id : 'my' + Date.now().toString(36), name, paid: owned ? Math.max(old.paid, price) : price, dark: D.dark, pieces: wsCopy(D.pieces) };
+  if (old) { Object.assign(old, set); Object.assign(findItem('pieces', old.id), mineItem(old)); }
+  else { MINE.push(set); CATALOG.pieces.push(mineItem(set)); }
+  if (!isOwned('pieces', set.id)) shop.owned.pieces.push(set.id);
+  shop.equip.pieces = shop.keep.pieces = set.id;
+  saveMine(); saveShop();
+  D.id = set.id; D.name = name; D.dirty = false;
+  wsKeepDraft(true);
+  wsForget(set.id);
+  if (Object.values(shop.owned).reduce((a, ids) => a + ids.length - 1, 0) >= 6) setTimeout(() => unlock('collector'), 400);
+  Sound.buy();
+  renderPoints(true);
+  applyTheme();
+  wsRender();
+  toast(cost ? `Paid ${cost} pts. ${name} is saved and on the board.` : `${name} is saved and on the board.`);
+}
+function wsDelete() {
+  const m = mineSet(WS.draft.id);
+  if (!m) return;
+  ask(`Delete ${m.name}?`, 'The set leaves the shop for good, and the points you paid for it are not given back. The drawing stays in the workshop, so you can still save it again.', () => {
+    MINE.splice(MINE.indexOf(m), 1);
+    const i = CATALOG.pieces.findIndex(it => it.id === m.id);
+    if (i >= 0) CATALOG.pieces.splice(i, 1);
+    shop.owned.pieces = shop.owned.pieces.filter(id => id !== m.id);
+    if (shop.keep.pieces === m.id) shop.keep.pieces = CATALOG.pieces[0].id;
+    if (shop.equip.pieces === m.id) shop.equip.pieces = shop.keep.pieces;
+    saveMine(); saveShop();
+    wsForget(m.id);
+    WS.draft.id = ''; WS.draft.dirty = true;
+    wsKeepDraft(true);
+    applyTheme();
+    wsRender();
+    toast(`Deleted ${m.name}.`);
+  });
+}
+let wsCardHTML = '';
+function wsCardArt() { // the shop card shows the taco test set
+  if (!wsCardHTML) wsCardHTML = `<div class="mini r2">${['k', 'q', 'n', 'p', 'k', 'q', 'n', 'p'].map((t, i) => `<div class="sq ${(Math.floor(i / 4) + i) % 2 ? 'd' : 'l'}"><div class="slot">${wsPieceSVG(wsTaco(t), i < 4 ? 'w' : 'b', true)}</div></div>`).join('')}</div>`;
+  return wsCardHTML;
+}
+function bindWorkshop() {
+  $('wsTools').innerHTML = WS_TOOLS.map(([id, name, , ic]) => `<button type="button" data-tool="${id}" aria-label="${name}" title="${name}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></button>`).join('');
+  $('wsStamp').innerHTML = WS_TYPES.map(t => `<button type="button" data-t="${t}" aria-label="Tiny ${NAMES[t]}" title="Tiny ${NAMES[t]}">${wsPieceSVG(wsStaunton(t), 'w', true)}</button>`).join('');
+  $('wsSwatches').innerHTML = wsSwatch('', 'None') + wsSwatch('side', "Side: light on White's pieces, dark on Black's") + wsSwatch('ink', "Opposite: dark on White's pieces, light on Black's")
+    + WS_COLORS.map(([k, n]) => wsSwatch(k, n)).join('');
+  $('wsWidthSeg').innerHTML = WS_WIDTHS.map(([w, n]) => `<button type="button" data-w="${w}">${n}</button>`).join('');
+  const cv = $('wsCanvas');
+  cv.addEventListener('pointerdown', wsDown);
+  cv.addEventListener('pointermove', wsMove);
+  cv.addEventListener('pointerup', wsUp);
+  cv.addEventListener('pointercancel', wsUp);
+  cv.addEventListener('pointerleave', () => { if (WS.poly && !WS.act) { WS.hover = null; wsLive(); } });
+  cv.addEventListener('dblclick', () => { if (WS.poly) wsPolyDone(); });
+  $('wsPieces').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) { WS.t = b.dataset.t; WS.sel = -1; WS.poly = null; wsRender(); } });
+  $('wsTools').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tool]');
+    if (!b) return;
+    WS.tool = b.dataset.tool; WS.poly = null;
+    if (WS.tool !== 'select') WS.sel = -1;
+    if (WS.tool === 'pen' || WS.tool === 'line') WS.target = 's'; // lines take the Line colour; shapes start on Fill
+    else if (WS.tool !== 'select' && WS.tool !== 'paint' && WS.tool !== 'erase') WS.target = 'f';
+    wsRender();
+  });
+  $('wsStamp').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) { WS.stamp = b.dataset.t; wsRender(); } });
+  $('wsPolyDone').addEventListener('click', wsPolyDone);
+  $('wsPolyCancel').addEventListener('click', () => { WS.poly = null; wsRender(); });
+  $('wsSelBar').addEventListener('click', e => { const b = e.target.closest('button[data-op]'); if (b) wsSelOp(b.dataset.op); });
+  $('wsUndo').addEventListener('click', () => wsUndo(true));
+  $('wsRedo').addEventListener('click', () => wsUndo(false));
+  $('wsClear').addEventListener('click', () => { if (!wsList().length) return; wsPush(); WS.draft.pieces[WS.t] = []; WS.sel = -1; wsChanged(); });
+  $('wsViewSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { WS.view = b.dataset.v; wsRender(); } });
+  $('wsTargetSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { WS.target = b.dataset.v; wsRender(); } });
+  $('wsSwatches').addEventListener('click', e => {
+    const b = e.target.closest('button[data-c]');
+    if (!b) return;
+    const k = b.dataset.c, s = WS.tool === 'select' && wsList()[WS.sel];
+    if (WS.target === 'f') WS.fill = k; else WS.line = k;
+    if (s) { // recolour the picked shape too
+      const open = !s.d.includes('Z');
+      if (open && !k) { wsRender(); return; }
+      wsPush();
+      if (open) s.s = k;
+      else if (WS.target === 'f') s.f = k;
+      else { s.s = k; if (k && !s.w) s.w = WS.w; }
+      wsChanged();
+      return;
+    }
+    wsRender();
+  });
+  $('wsWidthSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-w]');
+    if (!b) return;
+    WS.w = +b.dataset.w;
+    const s = WS.tool === 'select' && wsList()[WS.sel];
+    if (s && s.s) { wsPush(); s.w = WS.w; wsChanged(); return; }
+    wsRender();
+  });
+  $('wsMirror').addEventListener('change', e => { WS.mirror = e.target.checked; wsRender(); });
+  $('wsSnap').addEventListener('change', e => { WS.snap = e.target.checked; wsRender(); });
+  $('wsAll').addEventListener('change', e => { WS.all = e.target.checked; });
+  $('wsStartRow').addEventListener('click', e => { const b = e.target.closest('button[data-start]'); if (b) wsStart(b.dataset.start); });
+  $('wsDarkSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { WS.draft.dark = b.dataset.v === '1'; wsChanged(); } });
+  $('wsName').addEventListener('input', e => { WS.draft.name = wsName(e.target.value); WS.draft.dirty = true; wsKeepDraft(); });
+  $('wsSave').addEventListener('click', wsSave);
+  $('wsNew').addEventListener('click', wsNewSet);
+  $('wsDel').addEventListener('click', wsDelete);
+  const m = $('wsModal');
+  m.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeWorkshop(); });
+  m.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea,select')) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); wsUndo(!e.shiftKey); return; }
+    if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); wsUndo(false); return; }
+    if (e.key === 'Escape' && (WS.poly || WS.sel >= 0)) { e.stopPropagation(); WS.poly = null; WS.sel = -1; wsRender(); return; }
+    if (e.key === 'Enter' && WS.poly) { e.preventDefault(); wsPolyDone(); return; }
+    if (WS.sel < 0 || (e.target.closest && e.target.closest('.seg,.ws-swatches,.ws-pieces'))) return;
+    const step = e.shiftKey ? 2 : .5, dir = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (dir) { e.preventDefault(); wsNudge(...dir); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); wsSelOp('del'); }
+  });
+}
 
 // ---------- Rendering ----------
 function buildBoard() {
@@ -5668,6 +6524,7 @@ function bind() {
     userView({ first: 0, prev: on - 1, next: on + 1, last: G.hist.length }[b.dataset.nav]);
   });
   $('coinBtn').addEventListener('click', openShop);
+  $('wsOpenBtn').addEventListener('click', () => openWorkshop());
   $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button[data-cat]'); if (b) { shopCat = b.dataset.cat; renderShop(); } });
   $('shopGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
@@ -5675,6 +6532,7 @@ function bind() {
     const act = b.dataset.act;
     if (act === 'fxpv') { if (!Fx.play(b.dataset.id, { loser: 'b', demo: true })) toast('Animations are off because your device is set to reduce motion.'); }
     else if (act === 'listen') Sound.demo(b.dataset.id);
+    else if (act === 'ws' || act === 'wsedit') openWorkshop(act === 'wsedit' ? b.dataset.id : '');
     else if (act === 'buy') buy(shopCat, b.dataset.id); else equip(shopCat, b.dataset.id);
   });
   $('sandboxChk').addEventListener('change', e => setSandbox(e.target.checked));
@@ -5745,6 +6603,7 @@ function bind() {
   const dismiss = id => {
     if (id === 'askModal') answerAsk(false);
     else if (id === 'promoModal') cancelPromo();
+    else if (id === 'wsModal') closeWorkshop();
     else closeModal(id);
   };
   for (const id of ['shopModal', 'overModal', 'promoModal', 'askModal', 'trophyModal', 'pgnModal', 'spotModal']) {
@@ -5752,7 +6611,7 @@ function bind() {
     m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) dismiss(id); });
   }
   addEventListener('keydown', e => {
-    const modalOpen = ['askModal', 'promoModal', 'overModal', 'shopModal', 'trophyModal', 'pgnModal', 'spotModal'].some(id => !$(id).hidden);
+    const modalOpen = ['askModal', 'promoModal', 'overModal', 'shopModal', 'trophyModal', 'pgnModal', 'spotModal', 'wsModal'].some(id => !$(id).hidden);
     if (!modalOpen && /^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key) && !(e.target.closest && e.target.closest('select,input,textarea'))) {
       const on = G.view === null ? G.hist.length : G.view;
       userView({ ArrowLeft: on - 1, ArrowRight: on + 1, Home: 0, End: G.hist.length }[e.key]);
@@ -5764,7 +6623,7 @@ function bind() {
     if (!modalOpen && (e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey
         && !(e.target.closest && e.target.closest('select,input,textarea'))) { setTilt(!settings.tilt); return; }
     if (e.key !== 'Escape') return;
-    const open = ['askModal', 'promoModal', 'overModal', 'trophyModal', 'shopModal', 'pgnModal', 'spotModal'].find(id => !$(id).hidden);
+    const open = ['askModal', 'promoModal', 'overModal', 'trophyModal', 'shopModal', 'pgnModal', 'spotModal', 'wsModal'].find(id => !$(id).hidden);
     if (open) dismiss(open);
     else if (G.sel !== null) { G.sel = null; renderBoard(); }
     else if (bigView) setBig(false);
@@ -5815,6 +6674,7 @@ function start(data) {
     settings.mode = 'online';
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* sandboxed viewer */ }
   } else invite = '';
+  loadMine(); // your workshop sets join the shop before your unlocks are checked against it
   shop = loadShop(data.shop || store.get('chessArena.shop'));
   progress = loadProgress(data.progress || store.get('chessArena.progress'));
   document.body.insertAdjacentHTML('afterbegin', PIECE_DEFS + PIECE_CLIPS);
@@ -5824,6 +6684,7 @@ function start(data) {
   tagMobileTabs();
   setMobTab('game');
   bind();
+  bindWorkshop();
   $('logo').innerHTML = logoSVG();
   renderPoints();
   newGame();
