@@ -6817,48 +6817,608 @@ function aiSuggest(word) { // known things that look most like an unknown word, 
 }
 // Each chess piece keeps its own top when it turns into a thing, so the pieces can still be told apart. Drawn in
 // a 45 by 45 box with the bottom edge at y 11.4, in the side's colours like a real chess piece.
-const AI_TOPS = {
-  k: [['r', 21.3, .4, 2.4, 8.6, .6], ['r', 18.1, 2.6, 8.8, 2.4, .6], ['r', 15.6, 8.4, 13.8, 3, 1.2]],
-  q: [['p', '14.4 11.4 13.4 4.4 18.3 8.2 22.5 3 26.7 8.2 31.6 4.4 30.6 11.4'], ['c', 13.4, 3.6, 1.5], ['c', 22.5, 2.2, 1.5], ['c', 31.6, 3.6, 1.5]],
-  r: [['p', '14 11.4 14 2.6 18 2.6 18 5.4 20.6 5.4 20.6 2.6 24.4 2.6 24.4 5.4 27 5.4 27 2.6 31 2.6 31 11.4']],
-  b: [['c', 22.5, 1.9, 1.5], ['d', 'M22.5 3.3C27 5.6 28.8 9 27.6 11.4H17.4C16.2 9 18 5.6 22.5 3.3Z'], ['slit', 'M24.8 5.6L21.2 9']],
-  n: [['knight']],
-  p: [['c', 22.5, 6, 4.4], ['r', 17, 9.2, 11, 2.4, 1.2]],
+// ---------- Mini AI costumes: the chess piece itself turns into the thing ----------
+// The piece keeps its own outline, so a turtle king still reads as a king. The thing's colours and patterns go on
+// the piece, its face goes on the piece's head, and its wings, ears, tail or feet are fixed on at the right spots.
+const AI_AT = { // head [x, y, rx, ry]; face [x, y, size] (the knight's is side-on); crest [x, y, turn, size]; heights for arms and tail; emblem [x, y, size]
+  p: { head: [22.5, 16.9, 5.4, 5.4], face: [22.5, 17.5, .78], crest: [22.5, 11.7, 0, .78], arms: 23.4, tail: 31, emb: [22.5, 16.9, 7.2] },
+  r: { head: [22.5, 11.3, 7.9, 3.9], face: [22.5, 12.5, .72], crest: [22.5, 7.8, 0, .8], arms: 19.4, tail: 29, emb: [22.5, 26.4, 9.4] },
+  n: { head: [19.4, 12.4, 5.8, 5.8], face: null, crest: [20.6, 5.4, -.1, .7], arms: 25, tail: 28.5, emb: [26.8, 25.6, 7.6] },
+  b: { head: [22.5, 14.2, 6.2, 7.1], face: [22.5, 15.7, .82], crest: [26.4, 10, .6, .72], arms: 21.9, tail: 31, emb: [22.5, 14.8, 7.4] },
+  q: { head: [22.5, 14.8, 7.6, 4.8], face: [22.5, 16, .9], crest: [22.5, 5, 0, .6], arms: 20.4, tail: 30, emb: [22.5, 29.2, 7] },
+  k: { head: [22.5, 14.2, 7.4, 4.1], face: [22.5, 14.5, .9], crest: [27.6, 10.8, .7, .78], arms: 19.4, tail: 30, emb: [22.5, 29.2, 7] },
 };
-const AI_TOP_NAME = { k: "the king's cross", q: "the queen's crown", r: "the rook's battlements", b: "the bishop's mitre", n: "the knight's horse head", p: "the pawn's round head" };
-function aiTop(t, dy) { // a piece's top, a bit bigger than drawn so it reads on the board, moved down by dy, as one group
-  const g = wsGroupId(), grow = d => wsMap(d, (x, y) => [22.5 + (x - 22.5) * 1.15, 11.4 + (y - 11.4) * 1.15]);
-  const parts = AI_TOPS[t].map(P => {
-    const k = P[0];
-    const d = k === 'r' ? wsRoundRect(P[1], P[2], P[3], P[4], P[5]) : k === 'c' ? wsEllipse(P[1], P[2], P[3], P[3])
-      : k === 'p' ? wsPoly(P[1].split(' ').reduce((a, v, i) => (i % 2 ? a[a.length - 1].push(+v) : a.push([+v]), a), [])) : k === 'knight' ? wsStamp('n', 16, -.6, 29, 11.4) : wsFmt(wsParse(P[1]));
-    return k === 'slit' ? { d: grow(d), f: '', s: 'ink', w: .9, g } : { d: grow(d), f: 'side', s: WS_EDGE, w: .9, g };
+const AI_SIDE_FACE = { eyes: [[17.5, 13.8]], nose: [11.6, 18.8], mouth: [13.2, 21], cheeks: [[16.3, 17.6]], s: .8 }; // the knight looks left
+// The parts of each Staunton piece, in order: base, base, body, collar, then the top. These get the top colour, and
+// the small trims (the king's band, the queen's and bishop's balls) the trim colour.
+const AI_TOP = { p: [4], r: [4], n: [], b: [4], q: [4], k: [4, 6] }, AI_TRIM = { p: [], r: [], n: [], b: [6], q: [5, 6, 7, 8, 9], k: [5] };
+
+// Zones: a piece part painted on a hidden canvas, so patterns can be cut to fit inside it.
+let aiCan = null;
+const aiMasks = new Map();
+function aiMask(d) {
+  let M = aiMasks.get(d);
+  if (M) return M;
+  const S = 6, N = 270;
+  if (!aiCan) { aiCan = document.createElement('canvas'); aiCan.width = aiCan.height = N; }
+  const x = aiCan.getContext('2d', { willReadFrequently: true });
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, N, N); x.setTransform(S, 0, 0, S, 0, 0);
+  x.fillStyle = '#000'; x.fill(new Path2D(d));
+  const a = x.getImageData(0, 0, N, N).data, on = new Uint8Array(N * N), L = new Int16Array(N).fill(-1), R = new Int16Array(N).fill(-1);
+  for (let i = 0; i < N * N; i++) on[i] = a[i * 4 + 3] > 127 ? 1 : 0;
+  let y0 = N, y1 = -1, x0 = N, x1 = -1;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (on[i * N + j]) { if (L[i] < 0) L[i] = j; R[i] = j; }
+  for (let i = 0; i < N; i++) if (L[i] >= 0) { if (y0 === N) y0 = i; y1 = i; x0 = Math.min(x0, L[i]); x1 = Math.max(x1, R[i]); }
+  M = {
+    at: (px, py) => { const i = Math.floor(py * S), j = Math.floor(px * S); return i >= 0 && j >= 0 && i < N && j < N && on[i * N + j] === 1; },
+    row: py => { const i = Math.floor(py * S); return i < 0 || i >= N || L[i] < 0 ? null : [L[i] / S, (R[i] + 1) / S]; },
+    box: y1 < 0 ? { x0: 22, y0: 22, x1: 23, y1: 23 } : { x0: x0 / S, y0: y0 / S, x1: (x1 + 1) / S, y1: (y1 + 1) / S },
+  };
+  if (aiMasks.size > 80) aiMasks.clear();
+  aiMasks.set(d, M);
+  return M;
+}
+function aiBand(M, ya, yb, xa = -9, xb = 54) { // the part of a zone inside a box, as one shape
+  ya = Math.max(ya, M.box.y0); yb = Math.min(yb, M.box.y1);
+  const Lp = [], Rp = [];
+  for (let y = ya; y < yb + .3; y += .3) {
+    const yy = Math.min(y, yb), r = M.row(Math.min(Math.max(yy, M.box.y0 + .02), M.box.y1 - .02));
+    if (!r) continue;
+    const l = Math.max(r[0], xa), rr = Math.min(r[1], xb);
+    if (rr - l < .05) continue;
+    Lp.push([l, yy]); Rp.push([rr, yy]);
+  }
+  return Lp.length > 1 ? wsPoly([...Lp, ...Rp.reverse()]) : '';
+}
+function aiClip(M, ax, ay, bx, by) { // the pieces of a straight line that lie inside a zone
+  const n = Math.max(2, Math.ceil(Math.hypot(bx - ax, by - ay) / .12)), P = i => [ax + (bx - ax) * i / n, ay + (by - ay) * i / n];
+  let d = '', run = null;
+  for (let i = 0; i <= n; i++) {
+    const p = P(i), inn = M.at(...p);
+    if (inn && !run) run = p;
+    if (run && (!inn || i === n)) {
+      const e = inn ? p : P(i - 1);
+      if (Math.hypot(e[0] - run[0], e[1] - run[1]) > .25) d += `M${wsNum(run[0])} ${wsNum(run[1])}L${wsNum(e[0])} ${wsNum(e[1])}`;
+      run = null;
+    }
+  }
+  return d;
+}
+const aiFits = (M, x, y, r) => M.at(x, y) && [0, 1, 2, 3, 4, 5, 6, 7].every(i => M.at(x + Math.cos(i * Math.PI / 4) * r, y + Math.sin(i * Math.PI / 4) * r));
+function aiSpots(M, r, gap, rnd) { // spots spread over a zone, each one fully inside, in a shuffled order
+  const b = M.box, sp = 2 * r + gap, out = [];
+  for (let row = 0, y = b.y0 + r + .2; y < b.y1 - r; y += sp * .87, row++) {
+    for (let x = b.x0 + r + .2 + (row % 2 ? sp / 2 : 0); x < b.x1 - r; x += sp) {
+      const jx = x + (rnd() - .5) * gap * .7, jy = y + (rnd() - .5) * gap * .7;
+      if (aiFits(M, jx, jy, r + .3)) out.push([jx, jy]);
+    }
+  }
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+function aiRng(seed) { let s = seed >>> 0 || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+const aiHash = str => [...str].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+const aiXf = (d, ox, oy, k, rot = 0, mx = 1) => { const c = Math.cos(rot), n = Math.sin(rot); return wsMap(d, (x, y) => { x *= mx; return [ox + (x * c - y * n) * k, oy + (x * n + y * c) * k]; }); };
+const aiCirc = (x, y, r) => wsEllipse(x, y, r, r);
+const aiStar = (x, y, r) => WS_SHAPES.star(x - r, y - r, 2 * r, 2 * r);
+const aiSpark = (x, y, r) => wsFmt([['M', x, y - r], ['C', x + r * .15, y - r * .15, x + r * .15, y - r * .15, x + r, y], ['C', x + r * .15, y + r * .15, x + r * .15, y + r * .15, x, y + r],
+  ['C', x - r * .15, y + r * .15, x - r * .15, y + r * .15, x - r, y], ['C', x - r * .15, y - r * .15, x - r * .15, y - r * .15, x, y - r], ['Z']]);
+
+// Patterns painted on a zone: "kind colour numbers…".
+const AI_FUN = ['#30c6b4', '#f6c744', '#2f6fd6', '#ffffff', '#e2412f', '#5cb83a', '#ff8fb1'];
+function aiPat(spec, M, rnd, col) {
+  const [kind, ...a] = spec.trim().split(/\s+/), b = M.box, w = b.x1 - b.x0, h = b.y1 - b.y0, cx = (b.x0 + b.x1) / 2;
+  const C = col(a[0] || 'M2'), num = (i, v) => a[i] !== undefined && !isNaN(+a[i]) ? +a[i] : v, out = [];
+  const fill = (d, f = C) => { if (d) out.push({ d, f, s: '', w: 0 }); };
+  const line = (d, wd = .5, s = C) => { if (d) out.push({ d, f: '', s, w: wd }); };
+  if (kind === 'stripes') { const k = num(1, 3), t = h / (2 * k + 1); for (let i = 0; i < k; i++) fill(aiBand(M, b.y0 + (2 * i + 1) * t, b.y0 + (2 * i + 2) * t)); }
+  else if (kind === 'bands') { const cs = a.map(col), t = h / cs.length; cs.forEach((c, i) => fill(aiBand(M, b.y0 + i * t, b.y0 + (i + 1) * t + .12), c)); }
+  else if (kind === 'hband') fill(aiBand(M, b.y0 + h * num(1, .4), b.y0 + h * num(2, .6)));
+  else if (kind === 'vstripes') { const k = num(1, 2), t = w / (2 * k + 1); for (let i = 0; i < k; i++) fill(aiBand(M, b.y0, b.y1, b.x0 + (2 * i + 1) * t, b.x0 + (2 * i + 2) * t)); }
+  else if (kind === 'vband') { const hw = num(1, 2.4) / 2; fill(aiBand(M, b.y0, b.y1, cx - hw, cx + hw)); }
+  else if (kind === 'ribs') { const k = num(1, 2); for (let i = 1; i <= k; i++) { const x = b.x0 + w * i / (k + 1); line(aiClip(M, x, b.y0, x, b.y1), .55); } }
+  else if (kind === 'midline') line(aiClip(M, cx, b.y0, cx, b.y1), .5);
+  else if (kind === 'belly') {
+    const ya = b.y0 + h * .1, yb = b.y1 - h * .04, ec = (ya + yb) / 2, eh = (yb - ya) / 2, Lp = [], Rp = [];
+    for (let y = ya; y <= yb; y += .3) {
+      const r = M.row(y);
+      if (!r) continue;
+      const m = (r[0] + r[1]) / 2, hw = (r[1] - r[0]) / 2 * .62 * Math.sqrt(Math.max(0, 1 - ((y - ec) / eh) ** 2));
+      if (hw > .1) { Lp.push([m - hw, y]); Rp.push([m + hw, y]); }
+    }
+    if (Lp.length > 2) fill(wsPoly([...Lp, ...Rp.reverse()]));
+  } else if (kind === 'hex') {
+    const r = num(1, 1.05), sx = r * 1.95, sy = r * 1.7;
+    for (let row = 0, y = b.y0 + r * .8; y < b.y1; y += sy, row++) {
+      for (let x = b.x0 + (row % 2 ? sx / 2 : 0); x < b.x1 + r; x += sx) {
+        if (aiFits(M, x, y, r * .9)) fill(wsPoly(Array.from({ length: 6 }, (_, i) => [x + Math.cos(i * Math.PI / 3 + Math.PI / 6) * r * .8, y + Math.sin(i * Math.PI / 3 + Math.PI / 6) * r * .8])));
+      }
+    }
+  } else if (['spots', 'hearts', 'stars', 'pentagons', 'bubbles', 'jewels', 'ornaments', 'pips'].includes(kind)) {
+    const r = num(1, kind === 'pips' ? .85 : 1), many = num(2, kind === 'pips' ? 6 : 99);
+    aiSpots(M, r, kind === 'bubbles' ? .15 : kind === 'pips' ? 2.2 : .9, rnd).slice(0, many).forEach(([x, y], i) => {
+      const d = kind === 'hearts' ? WS_SHAPES.heart(x - r, y - r * .9, 2 * r, 1.8 * r) : kind === 'stars' ? aiStar(x, y, r)
+        : kind === 'pentagons' ? wsPoly(Array.from({ length: 5 }, (_, j) => [x + Math.cos(-Math.PI / 2 + j * 2 * Math.PI / 5) * r, y + Math.sin(-Math.PI / 2 + j * 2 * Math.PI / 5) * r]))
+        : wsEllipse(x, y, r, r * (kind === 'spots' ? .9 : 1));
+      if (kind === 'bubbles') out.push({ d, f: C, s: aiShade(C), w: .35 });
+      else if (kind === 'jewels' || kind === 'ornaments') out.push({ d, f: AI_FUN[(i + (kind === 'jewels' ? 4 : 1)) % AI_FUN.length], s: kind === 'jewels' ? '#ffffff' : '', w: kind === 'jewels' ? .3 : 0 });
+      else fill(d);
+    });
+  } else if (kind === 'dots') aiSpots(M, .3, 1.1, rnd).forEach(([x, y]) => fill(aiCirc(x, y, .3)));
+  else if (kind === 'seeds') aiSpots(M, .45, 1.2, rnd).forEach(([x, y]) => fill(wsEllipse(x, y, .27, .45)));
+  else if (kind === 'sprinkles') aiSpots(M, .5, 1, rnd).forEach(([x, y], i) => { const t = rnd() * Math.PI, c = Math.cos(t) * .5, s = Math.sin(t) * .5; line(`M${wsNum(x - c)} ${wsNum(y - s)}L${wsNum(x + c)} ${wsNum(y + s)}`, .5, AI_FUN[i % AI_FUN.length]); });
+  else if (kind === 'patches') aiSpots(M, 1.6, 1.2, rnd).slice(0, num(1, 4)).forEach(([x, y]) => fill(aiXf(wsEllipse(0, 0, 1.6 * (.75 + rnd() * .25), 1.6 * (.55 + rnd() * .3)), x, y, 1, rnd() * Math.PI)));
+  else if (kind === 'chevrons') aiSpots(M, .7, 1.1, rnd).forEach(([x, y]) => line(`M${wsNum(x - .65)} ${wsNum(y - .3)}L${wsNum(x)} ${wsNum(y + .3)}L${wsNum(x + .65)} ${wsNum(y - .3)}`, .45));
+  else if (kind === 'spines') aiSpots(M, .4, 1.5, rnd).forEach(([x, y]) => line(`M${wsNum(x - .35)} ${wsNum(y - .3)}L${wsNum(x)} ${wsNum(y + .2)}L${wsNum(x + .35)} ${wsNum(y - .3)}`, .35));
+  else if (kind === 'flakes') aiSpots(M, .8, 1.2, rnd).forEach(([x, y]) => line([0, 1, 2].map(i => { const t = i * Math.PI / 3 + Math.PI / 2, c = Math.cos(t) * .8, s = Math.sin(t) * .8; return `M${wsNum(x - c)} ${wsNum(y - s)}L${wsNum(x + c)} ${wsNum(y + s)}`; }).join(''), .4));
+  else if (kind === 'notes') aiSpots(M, 1.5, 1.4, rnd).slice(0, 5).forEach(([x, y]) => { fill(wsEllipse(x - .5, y + .8, .78, .58)); line(`M${wsNum(x + .22)} ${wsNum(y + .75)}L${wsNum(x + .22)} ${wsNum(y - 1.35)}L${wsNum(x + 1.2)} ${wsNum(y - .7)}`, .45); });
+  else if (kind === 'grid' || kind === 'facets') {
+    const g = kind === 'facets' ? 3.2 : 2.2;
+    for (let o = -h; o < w + h; o += g) { line(aiClip(M, b.x0 + o, b.y0, b.x0 + o + h, b.y1), .45); line(aiClip(M, b.x0 + o + h, b.y0, b.x0 + o, b.y1), .45); }
+  } else if (kind === 'bricks') {
+    for (let k = 0, y = b.y0 + 1.7; y < b.y1; y += 1.7, k++) {
+      line(aiClip(M, b.x0, y, b.x1, y), .4);
+      for (let x = b.x0 + (k % 2 ? 1.5 : 0); x < b.x1; x += 3) line(aiClip(M, x, y - 1.7, x, y), .4);
+    }
+  } else if (kind === 'zigzag') {
+    const y = b.y0 + h * num(1, .5);
+    let d = '';
+    for (let x = b.x0, i = 0; x < b.x1; x += 1.1, i++) d += aiClip(M, x, y + (i % 2 ? .8 : -.8), x + 1.1, y + (i % 2 ? -.8 : .8));
+    line(d, .9);
+  } else if (kind === 'shine') {
+    const pts = [];
+    for (let y = b.y0 + h * .16; y < b.y0 + h * .58; y += .5) { const r = M.row(y); if (r && r[1] - r[0] > 2.6) pts.push([wsNum(r[0] + (r[1] - r[0]) * .2 + .35), wsNum(y)]); }
+    if (pts.length > 1) line(wsFmt([['M', ...pts[0]], ...pts.slice(1).map(p => ['L', ...p])]), .8, '#ffffff');
+  } else if (kind === 'ridges') {
+    for (let y = b.y0 + 1.3, i = 0; y < b.y1 - .5; y += 2.1, i++) { const r = M.row(y); if (!r) continue; const len = (r[1] - r[0]) * .42; line(i % 2 ? `M${wsNum(r[1] - .4)} ${wsNum(y)}L${wsNum(r[1] - len)} ${wsNum(y)}` : `M${wsNum(r[0] + .4)} ${wsNum(y)}L${wsNum(r[0] + len)} ${wsNum(y)}`, .5); }
+  } else if (kind === 'veins') {
+    line(aiClip(M, cx, b.y0, cx, b.y1), .5);
+    for (let y = b.y0 + 2; y < b.y1 - 1; y += 2.4) { const r = M.row(y); if (!r) continue; line(aiClip(M, cx, y, cx - (cx - r[0]) * .8, y - 1.6) + aiClip(M, cx, y, cx + (r[1] - cx) * .8, y - 1.6), .4); }
+  } else if (kind === 'balllines') {
+    line(aiClip(M, cx, b.y0, cx, b.y1) + aiClip(M, b.x0, b.y0 + h / 2, b.x1, b.y0 + h / 2) + aiClip(M, b.x0 + w * .22, b.y0, b.x0 + w * .22, b.y1) + aiClip(M, b.x0 + w * .78, b.y0, b.x0 + w * .78, b.y1), .5);
+  } else if (kind === 'strings') {
+    const y = b.y0 + h * .5, r = Math.min(1.6, w * .22);
+    fill(aiCirc(cx, y, r), '#3a2210');
+    line(aiClip(M, cx - .6, b.y0, cx - .6, b.y1) + aiClip(M, cx, b.y0, cx, b.y1) + aiClip(M, cx + .6, b.y0, cx + .6, b.y1), .22, '#f6f1e6');
+  } else if (kind === 'drips') {
+    fill(aiBand(M, b.y0, b.y0 + h * .22));
+    for (const f of [.3, .55, .78]) {
+      const x = b.x0 + w * f, end = b.y0 + h * (.32 + rnd() * .22);
+      fill(aiBand(M, b.y0 + h * .1, end, x - .55, x + .55));
+      if (aiFits(M, x, end, .6)) fill(wsEllipse(x, end, .6, .7));
+    }
+  } else if (kind === 'portholes') {
+    for (let y = b.y0 + 1.6; y < b.y1 - 1; y += 2.6) if (aiFits(M, cx, y, 1.1)) out.push({ d: aiCirc(cx, y, .8), f: '#9fd3ff', s: '#6a7078', w: .35 });
+  }
+  return out;
+}
+
+// The face, on the piece's head: a list of features, drawn in order.
+const AI_FACE_KEEP = new Set(['big', 'frogeyes', 'patches', 'alien', 'robot', 'glasses']); // these bring their own white
+const aiLum = hex => { if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return 1; const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
+function aiFace(tokens, t, col, L, bg) {
+  const F = AI_AT[t].face, side = !F, s = side ? AI_SIDE_FACE.s : F[2], out = [];
+  const eyes = side ? AI_SIDE_FACE.eyes : [[F[0] - 2.6 * s, F[1] - .4 * s], [F[0] + 2.6 * s, F[1] - .4 * s]];
+  const [nx, ny] = side ? AI_SIDE_FACE.nose : [F[0], F[1] + .6 * s], [mx, my] = side ? AI_SIDE_FACE.mouth : [F[0], F[1] + 1.7 * s];
+  const cheeks = side ? AI_SIDE_FACE.cheeks : [[F[0] - 3.9 * s, F[1] + 1 * s], [F[0] + 3.9 * s, F[1] + 1 * s]];
+  const dark = aiLum(bg) < .3, LT = '#f6f1e6', W = '#ffffff', n = v => wsNum(v);
+  let D = '#2a2622', tok = '';
+  const P = (d, f, st, w) => { // on a dark head the small dark marks turn light, so they still show
+    if (dark && st === 'D') st = LT;
+    if (dark && !AI_FACE_KEEP.has(tok)) { if (f === D) f = LT; else if (f === W && tok === 'eyes') f = D; }
+    out.push(aiF(d, f, st, w));
+  };
+  const smile = (x, y, k) => `M${n(x - 1.5 * k)} ${n(y - .4 * k)}C${n(x - .6 * k)} ${n(y + .7 * k)} ${n(x + .6 * k)} ${n(y + .7 * k)} ${n(x + 1.5 * k)} ${n(y - .4 * k)}`;
+  const mz = col(L.mz || '#f3e0c0');
+  for (tok of tokens.split(/\s+/)) {
+    if (tok === 'eyes') for (const [x, y] of eyes) { P(wsEllipse(x, y, .8 * s, 1.05 * s), D, 0); P(aiCirc(x + .28 * s, y - .38 * s, .3 * s), W, 0); }
+    else if (tok === 'big') for (const [x, y] of eyes) { P(aiCirc(x, y, 1.6 * s), W, 'D', .45); P(aiCirc(x + .25 * s, y + .15 * s, .85 * s), D, 0); P(aiCirc(x + .5 * s, y - .2 * s, .3 * s), W, 0); }
+    else if (tok === 'frogeyes') for (const [x, y] of eyes) { const Y = y - 1.9 * s; P(aiCirc(x, Y, 2.2 * s), col('M'), 'D', .6); P(aiCirc(x, Y, 1.5 * s), W, 0); P(aiCirc(x + .2 * s, Y + .2 * s, .8 * s), D, 0); P(aiCirc(x + .45 * s, Y - .2 * s, .28 * s), W, 0); }
+    else if (tok === 'patches') eyes.forEach(([x, y], i) => { P(aiXf(wsEllipse(0, 0, 1.5 * s, 1.95 * s), x, y + .2 * s, 1, i ? -.5 : .5), D, 0); P(aiCirc(x, y, .72 * s), W, 0); P(aiCirc(x + .1 * s, y + .1 * s, .4 * s), D, 0); });
+    else if (tok === 'sleepy') for (const [x, y] of eyes) P(`M${n(x - .9 * s)} ${n(y)}C${n(x - .4 * s)} ${n(y + .75 * s)} ${n(x + .4 * s)} ${n(y + .75 * s)} ${n(x + .9 * s)} ${n(y)}`, '', 'D', .55);
+    else if (tok === 'coal') for (const [x, y] of eyes) P(aiCirc(x, y, .58 * s), D, 0);
+    else if (tok === 'alien') eyes.forEach(([x, y], i) => { P(aiXf(wsEllipse(0, 0, 1.45 * s, 2.1 * s), x, y, 1, side ? .3 : i ? .45 : -.45), '#151515', 0); P(aiCirc(x + .35 * s, y - .7 * s, .38 * s), W, 0); });
+    else if (tok === 'robot') { for (const [x, y] of eyes) P(wsRoundRect(x - s, y - .8 * s, 2 * s, 1.6 * s, .3 * s), '#30c6b4', 'D', .45); P(wsRoundRect(mx - 2 * s, my - .5 * s, 4 * s, 1.3 * s, .3 * s), '#6a7078', 'D', .4); P([-1, 0, 1].map(i => `M${n(mx + i * s)} ${n(my - .5 * s)}V${n(my + .8 * s)}`).join(''), '', '#c8ccd2', .3); }
+    else if (tok === 'skull') { for (const [x, y] of eyes) P(wsEllipse(x, y + .1 * s, 1.25 * s, 1.45 * s), D, 0); P(wsPoly([[nx, ny + .2 * s], [nx - .6 * s, ny + 1.2 * s], [nx + .6 * s, ny + 1.2 * s]]), D, 0); P(`M${n(mx - 1.8 * s)} ${n(my + .4 * s)}H${n(mx + 1.8 * s)}` + [-1.2, -.4, .4, 1.2].map(i => `M${n(mx + i * s)} ${n(my - .2 * s)}V${n(my + 1 * s)}`).join(''), '', 'D', .4); }
+    else if (tok === 'jack') { eyes.forEach(([x, y]) => P(wsPoly([[x - 1.1 * s, y + .7 * s], [x + 1.1 * s, y + .7 * s], [x, y - 1 * s]]), '#3a2210', 0)); P(wsPoly([[mx - 2.4 * s, my - .7 * s], [mx - 1.2 * s, my + .1 * s], [mx, my - .7 * s], [mx + 1.2 * s, my + .1 * s], [mx + 2.4 * s, my - .7 * s], [mx + 1.4 * s, my + 1.2 * s], [mx - 1.4 * s, my + 1.2 * s]]), '#3a2210', 0); }
+    else if (tok === 'ghost') { for (const [x, y] of eyes) P(wsEllipse(x, y, .75 * s, 1.15 * s), D, 0); P(wsEllipse(mx, my + .3 * s, .8 * s, 1.1 * s), D, 0); }
+    else if (tok === 'facepatch') P(side ? aiXf(wsEllipse(0, 0, 4.4, 3.6), 14.6, 17.2, 1, .4) : wsEllipse(F[0], F[1] + .6 * s, 4.3 * s, 3 * s), mz, 'D', .45);
+    else if (tok === 'smile') P(side ? 'M12.4 20.8C13 21.6 14 21.8 14.8 21.3' : smile(mx, my, s), '', 'D', .55);
+    else if (tok === 'bigsmile') P(side ? 'M11.8 20.4C12.6 22.6 14.6 23 15.8 21.4Z' : `M${n(mx - 2.2 * s)} ${n(my - .6 * s)}C${n(mx - 1.6 * s)} ${n(my + 2.2 * s)} ${n(mx + 1.6 * s)} ${n(my + 2.2 * s)} ${n(mx + 2.2 * s)} ${n(my - .6 * s)}Z`, '#5a1a12', 'D', .45);
+    else if (tok === 'w') P(side ? 'M11.8 20.2C12.4 21 13.4 21 13.8 20.4' : `M${n(mx - 1.2 * s)} ${n(my - .1 * s)}C${n(mx - .6 * s)} ${n(my + .5 * s)} ${n(mx)} ${n(my + .2 * s)} ${n(mx)} ${n(my - .6 * s)}C${n(mx)} ${n(my + .2 * s)} ${n(mx + .6 * s)} ${n(my + .5 * s)} ${n(mx + 1.2 * s)} ${n(my - .1 * s)}`, '', 'D', .45);
+    else if (tok === 'open') P(wsEllipse(mx, my, .7 * s, .85 * s), '#5a1a12', 0);
+    else if (tok === 'cheeks') for (const [x, y] of cheeks) P(wsEllipse(x, y, .95 * s, .6 * s), '#ff8fb1', 0);
+    else if (tok === 'nose' || tok === 'pinknose') P(wsPoly([[nx - .75 * s, ny - .1 * s], [nx + .75 * s, ny - .1 * s], [nx, ny + .7 * s]]), tok === 'nose' ? D : '#ff8fb1', 'D', .35);
+    else if (tok === 'muzzle') {
+      if (side) { P(aiXf(wsEllipse(0, 0, 2.9, 2.2), 12.6, 19.6, 1, .35), mz, 'D', .45); P(wsEllipse(11.2, 18.7, .75, .55), D, 0); }
+      else { P(wsEllipse(nx, ny + .8 * s, 2.6 * s, 1.85 * s), mz, 'D', .45); P(wsEllipse(nx, ny + .1 * s, 1 * s, .7 * s), D, 0); P(`M${n(nx)} ${n(ny + .7 * s)}V${n(ny + 1.4 * s)}` + smile(nx, ny + 1.6 * s, .6 * s), '', 'D', .4); }
+    } else if (tok === 'snout') { const [x, y] = side ? [10.8, 19.4] : [nx, ny + .5 * s]; P(wsEllipse(x, y, 1.9 * s, 1.35 * s), '#f27a9e', 'D', .45); P(wsEllipse(x - .6 * s, y, .3 * s, .5 * s) + wsEllipse(x + .6 * s, y, .3 * s, .5 * s), '#8a2a40', 0); }
+    else if (tok === 'cowmuzzle') { const [x, y] = side ? [11.6, 19.8] : [nx, ny + 1.1 * s]; P(wsEllipse(x, y, 3 * s, 2 * s), '#ffb3c6', 'D', .45); P(wsEllipse(x - 1 * s, y, .4 * s, .55 * s) + wsEllipse(x + 1 * s, y, .4 * s, .55 * s), '#8a2a40', 0); }
+    else if (tok === 'beak') P(side ? wsPoly([[12.8, 17.8], [12.8, 20.2], [9, 19.2]]) : wsPoly([[nx - 1.1 * s, ny - .1 * s], [nx + 1.1 * s, ny - .1 * s], [nx, ny + 1.9 * s]]), '#f6a12c', 'D', .45);
+    else if (tok === 'bill') P(side ? wsEllipse(10.6, 19.4, 2.5, 1.1) : wsEllipse(nx, ny + .5 * s, 2.1 * s, .95 * s), '#f28c28', 'D', .45);
+    else if (tok === 'whiskers') for (const g of side ? [-1] : [-1, 1]) { const x = nx + g * 1.6 * s, y = ny + .5 * s; P([[5.6, -.2], [5.8, .8], [5.4, 1.8]].map(([dx, dy]) => `M${n(x)} ${n(y)}L${n(nx + g * dx * s)} ${n(ny + dy * s)}`).join(''), '', 'D', .3); }
+    else if (tok === 'teeth') P(wsRoundRect(mx - .75 * s, my - .5 * s, 1.5 * s, 1.15 * s, .2 * s), W, 'D', .35);
+    else if (tok === 'fangs') { P(side ? 'M12.4 20.8C13 21.6 14 21.8 14.8 21.3' : smile(mx, my, s), '', 'D', .5); for (const g of side ? [0] : [-1, 1]) { const x = side ? 13.4 : mx + g * .8 * s, y = side ? 21.3 : my + .25 * s; P(wsPoly([[x - .35 * s, y], [x + .35 * s, y], [x, y + .9 * s]]), W, 'D', .25); } }
+    else if (tok === 'tongue') { const [x, y] = side ? [12.4, 21.4] : [mx, my + .4 * s]; P(`M${n(x - .7 * s)} ${n(y - .2 * s)}C${n(x - .7 * s)} ${n(y + 1.6 * s)} ${n(x + .7 * s)} ${n(y + 1.6 * s)} ${n(x + .7 * s)} ${n(y - .2 * s)}Z`, '#ff7a8a', 'D', .35); }
+    else if (tok === 'forked') { const [x, y] = side ? [11.4, 21] : [mx, my]; P(`M${n(x)} ${n(y)}V${n(y + 1.8 * s)}M${n(x)} ${n(y + 1.8 * s)}L${n(x - .5 * s)} ${n(y + 2.5 * s)}M${n(x)} ${n(y + 1.8 * s)}L${n(x + .5 * s)} ${n(y + 2.5 * s)}`, '', '#e2412f', .45); }
+    else if (tok === 'sharkteeth') { const [x, y] = side ? [13, 21] : [mx, my]; P(`M${n(x - 2.2 * s)} ${n(y - .4 * s)}C${n(x - 1.4 * s)} ${n(y + 1.8 * s)} ${n(x + 1.4 * s)} ${n(y + 1.8 * s)} ${n(x + 2.2 * s)} ${n(y - .4 * s)}Z`, '#5a1a12', 'D', .4); P(wsPoly([[x - 1.8 * s, y - .3 * s], [x - 1.3 * s, y + .4 * s], [x - .8 * s, y - .3 * s], [x - .3 * s, y + .5 * s], [x + .2 * s, y - .3 * s], [x + .7 * s, y + .5 * s], [x + 1.2 * s, y - .3 * s], [x + 1.6 * s, y + .3 * s], [x + 1.9 * s, y - .3 * s]]), W, 0); }
+    else if (tok === 'carrot') P(side ? wsPoly([[12.4, 18.6], [12.4, 19.8], [8.2, 19.4]]) : wsPoly([[nx, ny - .3 * s], [nx + 3.6 * s, ny + .3 * s], [nx, ny + .9 * s]]), '#f28c28', 'D', .4);
+    else if (tok === 'trunk') { const d = side ? 'M11.6 19C9.6 20.6 9.4 23.6 10.6 25.4' : `M${n(nx)} ${n(ny - .4 * s)}C${n(nx)} ${n(ny + 3 * s)} ${n(nx + .4 * s)} ${n(ny + 5 * s)} ${n(nx + 2.4 * s)} ${n(ny + 5.6 * s)}`; P(d, '', 'D', 3 * s); P(d, '', col('M'), 2 * s); }
+    else if (tok === 'tusks') for (const g of side ? [-1] : [-1, 1]) { const x = side ? 12.4 : nx + g * 1.4 * s, y = side ? 21 : ny + 1.4 * s, d = `M${n(x)} ${n(y)}C${n(x + g * .2 * s)} ${n(y + 1.2 * s)} ${n(x + g * .9 * s)} ${n(y + 1.8 * s)} ${n(x + g * 1.6 * s)} ${n(y + 1.8 * s)}`; P(d, '', 'D', 1.1 * s); P(d, '', W, .6 * s); }
+    else if (tok === 'glasses') { for (const [x, y] of eyes) P(aiCirc(x, y, 1.7 * s), '', D, .6); if (!side) P(`M${n(eyes[0][0] + 1.7 * s)} ${n(eyes[0][1])}C${n(F[0] - .5 * s)} ${n(eyes[0][1] - .6 * s)} ${n(F[0] + .5 * s)} ${n(eyes[0][1] - .6 * s)} ${n(eyes[1][0] - 1.7 * s)} ${n(eyes[1][1])}`, '', D, .5); }
+  }
+  return out;
+}
+function aiF(d, f, s, w) { // a shape: fill, then a line ('D' or nothing for the dark outline, 0 or '' for none)
+  const line = s === 0 || s === '' ? '' : s === undefined || s === 'D' ? AI_INK : s;
+  return { d, f: f || '', s: line, w: line ? (w === undefined ? .6 : w) : 0 };
+}
+
+// Parts fixed onto the piece. [where, angle, default colour, layer, shapes]: shapes are [path, fill, line, width] in a
+// small frame of their own. Head parts point up from where they sit and come in pairs; arm parts point out to the
+// right from the body's edge and are mirrored to the left; tail parts stick out on the right; crest parts sit on top.
+// In a shape, 'C' is the part's colour (the thing's colour when none is given) and 'C2' a darker shade of it.
+const AI_PARTS = {
+  'ears-cat': ['head', .85, '', 'b', [['M-2.6 1.2L.2 -5.4L2.8 1.4Z', 'C'], ['M-1.2 .4L.2 -3.3L1.5 .5Z', '#ff8fb1', 0]]],
+  'ears-fox': ['head', .8, '', 'b', [['M-3 1.4L.8 -6.6L3.3 1.6Z', 'C'], ['M-1.4 .6L.7 -4.3L1.8 .7Z', '#2a2622', 0]]],
+  'ears-round': ['head', .95, '', 'b', [[aiCirc(0, -1.6, 2.9), 'C'], [aiCirc(0, -1.6, 1.6), 'C2', 0]]],
+  'ears-big': ['head', 1, '', 'b', [[aiCirc(0, -2.4, 4), 'C'], [aiCirc(0, -2.4, 2.5), '#ffb3c6', 0]]],
+  'ears-long': ['head', .32, '', 'b', [['M-1.9 1.2C-2.8 -4 -2 -9.6 0 -10C2 -9.6 2.8 -4 1.9 1.2Z', 'C'], ['M-.9 .4C-1.4 -3.6 -1 -7.6 0 -8C1 -7.6 1.4 -3.6 .9 .4Z', '#ff8fb1', 0]]],
+  'ears-pig': ['head', .8, '', 'b', [['M-2.3 1L.7 -3.8L2.6 1Z', 'C'], ['M-1 .4L.6 -2.2L1.4 .4Z', '#e8789a', 0]]],
+  'ears-horse': ['head', .5, '', 'b', [['M-1.7 1.2C-1.6 -2 -.6 -4.6 .5 -6C1.5 -3.8 1.9 -1 1.7 1.2Z', 'C'], ['M-.7 .4C-.6 -1.6 0 -3.2 .5 -4C1 -2.6 1.1 -1 .9 .4Z', 'C2', 0]]],
+  'ears-bat': ['head', .7, '', 'b', [['M-2.4 1.2L.4 -6.4L2.6 1.4Z', 'C'], ['M-1.1 .4L.3 -4.2L1.4 .5Z', '#ff8fb1', 0]]],
+  'ears-tuft': ['head', .75, '', 'b', [['M-1.8 1.2L1.4 -4.8L2.2 1.2Z', 'C']]],
+  horns: ['head', .55, '#f6e7c4', 'b', [['M-1.2 1C-1.5 -1.6 -.6 -4.2 1.9 -5.3C.8 -3.4 .8 -1.6 1.3 1Z', 'C']]],
+  antennae: ['head', .32, '', 'b', [['M0 0C.3 -2.4 1.3 -4.4 2.6 -5.8', '', 'C', .6], [aiCirc(2.6, -5.8, .9), 'C']]],
+  eyestalks: ['head', .35, '', 'f', [['M0 .5L.6 -4.2', '', 'C', 1.2], [aiCirc(.7, -5, 1.35), '#ffffff'], [aiCirc(.85, -4.9, .65), '#2a2622', 0]]],
+  bells: ['head', .8, '#f6c744', 'b', [['M-2.4 .4C-2.4 -2.8 2.4 -2.8 2.4 .4Z', 'C']]],
+  horn: ['top', .45, '#f6c744', 'f', [['M-1.5 .8L0 -7.6L1.5 .8Z', 'C'], ['M-1 -1L1 -1.6M-.7 -3.2L.7 -3.7M-.4 -5.3L.4 -5.7', '', 'C2', .4]]],
+  'wings-bug': ['arms', 0, '#e3f3ff', 'b', [['M0 0C2 -5 8 -9 11 -7C13 -5 10 -1 0 0Z', 'C'], ['M0 .6C3 1 8 2 8.6 5C9 7.6 5 7.6 3 5C1.6 3.6 .6 2 0 .6Z', 'C'], ['M.6 -.2C4 -2.8 7 -4.8 9.6 -6.4M.8 .9C3.6 2 5.6 3.4 6.8 5.2', '', 'C2', .45]]],
+  'wings-bird': ['arms', 0, '', 'b', [['M0 -1.2C3.4 -2.4 7.6 -1.4 9.4 2C8.4 2.5 7.4 2.3 6.7 2C6.9 2.9 6.2 3.8 5.1 3.7C4.6 3.6 4.2 3.4 3.9 3C3.6 3.9 2.6 4.5 1.6 4.1C.8 3.6 .2 2.4 0 1.4Z', 'C2']]],
+  'wings-bat': ['arms', 0, '', 'b', [['M0 -1C3 -5 9 -8 13 -6C11.6 -4.4 11.4 -2.6 12 -.6C10.2 -1.6 8.4 -1.2 7.6 .4C6.6 -.8 4.6 -.8 3.6 .6C2.6 0 1.2 .2 0 1Z', 'C'], ['M.4 -.8L12.4 -5.8M.4 -.2L7.4 .1M.4 .2L3.6 .5', '', 'C2', .4]]],
+  'wings-butterfly': ['arms', 0, '#7a5cd6', 'b', [['M0 -.6C2 -7 9 -11 12.2 -8.2C14.8 -5.8 11 -1.2 0 0Z', 'C'], ['M0 .5C4 .6 9.2 2 9.6 5.6C9.8 8.6 5.4 8.6 3.4 6C2 4.2 .8 2.4 0 .5Z', 'C2'], [aiCirc(8.4, -5.6, 1.6), '#f6c744', 0], [aiCirc(6.2, 4.8, 1.1), '#ffffff', 0]]],
+  fins: ['arms', 0, '', 'b', [['M0 -1.4C3 -1.6 5.4 0 6.2 3.4C4.4 2.6 2.2 2.4 0 2.2Z', 'C']]],
+  flippers: ['arms', 0, '', 'b', [['M0 -1.2C2.4 -.4 3.8 2.6 3.6 6.6C2.2 5.8 .8 3.8 0 2Z', 'C']]],
+  paws: ['arms', 0, '', 'b', [['M0 -1.3C2.3 -1.4 3.8 -.2 3.8 1.5C3.8 3 2.4 3.5 1.1 2.9L0 2.3Z', 'C']]],
+  'arms-stick': ['arms', 0, '#6b3d0e', 'b', [['M0 0L6.4 -3.2M4.6 -2.3L5.4 -4.6M4.6 -2.3L6.8 -1.4', '', 'C', .9]]],
+  'arms-robot': ['arms', 0, '#6a7078', 'b', [['M0 -1.1H4.4C5.2 -1.1 5.6 -.6 5.6 .2V4.6H3.6V1.1H0Z', 'C'], ['M3.2 5.2C3.2 6.8 6 6.8 6 5.2', '', 'D', .7]]],
+  claws: ['arms', 0, '', 'b', [['M0 0C2.4 -.6 4 -2.4 4.4 -5', '', 'D', 2.2], ['M0 0C2.4 -.6 4 -2.4 4.4 -5', '', 'C', 1.4], ['M4.4 -4.6C2.2 -5.6 2.2 -9.2 4.4 -10.4C4.2 -8.8 5.2 -7.8 6.6 -8.2C7 -6.2 6.2 -4.8 4.4 -4.6Z', 'C']]],
+  legs8: ['arms', 0, '', 'b', [['M0 -2C3 -5 6 -5 8 -2M0 0C3 -2.4 7 -1.6 9 1.6M0 2C3 1 6.6 3 7.6 6.6M0 4C2 4 4.4 6.4 4.8 9', '', 'C', 1.1]]],
+  legs6: ['arms', 0, '#2a2622', 'b', [['M0 2L3 .4M0 4.2L3.4 4.6M0 6.2L2.8 8.4', '', 'C', .8]]],
+  cactusarms: ['arms', 0, '', 'b', [['M0 -1H2.4C3.4 -1 4 -1.6 4 -2.6V-6.2C4 -7.8 6.4 -7.8 6.4 -6.2V-2C6.4 .6 4.8 1.6 2.6 1.6H0Z', 'C']]],
+  handles: ['arms', 0, '', 'b', [['M0 -2.2C4.2 -2.8 5.2 3.2 0 3.4', '', 'D', 2.2], ['M0 -2.2C4.2 -2.8 5.2 3.2 0 3.4', '', 'C', 1.3]]],
+  planewings: ['arms', 0, '', 'b', [['M0 -1L11 2.4V4.2L0 2.6Z', 'C']]],
+  puffs: ['arms', 0, '', 'b', [[aiCirc(1.2, -1, 2.7), 'C'], [aiCirc(3.6, 1.8, 2.2), 'C']]],
+  leafarms: ['arms', 0, '#5cb83a', 'b', [['M0 2C1.6 -1 4.6 -2.2 6.6 -1.6C5.6 1.2 2.8 2.6 0 2Z', 'C'], ['M0 2C2 .6 4 -.6 6.2 -1.4', '', 'C2', .4]]],
+  points: ['arms', 0, '', 'b', [['M0 -1.8L6.4 .6L0 2.4Z', 'C']]],
+  wrapper: ['arms', 0, '', 'b', [['M0 0L5 -3.4V3.4Z', 'C']]],
+  sparks: ['arms', 0, '#f6c744', 'f', [['M1.4 -2.4L3.4 -4.4M2 0H4.6M1.4 2.4L3.4 4.4', '', 'C', .7]]],
+  flames: ['arms', 0, '#f28c28', 'b', [['M0 2C2 1 4 -1 3.6 -4.6C5.4 -3 6.6 -.4 5.6 2.4C5 4 2.6 4.4 0 3.6Z', 'C']]],
+  tail: ['tail', 0, '', 'b', [['M0 0C3 0 5.2 -2 5.2 -5.4C5.2 -7 6.4 -7.6 7.1 -6.6', '', 'D', 2.4], ['M0 0C3 0 5.2 -2 5.2 -5.4C5.2 -7 6.4 -7.6 7.1 -6.6', '', 'C', 1.5]]],
+  longtail: ['tail', 0, '', 'b', [['M0 0C3 1 5 -1 6.4 -4C7.4 -6.2 9 -6.4 9.6 -5', '', 'D', 1.5], ['M0 0C3 1 5 -1 6.4 -4C7.4 -6.2 9 -6.4 9.6 -5', '', 'C', .8]]],
+  bushy: ['tail', 0, '', 'b', [['M0 -.4C3 -1.4 6 -4.4 6.6 -8.2C7.2 -10.8 9.9 -9.8 9.7 -6.8C9.3 -2.2 5 1.8 0 2.2Z', 'C'], ['M6.6 -8.2C7.2 -10.8 9.9 -9.8 9.7 -6.8C8.6 -7.1 7.6 -7.5 6.6 -8.2Z', '#ffffff']]],
+  curl: ['tail', 0, '', 'b', [['M0 0C1.6 0 2.6 -1.2 2 -2.2C1.4 -3 .4 -2.4 .8 -1.6C1.4 -.4 3.4 -.6 4 -2', '', 'C2', .9]]],
+  tufttail: ['tail', 0, '', 'b', [['M0 0C2 .4 3.4 -1 4.2 -3.4', '', 'D', 1.3], ['M0 0C2 .4 3.4 -1 4.2 -3.4', '', 'C', .7], [wsEllipse(4.5, -4.4, 1, 1.4), 'C2']]],
+  fishtail: ['tail', 0, '', 'b', [['M0 0L4.8 -4.4C4.2 -1.6 4.2 1.6 4.8 4.4Z', 'C']]],
+  spiketail: ['tail', 0, '', 'b', [['M0 -1.4C4 -1.2 7 0 9.4 3.4C6.4 2.6 3 2.4 0 2.2Z', 'C']]],
+  puff: ['tail', 0, '#ffffff', 'b', [[aiCirc(1, 0, 1.7), 'C']]],
+  shell: ['tail', 0, '#e8b04a', 'f', [[aiCirc(.6, -4.6, 5.8), 'C'], ['M.6 -4.6C.6 -5.6 2.2 -5.8 2.4 -4.6C2.6 -2.8 0 -1.8 -1.3 -3.3C-2.9 -5.4 -1 -8.6 1.9 -8.3C5 -7.8 6.4 -4.3 4.8 -1.6', '', 'C2', .8]]],
+  stemleaf: ['crest', 0, '#4f9d3a', 'f', [['M0 .6C0 -1.4 .5 -2.8 1.5 -3.8', '', '#6b3d0e', .9], ['M.9 -2.2C2.5 -4.5 5.2 -4.8 6.6 -3.8C5.2 -1.6 2.9 -1 .9 -2.2Z', 'C']]],
+  leaves: ['crest', 0, '#4f9d3a', 'f', [['M0 .6C-3 -.8 -4.6 -3.2 -4.4 -5.2C-2.2 -4.6 -.6 -2.6 0 .6Z', 'C'], ['M0 .6C3 -.8 4.6 -3.2 4.4 -5.2C2.2 -4.6 .6 -2.6 0 .6Z', 'C'], ['M0 .6C-1.2 -2.4 -1 -5.6 0 -7C1 -5.6 1.2 -2.4 0 .6Z', 'C']]],
+  tuft: ['crest', 0, '', 'f', [['M0 .5C-.6 -1.6 -2 -2.6 -3 -2.2M0 .5C.4 -1.8 1.6 -3 2.8 -2.8M0 .5V-2.6', '', 'D', .6]]],
+  spout: ['crest', 0, '#7fc4ff', 'f', [['M0 0C-.6 -2 -2.4 -3.2 -3.8 -3M0 0V-4.2M0 0C.6 -2 2.4 -3.2 3.8 -3', '', 'C', 1.1]]],
+  flame: ['crest', 0, '#f28c28', 'f', [['M0 .6C-2.2 .6 -2.8 -1.8 -1.6 -3.6C-1.2 -2.6 -.6 -2.4 -.4 -2.8C-.6 -4.2 .2 -5.6 1.2 -6.4C1 -4.8 2.6 -3.8 2.4 -1.6C2.2 -.2 1.2 .6 0 .6Z', 'C'], ['M.2 .2C-.9 .2 -1.2 -1 -.6 -1.8C-.3 -1.3 0 -1.3 .2 -1.6C.2 -2.4 .6 -3 1 -3.4C1 -2.4 1.6 -1.8 1.5 -.9C1.4 -.2 .9 .2 .2 .2Z', '#f6c744', 0]]],
+  smoke: ['crest', 0, '#c8ccd2', 'f', [[aiCirc(1.2, -2, 1.6), 'C'], [aiCirc(3.2, -4.6, 2), 'C'], [aiCirc(6, -6.4, 1.6), 'C']]],
+  fuse: ['crest', 0, '#f6c744', 'f', [['M0 .5C.4 -1.4 1.6 -2.4 2.6 -3.4', '', '#8a6a3a', .9], [aiStar(3, -4, 1.8), 'C']]],
+  cherry: ['crest', 0, '#e2412f', 'f', [['M.2 -2C.6 -3.6 1.4 -4.2 2.2 -4.6', '', 'D', .5], [aiCirc(0, -1.3, 1.6), 'C'], [aiCirc(-.5, -1.8, .4), '#ffffff', 0]]],
+  bow: ['crest', 0, '#f6c744', 'f', [['M0 0C-1.6 -2.6 -4 -2.2 -3.4 -.4C-3 .8 -1.2 .4 0 0Z', 'C'], ['M0 0C1.6 -2.6 4 -2.2 3.4 -.4C3 .8 1.2 .4 0 0Z', 'C'], [aiCirc(0, -.2, .8), 'C']]],
+  topstar: ['crest', 0, '#f6c744', 'f', [[aiStar(0, -2.6, 2.8), 'C']]],
+  flowertop: ['crest', 0, '#ff8fb1', 'f', [...[0, 1, 2, 3, 4].map(i => [aiCirc(Math.cos(i * 1.2566 - 1.57) * 1.2, -1.8 + Math.sin(i * 1.2566 - 1.57) * 1.2, 1), 'C', 0]), [aiCirc(0, -1.8, .7), '#f6c744', 0]]],
+  antenna: ['crest', 0, '#e2412f', 'f', [['M0 .5V-3.4', '', 'D', .8], [aiCirc(0, -4.2, 1.1), 'C']]],
+  flag: ['crest', 0, '#e2412f', 'f', [['M0 .5V-6', '', 'D', .6], ['M0 -6L3.8 -4.8L0 -3.6Z', 'C']]],
+  popcorn: ['crest', 0, '#fff6d8', 'f', [[aiCirc(-1.6, -1.2, 1.6), 'C'], [aiCirc(1.4, -1.6, 1.7), 'C'], [aiCirc(0, -3.2, 1.6), 'C']]],
+  candle: ['crest', 0, '#30c6b4', 'f', [['M-.6 .6V-3.6H.6V.6Z', 'C'], ['M0 -3.8C-.8 -4.4 -.6 -5.4 0 -6.2C.6 -5.4 .8 -4.4 0 -3.8Z', '#f28c28', 0]]],
+  mast: ['crest', 0, '#ffffff', 'f', [['M0 .5V-7.4', '', '#6b3d0e', .7], ['M.4 -7L4.6 -.8H.4Z', 'C']]],
+};
+function aiWear(spec, t, col, sil, back, front, main) { // one part, put in place
+  const words = spec.trim().split(/\s+/), [kind, c0] = words, AT = AI_AT[t], [hx, hy, rx, ry] = AT.head;
+  if (kind === 'emb') { // a small picture of something on the piece's body
+    const [ex, ey, size] = AT.emb, name = words.slice(1).filter(w => w[0] !== '#').join(' '), shapes = AI_THINGS[name] ? aiThing(name, words.find(w => w[0] === '#') || '') : [];
+    const B = shapes.reduce((b, s) => { const o = wsBox(s.d); return { x0: Math.min(b.x0, o.x0), y0: Math.min(b.y0, o.y0), x1: Math.max(b.x1, o.x1), y1: Math.max(b.y1, o.y1) }; }, { x0: 45, y0: 45, x1: 0, y1: 0 });
+    const k = size / Math.max(1, B.x1 - B.x0, B.y1 - B.y0);
+    for (const s of shapes) front.push({ ...s, d: wsMap(s.d, (x, y) => [ex + (x - (B.x0 + B.x1) / 2) * k, ey + (y - (B.y0 + B.y1) / 2) * k]), w: wsNum(Math.max(.25, s.w * k)) });
+    return;
+  }
+  const C = c0 ? col(c0) : null, def = AI_PARTS[kind];
+  const C1 = C || (def && def[2] ? def[2] : main), C2 = aiShade(C1), pick = v => v === 'C' ? C1 : v === 'C2' ? C2 : v === 'D' || v === undefined ? AI_INK : v;
+  const sh = ([d, f, s, w], x, y, k, rot, mx) => aiF(aiXf(d, x, y, k, rot, mx), pick(f || ''), s === 0 ? 0 : pick(s), w === undefined ? .6 : w);
+  const hk = Math.min(1.1, Math.max(.75, rx / 6.6)), hp = a => [hx + rx * Math.sin(a), hy - ry * Math.cos(a)];
+  if (def) {
+    const [where, ang, , layer, shapes] = def, L = layer === 'f' ? front : back;
+    if (where === 'head') { const a = t === 'n' ? Math.min(ang, .32) : ang; for (const g of [1, -1]) { const [x, y] = hp(g * a); for (const s of shapes) L.push(sh(s, x, y, hk, g * a, g)); } }
+    else if (where === 'top') { const [x, y] = hp(ang); for (const s of shapes) L.push(sh(s, x, y, hk, ang, 1)); }
+    else if (where === 'crest') { const [x, y, rot, k] = AT.crest; for (const s of shapes) L.push(sh(s, x, y, k, rot, 1)); }
+    else if (where === 'arms' || where === 'tail') {
+      const y = where === 'arms' ? AT.arms : AT.tail, r = sil.row(y) || [18, 27], k = where === 'arms' ? Math.min(1, Math.max(.72, (r[1] - r[0]) / 12)) : .9;
+      for (const g of where === 'arms' ? [1, -1] : [1]) for (const s of shapes) L.push(sh(s, g > 0 ? r[1] - .3 : r[0] + .3, y, k, 0, g));
+    }
+    return;
+  }
+  const n = wsNum, F = (d, f, s, w) => aiF(d, f, s, w);
+  if (kind === 'mane' || kind === 'rays' || kind === 'petals' || kind === 'glow') { // rings around the head
+    const N = kind === 'petals' ? 8 : kind === 'mane' ? 11 : 10, R = [rx + (kind === 'mane' ? 3.2 : 1.4), ry + (kind === 'mane' ? 3.2 : 1.4)], at = (a, k) => [hx + Math.sin(a) * (R[0] + k), hy - Math.cos(a) * (R[1] + k)];
+    if (kind === 'mane') {
+      const seg = [];
+      for (let i = 0; i < N; i++) { const a0 = i * 2 * Math.PI / N, a1 = (i + 1) * 2 * Math.PI / N, am = (a0 + a1) / 2; if (!i) seg.push(['M', ...at(a0, 0)]); seg.push(['C', ...at(a0 + (am - a0) * .3, 2.4), ...at(am + (a1 - am) * .7, 2.4), ...at(a1, 0)]); }
+      back.push(F(wsFmt([...seg, ['Z']]), C1));
+    } else if (kind === 'rays') { let d = ''; for (let i = 0; i < N; i++) { const a = i * 2 * Math.PI / N; d += wsPoly([at(a - .2, -1.2), at(a, 3.2), at(a + .2, -1.2)]); } back.push(F(d, C1)); }
+    else if (kind === 'petals') for (let i = 0; i < N; i++) { const a = i * 2 * Math.PI / N, [x, y] = at(a, .4); back.push(F(aiXf(wsEllipse(0, 0, 1.7, 2.6), x, y, 1, a), C1)); }
+    else { let d = ''; for (let i = 0; i < N; i++) { const a = i * 2 * Math.PI / N, p = at(a, .6), q = at(a, 2.6); d += `M${n(p[0])} ${n(p[1])}L${n(q[0])} ${n(q[1])}`; } back.push(F(d, '', C || '#f6c744', .9)); }
+  } else if (kind === 'hair') { // a mane down the back of the head
+    const d = t === 'n' ? 'M24 8C29 9 33 14 33.6 20C33.8 24 33.4 28 33 31C31.4 26 30.6 20 28.4 15C27 12 25.6 10 24 8Z'
+      : wsFmt([['M', hx + rx * .1, hy - ry * 1.05], ['C', hx + rx * .9, hy - ry * 1.3, hx + rx + 3, hy - ry * .3, hx + rx + 2.4, hy + ry * .6], ['C', hx + rx + 2, hy + ry + 2, hx + rx + 3.2, hy + ry + 4, hx + rx + 1.2, hy + ry + 5.4], ['C', hx + rx + .6, hy + ry + 2.6, hx + rx * .5, hy + ry * .6, hx + rx * .3, hy - ry * .2], ['Z']]);
+    back.push(F(d, C1));
+  } else if (kind === 'ears-floppy') {
+    for (const g of [1, -1]) { const x = t === 'n' ? (g > 0 ? 24 : 18.4) : hx + g * rx * .8, y = t === 'n' ? 8.4 : hy - ry * .55; front.push(F(aiXf('M0 -1.4C2.8 -2.2 4.3 0 3.9 4C3.7 6.2 2.1 7.1 1 6C.4 4 .4 1.5 0 -1.4Z', x, y, hk, 0, t === 'n' ? 1 : g), C1)); }
+  } else if (kind === 'ears-side') {
+    for (const g of t === 'n' ? [1] : [1, -1]) { const x = t === 'n' ? 25.6 : hx + g * (rx + 1.3), y = t === 'n' ? 9.6 : hy - ry * .25; back.push(F(aiXf(wsEllipse(0, 0, 2.4, 1.15), x, y, hk, g * .35), C1)); back.push(F(aiXf(wsEllipse(.3 * g, 0, 1.3, .55), x, y, hk, g * .35), '#ffb3c6', 0)); }
+  } else if (kind === 'ears-elephant') {
+    for (const g of t === 'n' ? [1] : [1, -1]) { const x = t === 'n' ? 26.4 : hx + g * (rx + 2), y = t === 'n' ? 14 : hy + ry * .35; back.push(F(wsEllipse(x, y, 3.7 * hk, 4.7 * hk), C1)); back.push(F(wsEllipse(x + g * .4, y, 2.3 * hk, 3.3 * hk), '#ffc6d6', 0)); }
+  } else if (kind === 'feet') for (const g of [1, -1]) front.push(F(wsEllipse(22.5 + g * 6.8, 35.7, 2.9, 1.55), C1, 'D', .55));
+  else if (kind === 'toes') for (const g of [1, -1]) front.push(F(aiXf('M0 0L-1.3 1.7M0 0V2M0 0L1.3 1.7', 22.5 + g * 4, 34.4, 1), '', C1, .8));
+  else if (kind === 'tentacles') {
+    const r = sil.row(33.4) || [17, 28], m = (r[0] + r[1]) / 2, list = ['M0 0C.6 2.4 2.6 3.2 3.4 5.4', 'M0 0C1.6 1.6 4.6 1.4 6.4 3.4', 'M0 0C2.4 .4 6 -.6 8.6 1.2'];
+    for (const g of [1, -1]) list.forEach((d, i) => { const p = aiXf(d, m + g * (r[1] - m) * (.15 + i * .38), 33.4, 1, 0, g); front.push(F(p, '', 'D', 2.6)); front.push(F(p, '', C1, 1.7)); });
+  } else if (kind === 'wheels') for (const x of [13.4, 31.6]) { front.push(F(aiCirc(x, 39.4, 3.3), '#2a2622', 0)); front.push(F(aiCirc(x, 39.4, 1.3), '#c8ccd2', 0)); }
+  else if (kind === 'lights') for (const x of [12.2, 32.8]) front.push(F(aiCirc(x, 36, 1), '#f6e06a', 'D', .4));
+  else if (kind === 'waves') { const seg = [['M', 8, 38.6]]; for (let x = 8; x < 37; x += 3) seg.push(['C', x + .8, 37.4, x + 2.2, 37.4, x + 3, 38.6]); seg.push(['L', 37, 41.8], ['L', 8, 41.8], ['Z']); front.push(F(wsFmt(seg), C1, 'D', .5)); }
+  else if (kind === 'puffs-base') for (const g of [1, -1]) { front.push(F(aiCirc(22.5 + g * 13.6, 37.4, 3.2), C1, 'D', .55)); front.push(F(aiCirc(22.5 + g * 10.4, 39.4, 2.6), C1, 'D', .55)); }
+  else if (kind === 'drops') for (const [x, y] of [[6.4, 26], [38.4, 22], [5, 35], [40, 32]]) front.push(F(`M${x} ${y}C${n(x - 1)} ${n(y + 1.6)} ${n(x - 1.2)} ${n(y + 2.2)} ${n(x - 1.2)} ${n(y + 2.6)}C${n(x - 1.2)} ${n(y + 3.4)} ${n(x - .6)} ${n(y + 3.8)} ${x} ${n(y + 3.8)}C${n(x + .6)} ${n(y + 3.8)} ${n(x + 1.2)} ${n(y + 3.4)} ${n(x + 1.2)} ${n(y + 2.6)}C${n(x + 1.2)} ${n(y + 2.2)} ${n(x + 1)} ${n(y + 1.6)} ${x} ${y}Z`, C1, 'D', .4));
+  else if (kind === 'finsbase') { const r = sil.row(31) || [16, 29]; for (const g of [1, -1]) back.push(F(aiXf('M0 -6.4C2.6 -5 4.4 -2.4 4.6 1.6H0Z', g > 0 ? r[1] - .4 : r[0] + .4, 33.6, 1, 0, g), C1)); }
+  else if (kind === 'string') front.push(F('M22.5 41C21.6 42.2 23.4 42.8 22.4 44.2', '', 'D', .5));
+  else if (kind === 'buttons' || kind === 'windows' || kind === 'door' || kind === 'panel' || kind === 'scarf' || kind === 'guard' || kind === 'saucer' || kind === 'ring') {
+    const S = sil, y0 = AT.arms + 1.4, y1 = 33.6, mid = y => { const r = S.row(y); return r ? (r[0] + r[1]) / 2 : 22.5; }, wid = y => { const r = S.row(y); return r ? r[1] - r[0] : 6; };
+    if (kind === 'buttons') for (const f of [.2, .5, .8]) { const y = y0 + (y1 - y0) * f; front.push(F(aiCirc(mid(y), y, .7), C || '#2a2622', 0)); }
+    else if (kind === 'windows') { const y = y0 + (y1 - y0) * .28, m = mid(y), two = wid(y) > 8.4; for (const x of two ? [m - 2.2, m + 2.2] : [m]) front.push(F(wsRoundRect(x - 1.2, y - 1.2, 2.4, 2.4, .3), C1, 'D', .45), F(`M${n(x)} ${n(y - 1.2)}V${n(y + 1.2)}M${n(x - 1.2)} ${n(y)}H${n(x + 1.2)}`, '', 'D', .3)); }
+    else if (kind === 'door') { const m = mid(32), w2 = Math.min(1.8, wid(32) * .22); front.push(F(`M${n(m - w2)} 34V${n(31 - w2)}C${n(m - w2)} ${n(29.6 - w2)} ${n(m + w2)} ${n(29.6 - w2)} ${n(m + w2)} ${n(31 - w2)}V34Z`, C1, 'D', .45), F(aiCirc(m + w2 * .5, 32.4, .3), '#f6c744', 0)); }
+    else if (kind === 'panel') { const y = y0 + (y1 - y0) * .42, m = mid(y), w2 = Math.min(2.4, wid(y) * .3); front.push(F(wsRoundRect(m - w2, y - 1.3, 2 * w2, 2.6, .4), '#25407a', 'D', .45)); [-1, 0, 1].forEach((i, j) => front.push(F(aiCirc(m + i * w2 * .55, y, .45), ['#f6c744', '#e2412f', '#5cb83a'][j], 0))); }
+    else if (kind === 'scarf') { const r = S.row(AT.arms) || [17, 28]; front.push(F(aiXf('M0 0H2.6L3.2 6H.6Z', r[1] - 2.4, AT.arms + .2, 1), C1, 'D', .5), F(aiXf('M.9 6V6.9M1.9 6V6.9M2.9 6V6.9', r[1] - 2.4, AT.arms + .2, 1), '', C1, .4)); }
+    else if (kind === 'guard') front.push(F(wsRoundRect(22.5 - 8.4, AT.arms - .9, 16.8, 1.8, .9), C1, 'D', .6));
+    else if (kind === 'saucer') { const y = AT.arms + .6; front.push(F(wsEllipse(22.5, y, 12, 2.8), C1, 'D', .6)); for (const x of [-8, -4, 0, 4, 8]) front.push(F(aiCirc(22.5 + x, y + .6, .65), '#f6c744', 0)); }
+    else { const y = y0 + (y1 - y0) * .35, rr = 11.6, rv = 2.6, k = WS_K, c = C || '#f6c744'; // a planet's ring: the back half behind the piece, the front half over it
+      const top = wsFmt([['M', 22.5 - rr, y], ['C', 22.5 - rr, y - k * rv, 22.5 - k * rr, y - rv, 22.5, y - rv], ['C', 22.5 + k * rr, y - rv, 22.5 + rr, y - k * rv, 22.5 + rr, y]]);
+      const bot = wsFmt([['M', 22.5 - rr, y], ['C', 22.5 - rr, y + k * rv, 22.5 - k * rr, y + rv, 22.5, y + rv], ['C', 22.5 + k * rr, y + rv, 22.5 + rr, y + k * rv, 22.5 + rr, y]]);
+      back.push(F(top, '', 'D', 2.4), F(top, '', c, 1.5)); front.push(F(bot, '', 'D', 2.4), F(bot, '', c, 1.5)); }
+  } else if (kind === 'stars' || kind === 'sparkles') {
+    for (const [x, y, r] of [[6.4, 9, 1.6], [38.6, 12, 1.3], [5.4, 23, 1.1], [39.6, 27, 1.4]]) front.push(kind === 'stars' ? F(aiStar(x, y, r), C1, 'D', .35) : F(aiSpark(x, y, r * 1.2), C1, 0));
+  } else if (kind === 'spikes') {
+    for (const f of [.15, .45, .75]) { const y = AT.arms + 1 + (AT.tail - AT.arms) * f, r = sil.row(y); if (r) back.push(F(aiXf('M0 -1.6L2.6 0L0 1.6Z', r[1] - .4, y, 1), C1)); }
+  } else if (kind === 'starmark' || kind === 'clockface' || kind === 'window') {
+    const [x, y, size] = AT.emb, r = size * .4;
+    if (kind === 'starmark') front.push(F(aiStar(x, y, r), C1, 'D', .45));
+    else if (kind === 'window') front.push(F(aiCirc(x, y, r * .9), '#9fd3ff', '#9aa0a8', 1), F(`M${n(x - r * .45)} ${n(y - r * .1)}C${n(x - r * .4)} ${n(y - r * .45)} ${n(x - r * .2)} ${n(y - r * .55)} ${n(x + r * .05)} ${n(y - r * .6)}`, '', '#ffffff', .5));
+    else { front.push(F(aiCirc(x, y, r), '#ffffff', 'D', .6)); front.push(F(`M${n(x)} ${n(y)}V${n(y - r * .65)}M${n(x)} ${n(y)}L${n(x + r * .45)} ${n(y + r * .25)}`, '', 'D', .5)); }
+  }
+}
+
+// Each thing as a costume: c body, top, collar, base and trim colours (default: the body colour, or a darker shade
+// of it for the collar and base); mz the muzzle; pat and tpat the patterns on the body and on the top (";" between
+// several); face the face features; parts the ears, wings, tails and the rest; n changes some of these on the knight.
+const AI_LOOK = {
+  turtle: { c: '#4f9d3a', top: '#9ed36a', collar: '#2e7d4f', base: '#2e7d4f', pat: 'hex #2e7d4f', face: 'eyes smile cheeks', parts: 'feet #9ed36a; tail #9ed36a' },
+  bee: { c: '#f6c744', collar: '#3a2a1a', base: '#3a2a1a', trim: '#e8b04a', pat: 'stripes #3a2a1a 3', face: 'eyes smile cheeks', parts: 'wings-bug; antennae #3a2a1a' },
+  cat: { c: '#f28c28', pat: 'stripes #c25e12 3', face: 'eyes pinknose w whiskers cheeks', parts: 'ears-cat; tail' },
+  dog: { c: '#c98a4a', mz: '#f3e0c0', pat: 'belly #f3e0c0', face: 'eyes muzzle tongue', parts: 'ears-floppy #8a5a2a; tail' },
+  fish: { c: '#f28c28', pat: 'stripes #ffffff 2', face: 'big open', parts: 'fins; fishtail' },
+  bird: { c: '#2f6fd6', pat: 'belly #bfe3ff', face: 'eyes beak cheeks', parts: 'wings-bird; toes #f28c28' },
+  owl: { c: '#8a5a3a', pat: 'belly #f3d9b1; chevrons #8a5a3a', face: 'big beak', parts: 'ears-tuft; wings-bird #8a5a3a; toes #f6c744' },
+  frog: { c: '#5cb83a', pat: 'belly #cfe9a8', face: 'frogeyes smile cheeks', parts: 'feet #4f9d3a' },
+  pig: { c: '#ff9fb8', face: 'eyes snout smile', parts: 'ears-pig; curl' },
+  cow: { c: '#ffffff', pat: 'patches #2a2622 4', tpat: 'patches #2a2622 1', face: 'eyes cowmuzzle', parts: 'ears-side; horns; tufttail #2a2622' },
+  rabbit: { c: '#f6f1e6', pat: 'belly #ffffff', face: 'eyes pinknose teeth whiskers cheeks', parts: 'ears-long; puff' },
+  bear: { c: '#8a5a3a', mz: '#d9b48a', pat: 'belly #d9b48a', face: 'eyes muzzle', parts: 'ears-round; paws' },
+  panda: { c: '#ffffff', collar: '#2a2622', base: '#2a2622', mz: '#ffffff', pat: 'hband #2a2622 0 .35', face: 'patches muzzle', parts: 'ears-round #2a2622; paws #2a2622', n: { pat: 'hband #2a2622 .62 1' } },
+  fox: { c: '#f28c28', mz: '#ffffff', pat: 'belly #ffffff', face: 'eyes muzzle whiskers', parts: 'ears-fox; bushy' },
+  mouse: { c: '#9aa0a8', pat: 'belly #c8ccd2', face: 'eyes pinknose whiskers cheeks', parts: 'ears-big; longtail #ff8fb1' },
+  snake: { c: '#5cb83a', pat: 'zigzag #2e7d4f .35; zigzag #2e7d4f .7; dots #9ed36a', face: 'eyes forked', parts: 'tail' },
+  snail: { c: '#b8e08a', face: 'eyes smile cheeks', parts: 'eyestalks; shell' },
+  ladybug: { c: '#e2412f', top: '#2a2622', collar: '#2a2622', base: '#2a2622', pat: 'vband #2a2622 .6; spots #2a2622 1 6', face: 'big smile', parts: 'antennae #2a2622; legs6' },
+  butterfly: { c: '#3a2f4a', pat: 'stripes #55485f 3', face: 'big smile cheeks', parts: 'wings-butterfly; antennae #3a2f4a' },
+  spider: { c: '#2a2622', pat: 'dots #55504a', face: 'big smile', parts: 'legs8' },
+  octopus: { c: '#ff8fb1', pat: 'spots #e8789a .9 6', face: 'big smile cheeks', parts: 'tentacles' },
+  crab: { c: '#e2412f', pat: 'dots #c8322a', face: 'smile cheeks', parts: 'eyestalks; claws; legs6 #c8322a' },
+  whale: { c: '#2f6fd6', pat: 'belly #bfe3ff', face: 'eyes smile cheeks', parts: 'fins; fishtail; spout' },
+  shark: { c: '#7a8a9a', pat: 'belly #ffffff', face: 'eyes sharkteeth', parts: 'fins; fishtail' },
+  duck: { c: '#f6c744', face: 'eyes bill cheeks', parts: 'wings-bird; feet #f28c28' },
+  chick: { c: '#f6c744', face: 'eyes beak cheeks', parts: 'wings-bird; tuft; toes #f28c28' },
+  penguin: { c: '#2a2622', pat: 'belly #ffffff', face: 'big beak cheeks', parts: 'flippers; feet #f28c28' },
+  elephant: { c: '#9aa0a8', face: 'eyes trunk tusks', parts: 'ears-elephant' },
+  lion: { c: '#f6c744', face: 'eyes nose w whiskers', parts: 'mane #d9822b; tufttail' },
+  monkey: { c: '#8a5a3a', mz: '#ecd4b0', pat: 'belly #ecd4b0', face: 'facepatch eyes nose smile', parts: 'ears-round; longtail #8a5a3a' },
+  dinosaur: { c: '#5cb83a', pat: 'spots #4f9d3a 1.1 5', face: 'eyes smile', parts: 'spikes #2e7d4f; spiketail' },
+  dragon: { c: '#e2412f', pat: 'belly #f6c744', face: 'eyes fangs', parts: 'wings-bat #f28c28; horns; spikes #f28c28; spiketail' },
+  unicorn: { c: '#ffffff', face: 'eyes smile cheeks', parts: 'hair #ff8fb1; ears-horse; horn; sparkles #f6c744' },
+  horse: { c: '#8a5a3a', mz: '#6b4a2e', face: 'eyes muzzle', parts: 'hair #2a2622; ears-horse' },
+  bat: { c: '#3a2f4a', face: 'big fangs', parts: 'wings-bat; ears-bat' },
+  jellyfish: { c: '#ff8fb1', pat: 'shine', face: 'eyes smile cheeks', parts: 'tentacles' },
+  starfish: { c: '#f28c28', pat: 'dots #ffd08a', face: 'eyes smile cheeks', parts: 'points' },
+  apple: { c: '#e2412f', pat: 'shine', tpat: 'shine', parts: 'stemleaf' },
+  banana: { c: '#f6c744', base: '#e0ad2a', trim: '#6b3d0e', pat: 'ribs #e0ad2a 2; shine' },
+  cherry: { c: '#e2412f', pat: 'shine', tpat: 'shine', parts: 'stemleaf' },
+  pear: { c: '#a8c94a', pat: 'dots #8aa83a; shine', parts: 'stemleaf' },
+  strawberry: { c: '#e2412f', collar: '#4f9d3a', pat: 'seeds #ffe9a8', tpat: 'seeds #ffe9a8', parts: 'leaves' },
+  watermelon: { c: '#e2412f', top: '#3f8f3a', collar: '#e9f5c9', base: '#3f8f3a', trim: '#3f8f3a', pat: 'seeds #2a2622', tpat: 'vstripes #2e7d4f 2' },
+  orange: { c: '#f28c28', pat: 'dots #d9731a; shine', parts: 'stemleaf' },
+  lemon: { c: '#f6c744', pat: 'dots #e0ad2a; shine', parts: 'stemleaf' },
+  grapes: { c: '#7a5cd6', pat: 'bubbles #9a80e8 .9', tpat: 'bubbles #9a80e8 .9', parts: 'stemleaf' },
+  pizza: { c: '#f6c744', collar: '#c98a3a', base: '#c98a3a', pat: 'spots #c8322a 1.1 5', tpat: 'spots #c8322a .9 3' },
+  burger: { c: '#8a4b22', top: '#e8a23c', collar: '#5cb83a', base: '#e8a23c', pat: 'hband #f6c744 .3 .5; hband #e2412f .7 .85', tpat: 'seeds #fff3d0' },
+  'hot dog': { c: '#e8a23c', pat: 'hband #c8322a .25 .7; zigzag #f6c744 .47' },
+  taco: { c: '#e8b04a', top: '#5cb83a', collar: '#8a4b22', base: '#c98a3a', pat: 'dots #c27a25', tpat: 'spots #e2412f .7 3' },
+  'ice cream': { c: '#e8b04a', top: '#ff8fb1', collar: '#ff8fb1', pat: 'grid #b07a2a', tpat: 'sprinkles', parts: 'cherry', n: { c: '#ff8fb1', base: '#e8b04a', pat: 'sprinkles' } },
+  donut: { c: '#ff8fb1', collar: '#e0a458', base: '#e0a458', pat: 'sprinkles', tpat: 'sprinkles' },
+  cake: { c: '#f3d9b1', top: '#ff8fb1', collar: '#ff8fb1', pat: 'stripes #ff8fb1 2', tpat: 'sprinkles', parts: 'candle' },
+  cupcake: { c: '#30c6b4', top: '#ff8fb1', collar: '#ff8fb1', pat: 'ribs #1f8a7d 3', tpat: 'sprinkles', parts: 'cherry' },
+  cookie: { c: '#d9a05b', pat: 'spots #5a3418 .75 6', tpat: 'spots #5a3418 .6 3' },
+  carrot: { c: '#f28c28', pat: 'ridges #c2601a', tpat: 'ridges #c2601a', parts: 'leaves' },
+  mushroom: { c: '#f6ead4', top: '#e2412f', collar: '#f6ead4', base: '#d9c8a8', trim: '#ffffff', tpat: 'spots #ffffff .9 5', n: { c: '#e2412f', base: '#f6ead4', pat: 'spots #ffffff 1 6' } },
+  pumpkin: { c: '#f28c28', pat: 'ribs #c2601a 2', tpat: 'ribs #c2601a 2', face: 'jack', parts: 'stemleaf' },
+  egg: { c: '#ffffff', top: '#f6c744', face: 'eyes smile cheeks' },
+  cheese: { c: '#f6c744', pat: 'spots #e0ad2a .9 5', tpat: 'spots #e0ad2a .7 2' },
+  popcorn: { c: '#ffffff', top: '#fff6d8', collar: '#e2412f', base: '#e2412f', pat: 'vstripes #e2412f 2', parts: 'popcorn' },
+  candy: { c: '#ff8fb1', pat: 'stripes #ffffff 3', tpat: 'stripes #ffffff 2', parts: 'wrapper' },
+  lollipop: { c: '#ff8fb1', collar: '#f6f1e6', base: '#f6f1e6', pat: 'stripes #ffffff 3', tpat: 'stripes #ffffff 2' },
+  sun: { c: '#f6c744', face: 'eyes smile cheeks', parts: 'rays #f28c28' },
+  moon: { c: '#f6e7a6', pat: 'spots #e0cf86 .9 4', face: 'sleepy smile', parts: 'stars #f6c744' },
+  star: { c: '#f6c744', pat: 'stars #fff3b0 .9 4', face: 'eyes smile cheeks', parts: 'points' },
+  cloud: { c: '#ffffff', face: 'eyes smile cheeks', parts: 'puffs' },
+  rain: { c: '#c8d2dc', face: 'eyes smile', parts: 'puffs; drops #2f6fd6' },
+  raindrop: { c: '#2f6fd6', pat: 'shine', face: 'eyes smile cheeks' },
+  lightning: { c: '#f6c744', pat: 'zigzag #f28c28 .3; zigzag #f28c28 .7', parts: 'sparkles #f6c744' },
+  rainbow: { c: '#e2412f', top: '#ffffff', collar: '#ffffff', base: '#ffffff', trim: '#ffffff', pat: 'bands #e2412f #f28c28 #f6c744 #5cb83a #2f6fd6 #7a5cd6', parts: 'puffs-base #ffffff' },
+  snowflake: { c: '#bfe3ff', pat: 'flakes #ffffff', face: 'eyes smile cheeks', parts: 'sparkles #ffffff' },
+  snowman: { c: '#ffffff', trim: '#2a2622', collar: '#e2412f', face: 'coal carrot smile', parts: 'arms-stick; buttons; scarf #e2412f' },
+  tree: { c: '#8a4b22', top: '#4f9d3a', collar: '#4f9d3a', base: '#5a7d2a', trim: '#4f9d3a', tpat: 'spots #e2412f .7 3', parts: 'leafarms #4f9d3a', n: { c: '#4f9d3a', base: '#8a4b22', pat: 'spots #e2412f .7 4' } },
+  pine: { c: '#2e7d4f', base: '#8a4b22', pat: 'chevrons #1f5e3a', tpat: 'chevrons #1f5e3a' },
+  'christmas tree': { c: '#2e7d4f', base: '#8a4b22', trim: '#f6c744', pat: 'ornaments x .8 6', tpat: 'ornaments x .7 3', parts: 'topstar' },
+  flower: { c: '#4f9d3a', top: '#f6c744', collar: '#5cb83a', trim: '#f6c744', face: 'eyes smile cheeks', parts: 'petals #ff8fb1; leafarms' },
+  cactus: { c: '#4f9d3a', base: '#c96a3a', pat: 'spines #2b1d14', tpat: 'spines #2b1d14', parts: 'cactusarms; flowertop' },
+  leaf: { c: '#4f9d3a', pat: 'veins #2e7d4f', tpat: 'veins #2e7d4f' },
+  mountain: { c: '#7a8a9a', top: '#ffffff', trim: '#ffffff', pat: 'ribs #6a7888 3', n: { pat: 'hband #ffffff 0 .3; ribs #6a7888 3' } },
+  fire: { c: '#f28c28', top: '#f6c744', pat: 'belly #f6c744', parts: 'flames; flame' },
+  volcano: { c: '#8a5a3a', top: '#f28c28', trim: '#f28c28', pat: 'drips #f28c28', parts: 'smoke' },
+  planet: { c: '#f28c28', pat: 'stripes #d9731a 2', parts: 'ring #f6c744' },
+  earth: { c: '#2f6fd6', pat: 'patches #5cb83a 3', tpat: 'patches #5cb83a 1', face: 'eyes smile cheeks' },
+  heart: { c: '#e2412f', pat: 'hearts #ff8fb1 .9 4', face: 'eyes smile cheeks' },
+  smiley: { c: '#f6c744', face: 'eyes bigsmile cheeks' },
+  house: { c: '#f6e7c4', top: '#e2412f', collar: '#a33a2a', trim: '#a33a2a', base: '#9aa0a8', parts: 'windows #9fd3ff; door #8a4b22' },
+  castle: { c: '#9aa0a8', pat: 'bricks #6a7078', tpat: 'bricks #6a7078', parts: 'door #6b3d0e; flag' },
+  crown: { c: '#f6c744', pat: 'jewels x .8 5', parts: 'sparkles #ffffff' },
+  sword: { c: '#c8ccd2', collar: '#e8b04a', base: '#6b3d0e', trim: '#e8b04a', pat: 'midline #9aa0a8; shine', parts: 'guard #e8b04a' },
+  shield: { c: '#2f6fd6', trim: '#f6c744', parts: 'starmark #f6c744' },
+  robot: { c: '#9aa0a8', face: 'robot', parts: 'antenna; arms-robot; panel' },
+  ghost: { c: '#f6f1e6', face: 'ghost cheeks', parts: 'paws' },
+  alien: { c: '#5cb83a', face: 'alien smile', parts: 'antennae' },
+  ufo: { c: '#9aa0a8', top: '#bfe3ff', parts: 'saucer' },
+  rocket: { c: '#f6f1e6', top: '#e2412f', collar: '#e2412f', base: '#e2412f', trim: '#e2412f', parts: 'window; finsbase #e2412f' },
+  car: { c: '#e2412f', top: '#9fd3ff', parts: 'windows #9fd3ff; wheels; lights' },
+  bus: { c: '#f6c744', parts: 'windows #9fd3ff; wheels; lights' },
+  boat: { c: '#f6f1e6', top: '#e2412f', collar: '#8a4b22', base: '#8a4b22', pat: 'hband #2f6fd6 .5 .62', parts: 'waves #2f6fd6; mast' },
+  plane: { c: '#f6f1e6', top: '#2f6fd6', trim: '#2f6fd6', pat: 'portholes', parts: 'planewings #2f6fd6' },
+  train: { c: '#e2412f', top: '#2a2622', base: '#2a2622', parts: 'windows #9fd3ff; wheels; smoke' },
+  balloon: { c: '#e2412f', pat: 'shine', tpat: 'shine', parts: 'string' },
+  gift: { c: '#e2412f', pat: 'vband #f6c744 2.4; hband #f6c744 .42 .58', tpat: 'vband #f6c744 2', parts: 'bow' },
+  umbrella: { c: '#2f6fd6', pat: 'vstripes #ffffff 1', tpat: 'vstripes #ffffff 1', parts: 'drops #7fc4ff' },
+  guitar: { c: '#e8813a', base: '#6b3d0e', pat: 'strings' },
+  'music note': { c: '#2a2622', pat: 'notes #ffffff', parts: 'sparkles #f6c744' },
+  ball: { c: '#ffffff', pat: 'pentagons #2a2622 1.35 4', tpat: 'pentagons #2a2622 1.2 2' },
+  basketball: { c: '#f28c28', pat: 'balllines #2a2622', tpat: 'balllines #2a2622' },
+  trophy: { c: '#e8b04a', base: '#6b3d0e', pat: 'shine', parts: 'handles; starmark #fff3b0; sparkles #fff3b0' },
+  'light bulb': { c: '#9aa0a8', top: '#f6e06a', trim: '#f6e06a', pat: 'stripes #6a7078 2', parts: 'glow', n: { c: '#f6e06a', base: '#9aa0a8', pat: 'shine' } },
+  hat: { c: '#2a2622', collar: '#e2412f', base: '#2a2622', pat: 'hband #e2412f 0 .2' },
+  glasses: { c: '#f3d9b1', face: 'eyes glasses smile' },
+  clock: { c: '#e2412f', parts: 'bells; clockface' },
+  book: { c: '#2f6fd6', pat: 'hband #f6f1e6 .14 .26; hband #f6f1e6 .74 .86', parts: 'starmark #f6c744' },
+  pencil: { c: '#f6c744', top: '#ff8fb1', collar: '#c8ccd2', base: '#f2d2a2', trim: '#ff8fb1', pat: 'ribs #e0ad2a 2' },
+  skull: { c: '#f6f1e6', face: 'skull' },
+  bomb: { c: '#2a2622', pat: 'shine', tpat: 'shine', parts: 'fuse' },
+  anchor: { c: '#2f6fd6', parts: 'emb anchor #ffffff' },
+  key: { c: '#e8b04a', pat: 'shine', parts: 'emb key #6b3d0e' },
+  bell: { c: '#f6c744', pat: 'shine', tpat: 'shine', parts: 'sparkles #fff3b0' },
+  diamond: { c: '#30c6b4', pat: 'facets #1f8a7d', tpat: 'facets #1f8a7d', parts: 'sparkles #ffffff' },
+  magnet: { c: '#e2412f', top: '#c8ccd2', base: '#c8ccd2', trim: '#c8ccd2', parts: 'sparks' },
+  dice: { c: '#ffffff', pat: 'pips #2a2622', tpat: 'pips #2a2622 .8 1' },
+};
+// Asking for a colour repaints the look: the body's colour and the colours near it follow, the rest stays.
+function aiHsl(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l, 0];
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, d / (1 - Math.abs(2 * l - 1)), l, d]; // hue, saturation, lightness, and how colourful it looks
+}
+function aiHex(h, s, l) {
+  s = Math.min(1, Math.max(0, s)); l = Math.min(.97, Math.max(.06, l));
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+function aiTinter(from, to) {
+  if (!to || to.toLowerCase() === from.toLowerCase()) return v => v;
+  const A = aiHsl(from), B = aiHsl(to), grey = A[3] < .12, bl = Math.min(.9, Math.max(.1, B[2]));
+  const light = l => bl >= A[2] ? 1 - (1 - l) * (1 - bl) / Math.max(.01, 1 - A[2]) : l * bl / Math.max(.01, A[2]); // lighter or darker, keeping the steps between shades
+  return hex => {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+    if (hex.toLowerCase() === from.toLowerCase()) return to;
+    const C = aiHsl(hex), dh = Math.abs(C[0] - A[0]);
+    if (grey ? C[3] >= .12 || Math.abs(C[2] - A[2]) > .2 : C[3] < .1 || C[2] < .22 || C[2] > .9 || Math.min(dh, 360 - dh) > 40) return hex;
+    return aiHex(grey || !B[1] ? B[0] : (((C[0] - A[0] + 540) % 360 - 180) * .5 + B[0] + 360) % 360, grey ? B[1] : A[1] ? C[1] * B[1] / A[1] : B[1], light(C[2]));
+  };
+}
+function aiCostume(it, t, small) { // the chess piece t, dressed up as a thing
+  const want = it.color ? it.color.hex : it.own || '';
+  const piece = WS_TYPES.find(x => NAMES[x] === it.name);
+  if (piece) return wsStaunton(piece).map(p => p.f === 'side' && want ? { ...p, f: want } : p); // "knight": the piece turns into that chess piece
+  const L0 = AI_LOOK[it.name] || { c: AI_THINGS[it.name] ? AI_THINGS[it.name][0] : '#f6f1e6', parts: 'emb ' + it.name };
+  const L = t === 'n' && L0.n ? { ...L0, ...L0.n } : L0; // the knight has no top of its own, so a few things paint it differently
+  const tint = aiTinter(L.c, want), main = want || L.c, shade = aiShade(main);
+  const col = v => !v ? '' : v === 'M' ? main : v === 'M2' ? shade : tint(v);
+  const zone = { base: col(L.base) || shade, collar: col(L.collar) || shade, top: col(L.top) || main };
+  zone.trim = col(L.trim) || zone.collar;
+  const rnd = aiRng(aiHash(it.name + t)), sil = aiMask(wsSil(t).d), back = [], body = [], front = [], face = (L.face || '').trim();
+  const grouped = (list, from) => { const g = wsGroupId(); for (let i = from; i < list.length; i++) list[i].g = g; };
+  for (const spec of (L.parts || '').split(';')) {
+    if (!spec.trim()) continue;
+    const b = back.length, f = front.length;
+    aiWear(spec, t, col, sil, back, front, main);
+    if (back.length - b > 1) grouped(back, b);
+    if (front.length - f > 1) grouped(front, f);
+  }
+  wsStaunton(t).forEach((p, i) => {
+    if (p.f === 'ink') { if (!face) body.push({ d: p.d, f: AI_INK, s: '', w: 0 }); return; } // the knight's eye
+    if (!p.f) { if (t === 'n') body.push({ d: p.d, f: '', s: shade, w: p.w }); else if (!face) body.push({ d: p.d, f: '', s: AI_INK, w: p.w }); return; } // the knight's mane, the bishop's slit
+    const isTop = AI_TOP[t].includes(i), isTrim = AI_TRIM[t].includes(i);
+    body.push({ d: p.d, f: i < 2 ? zone.base : i === 2 ? main : i === 3 ? zone.collar : isTrim ? zone.trim : isTop ? zone.top : main, s: AI_INK, w: 1.1 });
+    const pat = i === 2 ? L.pat : i === AI_TOP[t][0] ? L.tpat : '';
+    if (!pat) return;
+    const M = aiMask(p.d);
+    for (const spec of pat.split(';')) {
+      if (!spec.trim()) continue;
+      const from = body.length;
+      body.push(...aiPat(spec, M, rnd, col));
+      if (body.length - from > 1) grouped(body, from);
+    }
+    body.push({ d: p.d, f: '', s: AI_INK, w: 1.1 }); // the outline again, over the pattern's edges
   });
-  dy = Math.max(dy, .6 - Math.min(...parts.map(p => wsBox(p.d).y0))); // never off the top of the square
-  return parts.map(p => ({ ...p, d: wsMap(p.d, (x, y) => [x, y + dy]) }));
+  if (face) { const list = aiFace(face, t, col, L, t === 'n' || t === 'r' && !L.top ? main : zone.top); grouped(list, 0); front.unshift(...list); }
+  let out = [...back, ...body, ...front].filter(s => s.d && (s.f || (s.s && s.w))).map(s => /[HV]/.test(s.d) ? { ...s, d: wsFmt(wsParse(s.d)) } : s); // the workshop keeps only M, L, C and Z
+  // Keep it inside the square, standing on its base: shrink it toward the middle of the base if anything sticks out.
+  const B = out.reduce((b, s) => { const o = wsBox(s.d), e = (s.s && s.w ? s.w / 2 : 0); return { x0: Math.min(b.x0, o.x0 - e), y0: Math.min(b.y0, o.y0 - e), x1: Math.max(b.x1, o.x1 + e), y1: Math.max(b.y1, o.y1 + e) }; }, { x0: 45, y0: 45, x1: 0, y1: 0 });
+  let k = Math.min(1, 22.1 / Math.max(.1, 22.5 - B.x0), 22.1 / Math.max(.1, B.x1 - 22.5), 40.6 / Math.max(.1, 41 - B.y0), B.y1 > 44.6 ? 3.6 / (B.y1 - 41) : 1);
+  if (small) k *= .8;
+  if (k < .999) out = out.map(s => ({ ...s, d: wsMap(s.d, (x, y) => [22.5 + (x - 22.5) * k, 41 + (y - 41) * k]), w: wsNum(s.w * Math.max(k, .7)) }));
+  return out;
 }
 function aiBuild(R, t, add) { // the new shapes for one piece
-  const n = R.things.length, out = [];
-  // Lay the things out side by side (or two under one) in a 45 by 45 box first.
-  const cells = n === 1 ? [{ x: 0, y: 0, s: 45 }] : n === 2 ? [{ x: 0, y: 11.25, s: 22.5 }, { x: 22.5, y: 11.25, s: 22.5 }]
-    : [{ x: 11.25, y: 0, s: 22.5 }, { x: 0, y: 22.5, s: 22.5 }, { x: 22.5, y: 22.5, s: 22.5 }];
-  const parts = R.things.map((it, i) => {
-    const { x, y, s } = cells[i], k = s / 45, g = wsGroupId();
-    return aiThing(it.name, it.color ? it.color.hex : it.own).map(sh => ({ ...sh, d: wsMap(sh.d, (px, py) => [x + px * k, y + py * k]), w: sh.w * k, g }));
-  }).flat();
   if (add) { // added to what is there: a smaller copy in the middle, to drag into place
-    const k = (R.small ? .45 : .62);
-    for (const sh of parts) out.push({ ...sh, d: wsMap(sh.d, (x, y) => [22.5 + (x - 22.5) * k, 22.5 + (y - 22.5) * k]), w: wsNum(sh.w * Math.max(k, .55)) });
+    const n = R.things.length, out = [], k = (R.small ? .45 : .62);
+    // Lay the things out side by side (or two under one) in a 45 by 45 box first.
+    const cells = n === 1 ? [{ x: 0, y: 0, s: 45 }] : n === 2 ? [{ x: 0, y: 11.25, s: 22.5 }, { x: 22.5, y: 11.25, s: 22.5 }]
+      : [{ x: 11.25, y: 0, s: 22.5 }, { x: 0, y: 22.5, s: 22.5 }, { x: 22.5, y: 22.5, s: 22.5 }];
+    R.things.forEach((it, i) => {
+      const { x, y, s } = cells[i], c = s / 45, g = wsGroupId();
+      for (const sh of aiThing(it.name, it.color ? it.color.hex : it.own)) out.push({ ...sh, d: wsMap(sh.d, (px, py) => [22.5 + (x + px * c - 22.5) * k, 22.5 + (y + py * c - 22.5) * k]), w: wsNum(sh.w * c * Math.max(k, .55)), g });
+    });
     return out;
   }
-  // Turned into the thing: it stands on a chess base and wears the piece's own top.
-  const B = parts.reduce((b, sh) => { const o = wsBox(sh.d); return { x0: Math.min(b.x0, o.x0), y0: Math.min(b.y0, o.y0), x1: Math.max(b.x1, o.x1), y1: Math.max(b.y1, o.y1) }; }, { x0: 45, y0: 45, x1: 0, y1: 0 });
-  const bw = Math.max(1, B.x1 - B.x0), bh = Math.max(1, B.y1 - B.y0), floor = 35.4;
-  const k = Math.min(35 / bw, 25 / bh) * (R.small ? .7 : 1), top = floor - bh * k;
-  const g = wsGroupId();
-  out.push({ d: wsRoundRect(8.5, 37.2, 28, 4.3, 1.6), f: 'side', s: WS_EDGE, w: 1, g }, { d: wsRoundRect(11.5, 34.2, 22, 3.6, 1.2), f: 'side', s: WS_EDGE, w: 1, g });
-  for (const sh of parts) out.push({ ...sh, d: wsMap(sh.d, (x, y) => [22.5 + (x - (B.x0 + B.x1) / 2) * k, floor + (y - B.y1) * k]), w: wsNum(sh.w * Math.max(k, .55)) });
-  out.push(...aiTop(t, top + 2.2 - 11.4));
+  // Turned into the thing: the piece keeps its own shape and dresses up as the first thing; any others stand beside it.
+  const out = aiCostume(R.things[0], t, R.small);
+  R.things.slice(1).forEach((it, i) => {
+    const sh = aiThing(it.name, it.color ? it.color.hex : it.own), g = wsGroupId(), x0 = i ? 33 : 1, y0 = 30, size = 11;
+    const B = sh.reduce((b, s) => { const o = wsBox(s.d); return { x0: Math.min(b.x0, o.x0), y0: Math.min(b.y0, o.y0), x1: Math.max(b.x1, o.x1), y1: Math.max(b.y1, o.y1) }; }, { x0: 45, y0: 45, x1: 0, y1: 0 });
+    const k = size / Math.max(1, B.x1 - B.x0, B.y1 - B.y0);
+    for (const s of sh) out.push({ ...s, d: wsMap(s.d, (x, y) => [x0 + size / 2 + (x - (B.x0 + B.x1) / 2) * k, y0 + size - (B.y1 - y) * k]), w: wsNum(Math.max(.3, s.w * k)), g });
+  });
   return out;
 }
 const AI_SOME = new Set(['grapes', 'popcorn', 'cheese', 'glasses', 'rain', 'fire']);
@@ -6891,9 +7451,12 @@ function aiRun(text) {
   const what = andList(R.things.map(it => aiSay(it, R.small))), piece = NAMES[WS.t];
   const fix = R.fixed.length ? `I read ${andList(R.fixed.map(([a, b]) => `“${a}” as ${b}`))}. ` : '';
   const skip = R.unknown.length ? ` I don't know ${andList(R.unknown.slice(0, 2).map(w => `“${w}”`))} yet, so I left ${R.unknown.length > 1 ? 'them' : 'it'} out.` : '';
+  const first = aiSay(R.things[0], R.small), rest = R.things.length > 1 ? `, with ${andList(R.things.slice(1).map(it => aiSay(it, R.small)))} beside ${WS.aiAll ? 'each one' : 'it'}` : '';
+  const chess = WS_TYPES.some(x => NAMES[x] === R.things[0].name);
   say.textContent = fix + (add ? `Added ${what} to ${WS.aiAll ? 'all six pieces' : `your ${piece}`}. ${R.things.length > 1 ? 'The first one is' : "It's"} picked, so you can drag it where you want it.`
-    : WS.aiAll ? `Turned all six pieces into ${what}. Each one stands on a chess base and keeps its own top, like the king's cross and the queen's crown, so you can still tell them apart.`
-    : `Turned your ${piece} into ${what}. It stands on a chess base and wears ${AI_TOP_NAME[WS.t]}, so it still reads as a ${piece}.`)
+    : chess ? `Turned ${WS.aiAll ? 'all six pieces' : `your ${piece}`} into ${first}${rest}.`
+    : WS.aiAll ? `Turned all six pieces into ${first}${rest}. Each one keeps its own chess shape, so you can still tell them apart.`
+    : `Turned your ${piece} into ${first}${rest}. It keeps the ${piece}'s own shape, so it still reads as a ${piece}.`)
     + skip + ' Every part is a shape you can move, paint or rub out.';
   const cv = $('wsCanvas'), r = cv.getBoundingClientRect();
   if (r.bottom < 60 || r.top > innerHeight - 60) { // on a phone the drawing is above this box, so show it (after the text above changes, which would stop the scroll)
