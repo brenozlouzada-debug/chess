@@ -581,6 +581,17 @@ html{overflow-anchor:none}
 .ws-side .check{font-size:14px}
 .ws-start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ws-start .btn{padding:0 6px;font-size:14px}
+.ws-ai{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px solid rgba(48,198,180,.42);background:rgba(48,198,180,.08)}
+.ws-side .ws-ai h3{color:#9ff0e4;margin:0}
+.ws-aiform{display:flex;gap:6px}
+.ws-aiform input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.ws-aiform .btn{flex:none;padding:0 14px;font-size:15px}
+.ws-aisay{margin:0!important;font-size:13.5px;line-height:1.4}
+.ws-aisay:empty{display:none}
+.ws-ideas{display:flex;flex-wrap:wrap;gap:6px}
+.ws-ideas button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ws-ideas button:hover{background:rgba(255,255,255,.13)}
+.ws-ideas .more{border-style:dashed;color:var(--mute)}
 .ws-prev{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;--sz:16.66cqw}
 .ws-name{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .ws-name input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
@@ -1047,6 +1058,7 @@ html{overflow-anchor:none}
             <button class="ws-op" type="button" data-op="right" data-ic="turnr">Turn right</button>
             <button class="ws-op" type="button" data-op="small" data-ic="smaller">Smaller</button>
             <button class="ws-op" type="button" data-op="big" data-ic="bigger">Bigger</button>
+            <button class="ws-op" type="button" data-op="ungroup" data-ic="split" hidden>Split up</button>
           </div>
           <div class="ws-edit">
             <button class="btn" id="wsUndo" type="button" data-ic="undo">Undo</button>
@@ -1057,6 +1069,18 @@ html{overflow-anchor:none}
         </div>
       </div>
       <div class="ws-side">
+        <div class="ws-ai">
+          <h3 id="wsAiTitle">Mini AI</h3>
+          <p class="ws-small" id="wsAiAbout">Type a thing and your piece turns into it, like turtle, bee or red rocket.</p>
+          <form class="ws-aiform" id="wsAiForm" autocomplete="off">
+            <input id="wsAiText" type="text" maxlength="60" placeholder="turtle" aria-labelledby="wsAiTitle" enterkeyhint="go" spellcheck="false" autocapitalize="none">
+            <button class="btn primary" type="submit" data-ic="wand">Draw it</button>
+          </form>
+          <div class="seg two" id="wsAiMode" role="group" aria-label="What the Mini AI does"><button type="button" data-v="new">Turn the piece into it</button><button type="button" data-v="add">Add it to the drawing</button></div>
+          <label class="check">Do it to all six pieces<input type="checkbox" id="wsAiAll" role="switch"></label>
+          <p class="ws-aisay" id="wsAiSay" aria-live="polite"></p>
+          <div class="ws-ideas" id="wsAiIdeas" role="group" aria-label="Ideas to try"></div>
+        </div>
         <h3>Colour</h3>
         <div class="seg two ws-target" id="wsTargetSeg" role="group" aria-label="Colour to change"><button type="button" data-v="f"><i class="chip" id="wsFillChip"></i>Fill</button><button type="button" data-v="s"><i class="chip" id="wsLineChip"></i>Line</button></div>
         <div class="ws-swatches" id="wsSwatches" role="group" aria-label="Colours"></div>
@@ -2120,6 +2144,8 @@ const ICONS = {
   smaller: '<rect x="8" y="8" width="8" height="8" rx="1"/><path d="M3 3l3.5 3.5M21 3l-3.5 3.5M3 21l3.5-3.5M21 21l-3.5-3.5"/>',
   bigger: '<rect x="8" y="8" width="8" height="8" rx="1"/><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/>',
   brush: '<path d="M14.5 4.5l5 5L10 19l-5.5 1 1-5.5z"/><path d="M12.5 6.5l5 5"/>',
+  wand: '<path d="M4 20L14.5 9.5"/><path d="M13 8l3 3"/><path d="M17.5 2.5v3M16 4h3M20.5 8.5v2.6M19.2 9.8h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
+  split: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M15 4h5v5M9 20H4v-5"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   flip: '<path d="M7 4v13M4 14l3 3 3-3"/><path d="M17 20V7M14 10l3-3 3 3"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
@@ -5202,7 +5228,7 @@ const WS_TOOLS = [ // [id, name, how to use it, icon]
 ];
 const WS_BOX_TOOLS = ['rect', 'round', 'ellipse', 'tri', 'diamond', 'star', 'heart', 'hex', 'piece'];
 const WS = { draft: null, t: 'k', tool: 'pen', target: 's', fill: 'side', line: WS_EDGE, w: 1.3, view: 'w', mirror: false, snap: false,
-  stamp: 'p', all: false, sel: -1, act: null, poly: null, hover: null, undo: {}, redo: {}, from: '', saveTimer: 0, raf: 0 };
+  stamp: 'p', all: false, sel: -1, act: null, poly: null, hover: null, undo: {}, redo: {}, from: '', saveTimer: 0, raf: 0, aiMode: 'new', aiAll: false };
 
 // Path data in and out.
 const wsNum = v => +v.toFixed(2);
@@ -5371,7 +5397,11 @@ function wsCleanSet(raw, saved) {
   const id = typeof raw.id === 'string' && /^my[a-z0-9]{1,16}$/.test(raw.id) ? raw.id : '';
   if (saved && !id) return null;
   const shapes = list => Array.isArray(list) ? list.filter(s => s && typeof s.d === 'string' && WS_D_RE.test(s.d) && wsCol(s.f) && wsCol(s.s)
-    && Number.isFinite(s.w) && s.w >= 0 && s.w <= 8).slice(0, 500).map(s => ({ d: s.d, f: s.f, s: s.s, w: s.w })) : [];
+    && Number.isFinite(s.w) && s.w >= 0 && s.w <= 8).slice(0, 500).map(s => {
+    const o = { d: s.d, f: s.f, s: s.s, w: s.w };
+    if (typeof s.g === 'string' && /^g[a-z0-9]{1,16}$/.test(s.g)) o.g = s.g; // shapes that move together
+    return o;
+  }) : [];
   const set = { id, name: wsName(raw.name), dark: raw.dark !== false, pieces: Object.fromEntries(WS_TYPES.map(t => [t, shapes(raw.pieces[t])])) };
   if (saved) set.paid = Number.isInteger(raw.paid) ? Math.min(100, Math.max(0, raw.paid)) : 0;
   else set.dirty = raw.dirty === true;
@@ -5496,7 +5526,21 @@ function wsSimplify(pts, eps) { // keeps the points that matter in a freehand li
   return pts.filter((_, i) => keep[i]);
 }
 const wsLineKey = () => WS.line || WS.fill || 'ink';
-function wsSelBox() { const s = wsList()[WS.sel]; return s ? wsBox(s.d) : null; }
+// Shapes can share a group (g), as the Mini AI's drawings do: picking one part picks them all.
+let wsGroupN = 0;
+const wsGroupId = () => 'g' + Date.now().toString(36).slice(-6) + (++wsGroupN).toString(36);
+function wsSelIdx() { // the picked shape, or every shape in its group, bottom first
+  const list = wsList(), s = list[WS.sel];
+  if (!s) return [];
+  return s.g ? list.map((x, i) => x.g === s.g ? i : -1).filter(i => i >= 0) : [WS.sel];
+}
+function wsSelBox() {
+  const list = wsList(), bs = wsSelIdx().map(i => wsBox(list[i].d));
+  if (!bs.length) return null;
+  return { x0: Math.min(...bs.map(b => b.x0)), y0: Math.min(...bs.map(b => b.y0)), x1: Math.max(...bs.map(b => b.x1)), y1: Math.max(...bs.map(b => b.y1)) };
+}
+const wsSelOrig = () => wsSelIdx().map(i => [i, wsList()[i].d]);
+function wsSelMap(orig, fn) { const list = wsList(); for (const [i, d] of orig) list[i].d = wsMap(d, fn); }
 function wsDown(e) {
   if (e.button > 0 || !WS.draft) return;
   e.preventDefault();
@@ -5508,11 +5552,11 @@ function wsDown(e) {
     const b = wsSelBox();
     if (b && Math.hypot(raw[0] - b.x1, raw[1] - b.y1) < 2.4) { // the resize handle
       const c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
-      WS.act = { kind: 'scale', orig: list[WS.sel].d, c, r0: Math.max(.5, Math.hypot(raw[0] - c[0], raw[1] - c[1])), moved: false };
+      WS.act = { kind: 'scale', orig: wsSelOrig(), c, r0: Math.max(.5, Math.hypot(raw[0] - c[0], raw[1] - c[1])), moved: false };
       return;
     }
     WS.sel = wsHit(...raw);
-    WS.act = WS.sel >= 0 ? { kind: 'move', orig: list[WS.sel].d, a: raw, moved: false } : null;
+    WS.act = WS.sel >= 0 ? { kind: 'move', orig: wsSelOrig(), a: raw, moved: false } : null;
     wsRender();
     return;
   }
@@ -5538,11 +5582,11 @@ function wsMove(e) {
     if (WS.snap) { dx = Math.round(dx); dy = Math.round(dy); }
     if (!A.moved && Math.hypot(dx, dy) < .4) return;
     if (!A.moved) { wsPush(); A.moved = true; }
-    wsList()[WS.sel].d = wsMap(A.orig, (x, y) => [x + dx, y + dy]);
+    wsSelMap(A.orig, (x, y) => [x + dx, y + dy]);
   } else if (A.kind === 'scale') {
     const k = Math.max(.06, Math.hypot(raw[0] - A.c[0], raw[1] - A.c[1]) / A.r0);
     if (!A.moved) { wsPush(); A.moved = true; }
-    wsList()[WS.sel].d = wsMap(A.orig, (x, y) => [A.c[0] + (x - A.c[0]) * k, A.c[1] + (y - A.c[1]) * k]);
+    wsSelMap(A.orig, (x, y) => [A.c[0] + (x - A.c[0]) * k, A.c[1] + (y - A.c[1]) * k]);
   } else wsRub(raw);
   wsLive();
 }
@@ -5600,28 +5644,39 @@ function wsPolyDone() {
   else wsRender();
 }
 function wsSelOp(op) {
-  const list = wsList(), i = WS.sel, s = list[i];
-  if (!s) return;
-  if ((op === 'up' && i === list.length - 1) || (op === 'down' && i === 0)) return;
+  const list = wsList(), idx = wsSelIdx(), tapped = list[WS.sel];
+  if (!idx.length) return;
+  const lo = idx[0], hi = idx[idx.length - 1];
+  if ((op === 'up' && hi === list.length - 1) || (op === 'down' && lo === 0) || (op === 'ungroup' && !tapped.g)) return;
   wsPush();
-  const b = wsBox(s.d), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-  const turn = a => { const c = Math.cos(a), n = Math.sin(a); s.d = wsMap(s.d, (x, y) => [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]); };
-  const scale = k => { s.d = wsMap(s.d, (x, y) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
-  if (op === 'del') { list.splice(i, 1); WS.sel = -1; }
-  else if (op === 'copy') { list.splice(i + 1, 0, { ...s, d: wsMap(s.d, (x, y) => [x + 2, y + 2]) }); WS.sel = i + 1; }
-  else if (op === 'up' || op === 'down') { const j = op === 'up' ? i + 1 : i - 1; list.splice(i, 1); list.splice(j, 0, s); WS.sel = j; }
-  else if (op === 'flip') s.d = wsMap(s.d, (x, y) => [2 * cx - x, y]);
+  const b = wsSelBox(), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+  const each = fn => { for (const i of idx) list[i].d = wsMap(list[i].d, fn); };
+  const turn = a => { const c = Math.cos(a), n = Math.sin(a); each((x, y) => [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]); };
+  const scale = k => each((x, y) => [cx + (x - cx) * k, cy + (y - cy) * k]);
+  if (op === 'del') { for (let k = idx.length - 1; k >= 0; k--) list.splice(idx[k], 1); WS.sel = -1; }
+  else if (op === 'copy') {
+    const g = tapped.g ? wsGroupId() : '';
+    list.splice(hi + 1, 0, ...idx.map(i => ({ ...list[i], d: wsMap(list[i].d, (x, y) => [x + 2, y + 2]), ...(g ? { g } : {}) })));
+    WS.sel = hi + 1;
+  } else if (op === 'up' || op === 'down') { // past the next shape above or below
+    const items = idx.map(i => list[i]), past = op === 'up' ? list[hi + 1] : list[lo - 1];
+    for (let k = idx.length - 1; k >= 0; k--) list.splice(idx[k], 1);
+    list.splice(list.indexOf(past) + (op === 'up' ? 1 : 0), 0, ...items);
+    WS.sel = list.indexOf(tapped);
+  }
+  else if (op === 'flip') each((x, y) => [2 * cx - x, y]);
   else if (op === 'left') turn(-Math.PI / 12);
   else if (op === 'right') turn(Math.PI / 12);
   else if (op === 'small') scale(1 / 1.15);
   else if (op === 'big') scale(1.15);
+  else if (op === 'ungroup') for (const i of idx) delete list[i].g;
   wsChanged();
 }
 function wsNudge(dx, dy) {
-  const s = wsList()[WS.sel];
-  if (!s) return;
+  const idx = wsSelIdx();
+  if (!idx.length) return;
   wsPush();
-  s.d = wsMap(s.d, (x, y) => [x + dx, y + dy]);
+  for (const i of idx) wsList()[i].d = wsMap(wsList()[i].d, (x, y) => [x + dx, y + dy]);
   wsChanged();
 }
 function wsStart(kind) { // start this piece (or all six) over from a chess piece, a taco or nothing
@@ -5658,6 +5713,10 @@ function wsDrawCanvas() {
   const b = WS.tool === 'select' && wsSelBox();
   if (b) h += `<rect x="${wsNum(b.x0 - .6)}" y="${wsNum(b.y0 - .6)}" width="${wsNum(b.x1 - b.x0 + 1.2)}" height="${wsNum(b.y1 - b.y0 + 1.2)}" fill="none" stroke="#30c6b4" stroke-width=".25" stroke-dasharray=".9 .6"/>`
     + `<circle cx="${wsNum(b.x1)}" cy="${wsNum(b.y1)}" r="1.3" fill="#30c6b4" stroke="#fff" stroke-width=".3"/>`;
+  if (b && wsSelIdx().length > 1) { // in a group, the part you tapped is the one colours go on
+    const p = wsBox(list[WS.sel].d);
+    h += `<rect x="${wsNum(p.x0 - .3)}" y="${wsNum(p.y0 - .3)}" width="${wsNum(p.x1 - p.x0 + .6)}" height="${wsNum(p.y1 - p.y0 + .6)}" fill="none" stroke="#ffd23f" stroke-width=".18" stroke-dasharray=".5 .5"/>`;
+  }
   $('wsCanvas').innerHTML = h;
 }
 function wsSwatch(k, label) {
@@ -5674,12 +5733,17 @@ function wsRender() {
   $('wsPieces').innerHTML = WS_TYPES.map(t => `<button type="button" role="tab" data-t="${t}" aria-selected="${t === WS.t}" class="${D.pieces[t].length ? '' : 'empty'}">${wsPieceSVG(D.pieces[t], WS.view, D.dark)}<span>${ucfirst(NAMES[t])}</span></button>`).join('');
   for (const b of $('wsTools').children) b.setAttribute('aria-pressed', String(b.dataset.tool === WS.tool));
   const tool = WS_TOOLS.find(x => x[0] === WS.tool);
-  $('wsHint').textContent = `${tool[1]}: ${tool[2] ? tool[2].charAt(0).toLowerCase() + tool[2].slice(1) : `drag to draw a ${tool[1].toLowerCase()}, or tap to drop one.`}`;
+  const group = sel ? wsSelIdx().length : 0;
+  $('wsHint').textContent = group > 1 ? `Picked a group of ${group} shapes: drag to move them together. Colours you pick go on the part you tapped (the yellow box). Split up lets you move the parts one by one.`
+    : `${tool[1]}: ${tool[2] ? tool[2].charAt(0).toLowerCase() + tool[2].slice(1) : `drag to draw a ${tool[1].toLowerCase()}, or tap to drop one.`}`;
   $('wsStamp').hidden = WS.tool !== 'piece';
   for (const b of $('wsStamp').children) b.setAttribute('aria-pressed', String(b.dataset.t === WS.stamp));
   $('wsPolyBar').hidden = !WS.poly;
   if (WS.poly) { $('wsPolyN').textContent = `${WS.poly.length} corner${WS.poly.length === 1 ? '' : 's'}`; $('wsPolyDone').disabled = WS.poly.length < 3; }
   $('wsSelBar').hidden = !sel;
+  $('wsSelBar').querySelector('[data-op="ungroup"]').hidden = group < 2;
+  for (const b of $('wsAiMode').children) b.setAttribute('aria-pressed', String(b.dataset.v === WS.aiMode));
+  $('wsAiAll').checked = WS.aiAll;
   $('wsUndo').disabled = !(WS.undo[WS.t] || []).length;
   $('wsRedo').disabled = !(WS.redo[WS.t] || []).length;
   $('wsClear').disabled = !list.length;
@@ -5858,6 +5922,18 @@ function bindWorkshop() {
   $('wsSnap').addEventListener('change', e => { WS.snap = e.target.checked; wsRender(); });
   $('wsAll').addEventListener('change', e => { WS.all = e.target.checked; });
   $('wsStartRow').addEventListener('click', e => { const b = e.target.closest('button[data-start]'); if (b) wsStart(b.dataset.start); });
+  $('wsAiAbout').textContent = `Type a thing and your piece turns into it, like turtle, bee or red rocket. It runs right here on your device, knows ${AI_NAMES.length} things and a lot of other names for them, and every part it draws is a shape you can still move, paint or rub out.`;
+  aiIdeas(aiSuggest(''));
+  $('wsAiForm').addEventListener('submit', e => { e.preventDefault(); aiRun($('wsAiText').value); });
+  $('wsAiIdeas').addEventListener('click', e => {
+    const b = e.target.closest('button[data-idea]');
+    if (!b) return;
+    if (!b.dataset.idea) { aiIdeas(aiSuggest('')); $('wsAiSay').textContent = ''; return; }
+    $('wsAiText').value = b.dataset.idea;
+    aiRun(b.dataset.idea);
+  });
+  $('wsAiMode').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { WS.aiMode = b.dataset.v; wsRender(); } });
+  $('wsAiAll').addEventListener('change', e => { WS.aiAll = e.target.checked; });
   $('wsDarkSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { WS.draft.dark = b.dataset.v === '1'; wsChanged(); } });
   $('wsName').addEventListener('input', e => { WS.draft.name = wsName(e.target.value); WS.draft.dirty = true; wsKeepDraft(); });
   $('wsSave').addEventListener('click', wsSave);
@@ -5877,6 +5953,956 @@ function bindWorkshop() {
     if (dir) { e.preventDefault(); wsNudge(...dir); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); wsSelOp('del'); }
   });
+}
+
+// ---------- Mini AI: type a thing and the workshop draws it ----------
+// It runs right here in the page, with no server: it reads the words you type, finds the things it knows (it
+// copes with plurals, small typos, colour words and "and"), then builds each one from the same shapes you draw
+// with, so every part can still be moved, painted or rubbed out.
+// A part is [kind, ...numbers, fill, line, width]. 'M' is the thing's main colour (a colour word swaps it) and
+// 'M2' a darker shade of it; a missing line means a dark outline, and 0 means none.
+const AI_INK = '#2b1d14', AI_DARK = '#2a2622', AI_WHITE = '#ffffff';
+const AI_COLORS = { red: '#e2412f', orange: '#f28c28', yellow: '#f6c744', gold: '#e8b04a', golden: '#e8b04a', green: '#4f9d3a',
+  blue: '#2f6fd6', navy: '#25407a', purple: '#7a5cd6', violet: '#7a5cd6', pink: '#ff8fb1', white: '#f6f1e6', black: '#2a2622',
+  grey: '#9aa0a8', gray: '#9aa0a8', silver: '#c8ccd2', brown: '#8a4b22', teal: '#30c6b4', turquoise: '#30c6b4', cyan: '#30c6b4' };
+const AI_SMALL = new Set(['tiny', 'small', 'little', 'mini', 'baby', 'smol']);
+const AI_STOP = new Set(('a an the and with of to me my please draw make paint do can could you i want would like some for it its this that '
+  + 'on in at is be cute nice cool funny awesome super big huge giant happy pretty lovely really very just also plus or two three one '
+  + 'picture drawing piece pieces chess thing something put add give us we lets let us here there').split(' '));
+const AI_RAY = (cx, cy, r0, r1, n, half, fill, line) => { // n pointed rays around a centre, as one shape
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n, P = (r, b) => [cx + Math.cos(b) * r, cy + Math.sin(b) * r];
+    d += wsPoly([P(r0, a - half), P(r1, a), P(r0, a + half)]);
+  }
+  return ['d', d, fill, line];
+};
+const AI_HORSE = (mane, stripe, horn) => [
+  ['d', 'M14 8C9 12 7.5 20 8.5 26C9.5 32 12.5 37 17 40H22C17 35 15 28 16 21C17 15 19 11 22 9Z', mane],
+  ['s', 'M12.5 14C11 18 11 25 12.5 30M16.5 11C15 14 14 18 14.5 22', stripe, 1],
+  ['d', 'M17 40C15 32 15 24 18 17C20 12 24 9 28 9C31 9 33 11 35 14L40 22C41.5 24.5 40.5 27 38 27.5C35.5 28 33 27 31 26C29 30 28 35 28.5 40Z', 'M'],
+  ['p', '24.6 10 25.6 4.8 29 9.4', 'M'],
+  ...(horn ? [['p', '27.5 8.8 33 .8 30.6 10.2', '#f6c744'], ['s', 'M29 6.4L31 6.9M30 4.2L31.8 4.6', '#c98a1a', .6]] : []),
+  ['c', 30.5, 16, 1.4, AI_DARK, 0], ['o', 31, 15.5, .5, AI_WHITE], ['o', 38, 24.4, .8, AI_DARK], ['c', 33.5, 20.2, 1.4, '#ffb3c6', 0],
+  ['s', 'M35.5 26.4C36.5 26.9 37.4 26.9 38.2 26.6', AI_INK, .6],
+];
+const AI_BEAR = (main, inner, face, nose) => [
+  ['c', 11.5, 11, 5, main], ['c', 33.5, 11, 5, main], ['c', 11.5, 11, 2.5, inner, 0], ['c', 33.5, 11, 2.5, inner, 0],
+  ['c', 22.5, 24, 14, 'M'], ...face,
+  ['e', 22.5, 29, 6.5, 5, '#ecd4b0'], ['e', 22.5, 26.8, 2.6, 1.8, nose],
+  ['s', 'M22.5 28.6V30.4M20 31C21.5 32.2 23.5 32.2 25 31', AI_INK, .7],
+];
+const AI_THINGS = {
+  // Animals
+  turtle: ['#4f9d3a', [
+    ['p', '7 29 3 31.5 7.5 31.5', '#9ed36a'], ['e', 13, 33, 3.2, 3.6, '#9ed36a'], ['e', 30, 33, 3.2, 3.6, '#9ed36a'],
+    ['c', 38.6, 26.5, 4.6, '#9ed36a'],
+    ['d', 'M8 30C8 18 15 12 22 12C30 12 36 18 36 30Z', 'M'], ['r', 6, 28.5, 32, 3.6, 1.8, 'M2'],
+    ['s', 'M13.5 29L16.5 21H27.5L30.5 29M16.5 21L22 13.5L27.5 21M22 13.5V12.2', 'M2', .9],
+    ['o', 40, 25.4, .95, AI_DARK], ['s', 'M38.8 28.6C39.8 29.4 41.2 29.2 42 28.3', AI_INK, .6],
+  ]],
+  bee: ['#f6c744', [
+    ['e', 18.5, 14, 3.8, 5.4, '#dff4ff'], ['e', 25.5, 13.2, 3.8, 5.6, '#dff4ff'],
+    ['p', '11.4 24.6 7 25.6 11.5 26.8', AI_DARK],
+    ['e', 22.5, 25, 11, 8, 'M'],
+    ['s', 'M19 18.2V31.8M26 18.2V31.8', AI_DARK, 3],
+    ['c', 34.5, 24.5, 5, AI_DARK], ['c', 36, 23.2, 1.5, AI_WHITE, 0], ['o', 36.4, 23.2, .7, AI_DARK],
+    ['s', 'M34.4 19.6C34.6 16.8 35.9 15.3 37.8 14.8', AI_INK, .7], ['o', 38.2, 14.7, 1, AI_DARK],
+  ]],
+  cat: ['#f28c28', [
+    ['p', '9.5 19 11 5 19.5 12.5', 'M'], ['p', '35.5 19 34 5 25.5 12.5', 'M'],
+    ['p', '11.8 15.5 12.4 8.6 16.6 12.6', '#ff8fb1', 0], ['p', '33.2 15.5 32.6 8.6 28.4 12.6', '#ff8fb1', 0],
+    ['e', 22.5, 24, 14, 12.5, 'M'],
+    ['s', 'M22.5 12V15.5M19 12.4L19.8 15.6M26 12.4L25.2 15.6', 'M2', 1.1],
+    ['e', 17, 22, 2.1, 2.9, AI_DARK, 0], ['e', 28, 22, 2.1, 2.9, AI_DARK, 0], ['o', 17.6, 21, .7, AI_WHITE], ['o', 28.6, 21, .7, AI_WHITE],
+    ['p', '21 26.8 24 26.8 22.5 28.6', '#ff8fb1'],
+    ['s', 'M22.5 28.6C22.5 30.4 20.6 31.4 19.2 30.3M22.5 28.6C22.5 30.4 24.4 31.4 25.8 30.3', AI_INK, .7],
+    ['s', 'M14 27.4L6 26M14 29.4L6.5 31M31 27.4L39 26M31 29.4L38.5 31', AI_INK, .5],
+  ]],
+  dog: ['#c98a4a', [
+    ['e', 22.5, 22, 12, 13, 'M'], ['e', 27.5, 18, 4.2, 3.6, 'M2', 0],
+    ['d', 'M12 11C7 11 4 18 5 25C5.5 28 8.5 29 10.5 27C12 23 12 17 14.5 12.5Z', 'M2'],
+    ['d', 'M33 11C38 11 41 18 40 25C39.5 28 36.5 29 34.5 27C33 23 33 17 30.5 12.5Z', 'M2'],
+    ['c', 17.5, 19.5, 1.8, AI_DARK, 0], ['c', 27.5, 19.5, 1.8, AI_DARK, 0], ['o', 18, 19, .6, AI_WHITE], ['o', 28, 19, .6, AI_WHITE],
+    ['e', 22.5, 29, 7, 5.5, '#f6e7c4'], ['d', 'M21 31.6C21 35.2 24 35.2 24 31.6Z', '#ff8fb1'],
+    ['e', 22.5, 26.2, 3, 2.2, AI_DARK], ['s', 'M22.5 28.2V30.4M19.4 30.8C21 32.4 24 32.4 25.6 30.8', AI_INK, .8],
+  ]],
+  fish: ['#f28c28', [
+    ['p', '4.5 12 15.5 22.5 4.5 33 8.5 22.5', 'M2'],
+    ['d', 'M22 14C24 9 28.5 7.5 31 8.5C30 10.5 30 12 30.5 13Z', 'M2'],
+    ['d', 'M13 22.5C17 14 25 11 31 12.5C36 13.8 40 18 41 22.5C40 27 36 31.2 31 32.5C25 34 17 31 13 22.5Z', 'M'],
+    ['s', 'M29 16.5C27 20 27 25 29 28.5', 'M2', .9], ['s', 'M20 18.5C19 21 19 24 20 26.5M24 16C23 20 23 25 24 29', '#ffd08a', 1.2],
+    ['d', 'M25 25C26.5 28 29.5 29.5 31.5 29C30.5 27 29 25.5 25 25Z', 'M2'],
+    ['c', 34.5, 20, 2.3, AI_WHITE], ['o', 35, 20, 1.1, AI_DARK], ['s', 'M40.2 24C39 24.5 38 24.4 37.3 23.8', AI_INK, .6],
+  ]],
+  bird: ['#2f6fd6', [
+    ['p', '11 24 3 20 4.5 28.5', 'M2'], ['s', 'M19 33V39M24 33V39M17.4 39H20.6M22.4 39H25.6', '#f28c28', 1],
+    ['e', 21, 25, 11.5, 9, 'M'], ['e', 22, 29.5, 7, 3.6, '#bfe3ff', 0],
+    ['d', 'M13.5 24C17 19.5 23 19.5 26.5 24C23 29 17.5 29.5 13.5 24Z', 'M2'],
+    ['c', 31, 17.5, 6.6, 'M'], ['p', '37 15.8 42.5 18 37 20.2', '#f6c744'],
+    ['c', 32.6, 16.4, 1.4, AI_DARK, 0], ['o', 33, 16, .5, AI_WHITE], ['o', 34, 19.8, 1.2, '#ff8fb1'],
+  ]],
+  owl: ['#8a5a3a', [
+    ['p', '9.5 14 10 4 17 10.5', 'M'], ['p', '35.5 14 35 4 28 10.5', 'M'],
+    ['s', 'M18 39V42M20.2 39V42M24.8 39V42M27 39V42', '#f6c744', 1.1],
+    ['e', 22.5, 24, 14, 16, 'M'], ['e', 22.5, 29.5, 9, 9, '#f3d9b1', 0],
+    ['s', 'M18.5 26.5l1.5 1.5 1.5-1.5M23.5 26.5l1.5 1.5 1.5-1.5M21 31.5l1.5 1.5 1.5-1.5', 'M2', .7],
+    ['d', 'M9 21C6 26 7 33 10.5 36C12 31 12 26 11 21Z', 'M2'], ['d', 'M36 21C39 26 38 33 34.5 36C33 31 33 26 34 21Z', 'M2'],
+    ['eye', 17, 17, 5.2], ['eye', 28, 17, 5.2], ['p', '21 21.4 24 21.4 22.5 25', '#f6c744'],
+  ]],
+  frog: ['#5cb83a', [
+    ['e', 11, 38, 5, 2.2, 'M2'], ['e', 34, 38, 5, 2.2, 'M2'],
+    ['c', 15, 14.5, 4.6, 'M'], ['c', 30, 14.5, 4.6, 'M'],
+    ['e', 22.5, 30, 14, 9, 'M'], ['e', 22.5, 22, 12.5, 8, 'M'], ['e', 22.5, 32.5, 8, 5, '#cfe9a8', 0],
+    ['eye', 15, 14, 2.9], ['eye', 30, 14, 2.9],
+    ['s', 'M15 24C19 27.5 26 27.5 30 24', AI_INK, .9], ['o', 12.6, 22.6, 1.6, '#ff8fb1'], ['o', 32.4, 22.6, 1.6, '#ff8fb1'],
+  ]],
+  pig: ['#ff9fb8', [
+    ['p', '10.5 15 11.5 5 19.5 10', 'M2'], ['p', '34.5 15 33.5 5 25.5 10', 'M2'],
+    ['c', 22.5, 23, 14, 'M'], ['e', 22.5, 27, 6.2, 4.4, 'M2'],
+    ['e', 20.4, 27, 1.1, 1.6, AI_DARK, 0], ['e', 24.6, 27, 1.1, 1.6, AI_DARK, 0],
+    ['c', 17, 19.5, 1.7, AI_DARK, 0], ['c', 28, 19.5, 1.7, AI_DARK, 0], ['o', 17.5, 19, .55, AI_WHITE], ['o', 28.5, 19, .55, AI_WHITE],
+    ['s', 'M19.5 33C21.5 34.4 23.5 34.4 25.5 33', AI_INK, .7],
+  ]],
+  cow: ['#ffffff', [
+    ['d', 'M12.5 10C10 8 9.8 4.5 11.2 3.4C12.2 6 13.6 7 15.6 7.6Z', '#f3d9b1'], ['d', 'M32.5 10C35 8 35.2 4.5 33.8 3.4C32.8 6 31.4 7 29.4 7.6Z', '#f3d9b1'],
+    ['e', 8, 14, 4.6, 2.4, 'M'], ['e', 37, 14, 4.6, 2.4, 'M'],
+    ['d', 'M13 9C13 6 32 6 32 9C33.5 15 33.5 21 31.5 25H13.5C11.5 21 11.5 15 13 9Z', 'M'],
+    ['e', 26.5, 12.5, 4, 3, AI_DARK, 0], ['e', 15.5, 17.5, 2.6, 2, AI_DARK, 0],
+    ['c', 17.5, 17.5, 1.6, AI_DARK, 0], ['c', 27.5, 17.5, 1.6, AI_DARK, 0],
+    ['e', 22.5, 28.5, 10.5, 7, '#ffb3c6'], ['e', 19, 29, 1.3, 1.8, AI_DARK, 0], ['e', 26, 29, 1.3, 1.8, AI_DARK, 0],
+  ]],
+  rabbit: ['#f6f1e6', [
+    ['d', 'M15 18C12 12 11.5 4 14 2.5C17 1.5 19.5 9 19.5 17Z', 'M'], ['d', 'M30 18C33 12 33.5 4 31 2.5C28 1.5 25.5 9 25.5 17Z', 'M'],
+    ['d', 'M15.6 15C14 11 13.8 6 14.8 5C16.2 5 17.8 10 18 14.6Z', '#ff8fb1', 0], ['d', 'M29.4 15C31 11 31.2 6 30.2 5C28.8 5 27.2 10 27 14.6Z', '#ff8fb1', 0],
+    ['e', 22.5, 26, 12, 11, 'M'], ['c', 18, 24, 1.6, AI_DARK, 0], ['c', 27, 24, 1.6, AI_DARK, 0],
+    ['o', 15.5, 28.5, 1.7, '#ffc6d6'], ['o', 29.5, 28.5, 1.7, '#ffc6d6'], ['r', 21.2, 31, 2.6, 2.4, .4, AI_WHITE, AI_INK, .5],
+    ['p', '21.3 28 23.7 28 22.5 29.6', '#ff8fb1'], ['s', 'M22.5 29.6V31M22.5 31C21.5 32.4 20 32.2 19.5 31.4M22.5 31C23.5 32.4 25 32.2 25.5 31.4', AI_INK, .6],
+    ['s', 'M16 29.5L10 28.5M16 31L10.5 32.5M29 29.5L35 28.5M29 31L34.5 32.5', AI_INK, .4],
+  ]],
+  bear: ['#8a5a3a', AI_BEAR('M', 'M2', [['c', 17, 21, 1.7, AI_DARK, 0], ['c', 28, 21, 1.7, AI_DARK, 0], ['o', 17.5, 20.5, .55, AI_WHITE], ['o', 28.5, 20.5, .55, AI_WHITE]], AI_DARK)],
+  panda: ['#ffffff', AI_BEAR(AI_DARK, '#55504a', [['e', 16.6, 21.4, 3.9, 4.7, AI_DARK, 0], ['e', 28.4, 21.4, 3.9, 4.7, AI_DARK, 0],
+    ['c', 17, 21, 1.3, AI_WHITE, 0], ['c', 28, 21, 1.3, AI_WHITE, 0], ['o', 17.2, 21.2, .7, AI_DARK], ['o', 27.8, 21.2, .7, AI_DARK]], AI_DARK)],
+  fox: ['#f28c28', [
+    ['d', 'M5 8L13.5 13C17 11.5 28 11.5 31.5 13L40 8C40 15 38 20 35 23C32 30 27 36 22.5 38.5C18 36 13 30 10 23C7 20 5 15 5 8Z', 'M'],
+    ['p', '7.4 11 12 13.6 9.6 17', AI_DARK, 0], ['p', '37.6 11 33 13.6 35.4 17', AI_DARK, 0],
+    ['d', 'M10 23C13.5 22 18 24 22.5 30C27 24 31.5 22 35 23C32 30 27 36 22.5 38.5C18 36 13 30 10 23Z', AI_WHITE],
+    ['e', 16.5, 20, 1.5, 2.1, AI_DARK, 0], ['e', 28.5, 20, 1.5, 2.1, AI_DARK, 0], ['c', 22.5, 36.6, 1.9, AI_DARK],
+  ]],
+  mouse: ['#9aa0a8', [
+    ['c', 11, 13, 7.5, 'M'], ['c', 34, 13, 7.5, 'M'], ['c', 11, 13, 4.5, '#ffb3c6', 0], ['c', 34, 13, 4.5, '#ffb3c6', 0],
+    ['s', 'M30 33C35 37 40 36 42 32', AI_INK, .9],
+    ['e', 22.5, 26, 11, 10, 'M'], ['c', 18.5, 24, 1.6, AI_DARK, 0], ['c', 26.5, 24, 1.6, AI_DARK, 0],
+    ['o', 19, 23.5, .5, AI_WHITE], ['o', 27, 23.5, .5, AI_WHITE], ['c', 22.5, 29, 1.9, '#ff8fb1'],
+    ['s', 'M17.5 29L11 28M17.5 30.6L11.5 32.2M27.5 29L34 28M27.5 30.6L33.5 32.2', AI_INK, .45],
+  ]],
+  snake: ['#5cb83a', [
+    ['s', 'M8 36C8 30 16 30 22 33C28 36 37 35 37 29C37 23 28 23 22 25C16 27 9 25 9 19C9 13.5 15 11.5 20 12', AI_INK, 7.6],
+    ['s', 'M8 36C8 30 16 30 22 33C28 36 37 35 37 29C37 23 28 23 22 25C16 27 9 25 9 19C9 13.5 15 11.5 20 12', 'M', 6],
+    ['o', 13, 32.6, .9, 'M2'], ['o', 22, 33, .9, 'M2'], ['o', 31, 34.4, .9, 'M2'], ['o', 33.8, 25.6, .9, 'M2'], ['o', 24, 24.6, .9, 'M2'], ['o', 13, 23.4, .9, 'M2'],
+    ['s', 'M28.6 12.6L32 13L33.6 11.6M32 13L33.6 14.4', '#e2412f', .6],
+    ['e', 24, 12, 5, 3.9, 'M'], ['o', 25.2, 10.7, .9, AI_DARK],
+  ]],
+  snail: ['#e8b04a', [
+    ['d', 'M5 37C5 33 9 32 13 32H33C36 32 37 28 37 24C37 21 39 20 40.5 21C42 22 42 26 41.5 30C41 34.5 38 37 34 37Z', '#b8e08a'],
+    ['s', 'M38 22L36 15M40.5 21.5L41.5 14.5', AI_INK, .8], ['c', 36, 14.5, 1.3, AI_DARK], ['c', 41.6, 14, 1.3, AI_DARK],
+    ['c', 21, 22, 11, 'M'],
+    ['s', 'M21 22C21 20.5 23 20.2 23.6 21.8C24.4 24 21.8 25.8 19.6 24.8C16.6 23.4 17 18.6 20.4 17.6C24.6 16.4 28.2 20 27.4 24.4C26.4 29.4 20 31.2 15.8 28.2', 'M2', 1.2],
+    ['s', 'M37.6 27C38.6 28 39.8 28 40.5 27', AI_INK, .6],
+  ]],
+  ladybug: ['#e2412f', [
+    ['s', 'M10 20L5 18M9.5 27L4.5 28M11.5 33L7 36.5M35 20L40 18M35.5 27L40.5 28M33.5 33L38 36.5', AI_INK, 1],
+    ['s', 'M19.5 9C18 5.5 16.5 4 14.5 3.5M25.5 9C27 5.5 28.5 4 30.5 3.5', AI_INK, .7],
+    ['e', 22.5, 13.5, 8, 6, AI_DARK], ['e', 22.5, 26, 13, 12.5, 'M'], ['s', 'M22.5 15V38.5', AI_INK, .9],
+    ['c', 16, 22, 2.4, AI_DARK, 0], ['c', 29, 22, 2.4, AI_DARK, 0], ['c', 15.5, 30.5, 2.2, AI_DARK, 0], ['c', 29.5, 30.5, 2.2, AI_DARK, 0],
+    ['c', 19.5, 10.5, 1.4, AI_WHITE, 0], ['c', 25.5, 10.5, 1.4, AI_WHITE, 0],
+  ]],
+  butterfly: ['#7a5cd6', [
+    ['d', 'M21.5 24C12 24 6 29 7.5 34.5C9.5 40 17.5 36 21.5 27Z', 'M2'], ['d', 'M23.5 24C33 24 39 29 37.5 34.5C35.5 40 27.5 36 23.5 27Z', 'M2'],
+    ['d', 'M21.5 21C17 10 8 4 4.5 8C1.5 12 6 21 21.5 23Z', 'M'], ['d', 'M23.5 21C28 10 37 4 40.5 8C43.5 12 39 21 23.5 23Z', 'M'],
+    ['c', 11, 12, 2.3, '#f6c744'], ['c', 34, 12, 2.3, '#f6c744'], ['c', 13, 32, 1.8, AI_WHITE], ['c', 32, 32, 1.8, AI_WHITE],
+    ['s', 'M21.5 9.5C20 6 18.5 4.5 16.5 4M23.5 9.5C25 6 26.5 4.5 28.5 4', AI_INK, .7],
+    ['r', 21, 12.5, 3, 22, 1.5, AI_DARK], ['c', 22.5, 11.4, 2.6, AI_DARK],
+  ]],
+  spider: ['#2a2622', [
+    ['s', 'M22.5 1V13', '#9aa0a8', .4],
+    ['s', 'M18 21C13 17 9 16 5 19M18 24C12 22 7 23 4 27M18.5 27C13 28 9 31 7 36M20 29.5C17 32 15 36 14.5 40M27 21C32 17 36 16 40 19M27 24C33 22 38 23 41 27M26.5 27C32 28 36 31 38 36M25 29.5C28 32 30 36 30.5 40', 'M', 1.4],
+    ['e', 22.5, 25, 7, 7, 'M'], ['c', 22.5, 16.5, 4.6, 'M'],
+    ['c', 20.7, 16, 1.5, AI_WHITE, 0], ['c', 24.3, 16, 1.5, AI_WHITE, 0], ['o', 20.9, 16.3, .7, AI_DARK], ['o', 24.1, 16.3, .7, AI_DARK],
+  ]],
+  octopus: ['#ff8fb1', [
+    ...['M14 27C10 31 9 36 12 39.5', 'M19 29C18 34 18 37.5 20 41', 'M26 29C27 34 27 37.5 25 41', 'M31 27C35 31 36 36 33 39.5'].flatMap(p => [['s', p, AI_INK, 4.8], ['s', p, 'M', 3.2]]),
+    ['d', 'M10 27C8 16 14 6 22.5 6C31 6 37 16 35 27C31 31 14 31 10 27Z', 'M'],
+    ['c', 15, 12, 1.2, 'M2', 0], ['c', 30, 11, 1.5, 'M2', 0], ['c', 26, 8.6, .9, 'M2', 0],
+    ['eye', 18, 19, 2.7], ['eye', 27, 19, 2.7], ['s', 'M20 24.5C21.5 26 23.5 26 25 24.5', AI_INK, .8],
+  ]],
+  crab: ['#e2412f', [
+    ['s', 'M11 27L5 30M11.5 30L6 34.5M34 27L40 30M33.5 30L39 34.5', 'M2', 1.6],
+    ['s', 'M13 22L8 15M32 22L37 15', 'M2', 1.6],
+    ['d', 'M8 15C3.5 14 2.5 8 5.5 5.5C6.5 8 8.5 9 10.5 8.5C11.5 10.5 11 13.5 8 15Z', 'M'],
+    ['d', 'M37 15C41.5 14 42.5 8 39.5 5.5C38.5 8 36.5 9 34.5 8.5C33.5 10.5 34 13.5 37 15Z', 'M'],
+    ['s', 'M19 18.5V13M26 18.5V13', AI_INK, .8], ['eye', 19, 12.5, 2.1], ['eye', 26, 12.5, 2.1],
+    ['e', 22.5, 26, 12, 8.5, 'M'], ['s', 'M19.5 28C21.5 29.8 23.5 29.8 25.5 28', AI_INK, .8],
+  ]],
+  whale: ['#2f6fd6', [
+    ['d', 'M36 24C38 19 41.5 16 44 17C42.5 20 42 22 41.5 24C42 26 42.5 28 44 31C41.5 32 38 29 36 26Z', 'M'],
+    ['d', 'M5 25C5 15 14 11 22 11C31 11 38 17 38 26C38 33 31 36 22 36C12 36 5 32 5 25Z', 'M'],
+    ['d', 'M6.5 28C10 33 16 35.5 22 35.5C28 35.5 33 34 36 30C30 31.5 15 31.5 6.5 28Z', '#bfe3ff'],
+    ['c', 13, 22, 1.6, AI_DARK, 0], ['o', 13.5, 21.5, .5, AI_WHITE], ['s', 'M6.5 26.4C8.5 27.6 10.5 27.6 12 26.8', AI_INK, .7],
+    ['s', 'M20 10C19.5 6 17.5 4 15.5 3.5M20.5 10V3M21 10C21.5 6 23.5 4 25.5 3.5', '#7fc4ff', 1.3],
+  ]],
+  shark: ['#7a8a9a', [
+    ['p', '36 24 43 14 41 24.5 43 34', 'M'], ['p', '20 17.6 26 8 28.6 17.4', 'M'],
+    ['d', 'M3 24C8 18 18 16 28 17C33 17.5 37 20 39 24C37 28 33 30.5 27 31C17 31.5 8 30 3 24Z', 'M'],
+    ['d', 'M4.4 25.4C9 28.6 18 30.6 27 30.6C31 30.3 34 29 36.4 27C28 27.6 14 27.6 4.4 25.4Z', AI_WHITE, 0],
+    ['p', '21 26.4 26 33.4 27 27', 'M2'], ['c', 10, 21.5, 1.4, AI_DARK, 0], ['s', 'M15 21.5V25M17 21V25M19 21V25', 'M2', .7],
+    ['s', 'M4.6 25.4C7 26.4 9.6 26.4 11.6 25.6', AI_INK, .7],
+  ]],
+  duck: ['#f6c744', [
+    ['p', '10 26 4.5 21 9 31', 'M'], ['e', 22, 29, 13, 8.5, 'M'],
+    ['d', 'M15 27C18 23 26 23 29 27C26 32 19 32.5 15 27Z', 'M2'],
+    ['c', 30, 16, 7, 'M'], ['d', 'M36 16C40 15 42.5 16.5 42.5 18C42 19.5 39.5 20 36 19.5Z', '#f28c28'],
+    ['c', 31.5, 14.5, 1.4, AI_DARK, 0], ['o', 32, 14, .5, AI_WHITE], ['o', 33, 18.4, 1.3, '#ff8fb1'],
+  ]],
+  chick: ['#f6c744', [
+    ['s', 'M18.5 36.5V40.5M16.8 40.5H20.2M26.5 36.5V40.5M24.8 40.5H28.2', '#f28c28', 1],
+    ['s', 'M22.5 11.5C22 8 20.5 7 19 7M22.5 11.5C23 8 24.5 7 26 7', AI_INK, .8],
+    ['c', 22.5, 24, 13, 'M'], ['d', 'M10.5 23C7 21 6 26 8.4 29C10 30.4 11.6 29.4 12.4 27Z', 'M2'], ['d', 'M34.5 23C38 21 39 26 36.6 29C35 30.4 33.4 29.4 32.6 27Z', 'M2'],
+    ['c', 18.5, 20, 1.7, AI_DARK, 0], ['c', 26.5, 20, 1.7, AI_DARK, 0], ['o', 19, 19.5, .55, AI_WHITE], ['o', 27, 19.5, .55, AI_WHITE],
+    ['p', '20.5 23 24.5 23 22.5 26.5', '#f28c28'], ['o', 15.8, 24, 1.5, '#ff8fb1'], ['o', 29.2, 24, 1.5, '#ff8fb1'],
+  ]],
+  penguin: ['#2a2622', [
+    ['e', 18, 40, 3.6, 1.7, '#f28c28'], ['e', 27, 40, 3.6, 1.7, '#f28c28'],
+    ['d', 'M10.5 20C7 26 7 32 9 35C11 32 12 27 12 22Z', 'M'], ['d', 'M34.5 20C38 26 38 32 36 35C34 32 33 27 33 22Z', 'M'],
+    ['e', 22.5, 24, 12, 16, 'M'], ['e', 22.5, 28, 8, 11, AI_WHITE, 0], ['c', 19.5, 15.5, 4, AI_WHITE, 0], ['c', 25.5, 15.5, 4, AI_WHITE, 0],
+    ['o', 19.8, 15.4, 1.3, AI_DARK], ['o', 25.2, 15.4, 1.3, AI_DARK], ['p', '20.5 18.5 24.5 18.5 22.5 21.5', '#f28c28'],
+    ['o', 17, 19.5, 1.2, '#ff8fb1'], ['o', 28, 19.5, 1.2, '#ff8fb1'],
+  ]],
+  elephant: ['#9aa0a8', [
+    ['e', 9.5, 20, 8, 10, 'M'], ['e', 35.5, 20, 8, 10, 'M'], ['e', 10, 20.5, 5, 7, '#ffc6d6', 0], ['e', 35, 20.5, 5, 7, '#ffc6d6', 0],
+    ['d', 'M17.5 27C16 30 16.5 32.5 18.5 33C18.8 31 19.2 29 19.8 27.5Z', AI_WHITE], ['d', 'M27.5 27C29 30 28.5 32.5 26.5 33C26.2 31 25.8 29 25.2 27.5Z', AI_WHITE],
+    ['e', 22.5, 20, 10, 10.5, 'M'],
+    ['s', 'M22.5 25C22.5 32 22 36 25.5 39.5', AI_INK, 7.4], ['s', 'M22.5 25C22.5 32 22 36 25.5 39.5', 'M', 5.8],
+    ['c', 18.5, 18, 1.6, AI_DARK, 0], ['c', 26.5, 18, 1.6, AI_DARK, 0], ['o', 19, 17.5, .5, AI_WHITE], ['o', 27, 17.5, .5, AI_WHITE],
+  ]],
+  lion: ['#f6c744', [
+    ['blob', 22.5, 23, 18, 12, 2.4, '#d9822b'],
+    ['c', 14, 14.5, 3.2, 'M'], ['c', 31, 14.5, 3.2, 'M'], ['c', 22.5, 24, 11.5, 'M'],
+    ['c', 18.5, 21, 1.6, AI_DARK, 0], ['c', 26.5, 21, 1.6, AI_DARK, 0], ['o', 19, 20.5, .5, AI_WHITE], ['o', 27, 20.5, .5, AI_WHITE],
+    ['p', '20.4 25.4 24.6 25.4 22.5 28', '#6b3d0e'],
+    ['s', 'M22.5 28V29.6M22.5 29.6C21.5 31 19.8 31 19 30M22.5 29.6C23.5 31 25.2 31 26 30', AI_INK, .7],
+  ]],
+  monkey: ['#8a5a3a', [
+    ['c', 8.5, 21, 5, 'M'], ['c', 36.5, 21, 5, 'M'], ['c', 8.5, 21, 2.8, '#ecd4b0', 0], ['c', 36.5, 21, 2.8, '#ecd4b0', 0],
+    ['c', 22.5, 21, 13, 'M'],
+    ['d', 'M22.5 15C25 12.5 30 12.5 31 17C31.5 19.5 30 21 31 23.5C32 27 28.5 33 22.5 33C16.5 33 13 27 14 23.5C15 21 13.5 19.5 14 17C15 12.5 20 12.5 22.5 15Z', '#ecd4b0'],
+    ['c', 18.5, 19, 1.7, AI_DARK, 0], ['c', 26.5, 19, 1.7, AI_DARK, 0], ['o', 19, 18.5, .55, AI_WHITE], ['o', 27, 18.5, .55, AI_WHITE],
+    ['o', 21.4, 25, .65, AI_DARK], ['o', 23.6, 25, .65, AI_DARK], ['s', 'M18.5 28C21 30.5 24 30.5 26.5 28', AI_INK, .8],
+    ['s', 'M20 8.5C21 6 23 5.5 24.5 6.5', 'M2', 1],
+  ]],
+  dinosaur: ['#5cb83a', [
+    ['r', 11, 33, 5, 8, 1.5, 'M'], ['r', 25, 33, 5, 8, 1.5, 'M'],
+    ['d', 'M9 29C5 29 2 31 1.5 34C5 34 9 33.5 11 32Z', 'M'],
+    ['p', '12.5 23 14.5 19 16.5 22.4', 'M2'], ['p', '17.5 22.4 19.5 18.4 21.5 22.4', 'M2'], ['p', '22.5 22.8 24.5 19 26.5 23.4', 'M2'],
+    ['e', 20, 30, 13, 8, 'M'],
+    ['d', 'M27 26C29 20 30 13 31 9C31.5 6 34 5 36.5 5.5C39.5 6 41 8.5 40 10.5C39 12 37 12 35.5 11.5C35 15 34 22 33 28Z', 'M'],
+    ['c', 15, 31, 1.4, 'M2', 0], ['c', 23, 32.2, 1.2, 'M2', 0], ['c', 19, 27.4, 1, 'M2', 0],
+    ['c', 36.4, 8.2, 1.2, AI_DARK, 0], ['s', 'M38 10.6C38.8 10.8 39.4 10.6 39.8 10.2', AI_INK, .6],
+  ]],
+  dragon: ['#e2412f', [
+    ['d', 'M18 24C13 15 14 7 19 3C20 8.5 23 11 28 12C24 15 23 19 24 24Z', '#f28c28'],
+    ['use', 'dinosaur', 0, 0, 1, 'M'],
+    ['p', '41 9.5 45 7 44.2 10 45 13', '#f6c744'],
+  ]],
+  unicorn: ['#ffffff', AI_HORSE('#ff8fb1', '#7a5cd6', true)],
+  horse: ['#8a5a3a', AI_HORSE(AI_DARK, '#55504a', false)],
+  bat: ['#3a2f4a', [
+    ['p', '18.5 18 19 11.5 21.5 16.5', 'M'], ['p', '26.5 18 26 11.5 23.5 16.5', 'M'],
+    ['d', 'M22.5 18C18 14 10 12 3 15C5.5 17 6.5 20 6 23C8.5 21.5 11 22 12.5 24.5C14 22.5 16.5 22.5 18.5 25Z', 'M'],
+    ['d', 'M22.5 18C27 14 35 12 42 15C39.5 17 38.5 20 39 23C36.5 21.5 34 22 32.5 24.5C31 22.5 28.5 22.5 26.5 25Z', 'M'],
+    ['e', 22.5, 23, 5, 7, 'M'], ['c', 20.8, 20.6, 1.3, '#f6c744', 0], ['c', 24.2, 20.6, 1.3, '#f6c744', 0],
+    ['p', '20.8 25.6 21.8 25.6 21.3 27.2', AI_WHITE, 0], ['p', '23.2 25.6 24.2 25.6 23.7 27.2', AI_WHITE, 0],
+  ]],
+  jellyfish: ['#ff8fb1', [
+    ['s', 'M14 24C12 29 16 32 13.5 37M19 25C18 30 21 33 19 39M26 25C27 30 24 33 26 39M31 24C33 29 29 32 31.5 37', 'M2', 1.2],
+    ['d', 'M8 25C8 14 14 7 22.5 7C31 7 37 14 37 25C34 23 31 27 28 25C25.5 23 21 27 17 25C14 23 11 27 8 25Z', 'M'],
+    ['o', 18.5, 17, 1.3, AI_DARK], ['o', 26.5, 17, 1.3, AI_DARK], ['s', 'M20.5 19.5C21.8 21 23.2 21 24.5 19.5', AI_INK, .7],
+    ['s', 'M12.5 15C13.5 12 15.5 10.5 17.5 10', AI_WHITE, 1.2],
+  ]],
+  starfish: ['#f28c28', [
+    ['star', 22.5, 23.5, 20, 'M'],
+    ...[[22.5, 12], [15, 20], [30, 20], [17.5, 30], [27.5, 30], [22.5, 22.5]].map(([x, y]) => ['o', x, y, .9, '#ffd08a']),
+  ]],
+  // Food
+  apple: ['#e2412f', [
+    ['s', 'M22.5 14C22.5 10 23.5 7.5 25 6', '#6b3d0e', 1.6],
+    ['d', 'M22.5 14C17 10.5 8.5 12.5 8.5 22C8.5 31 14 39 19 39C20.8 39 21.6 38 22.5 38C23.4 38 24.2 39 26 39C31 39 36.5 31 36.5 22C36.5 12.5 28 10.5 22.5 14Z', 'M'],
+    ['d', 'M24.5 10C26 6.5 30 5.5 33 6.5C31.5 10 28 11.2 24.5 10Z', '#5cb83a'], ['s', 'M13.5 21C13.5 18 15 16.2 17 15.6', AI_WHITE, 1.4],
+  ]],
+  banana: ['#f6c744', [
+    ['d', 'M9 13C8 25 16 36 30 36.5C35 36.6 38 35 38.5 33.5C36 33.8 32 33.5 28 32C19.5 28.5 15 21 14.5 12.5C14.4 11 9.1 11 9 13Z', 'M'],
+    ['d', 'M9 13C9.2 11.4 9.6 10.2 10.4 9.6L13.8 10.4C14.4 11 14.5 11.8 14.5 12.5Z', '#6b3d0e'],
+    ['s', 'M12.4 17C13.6 24 18 30 26 33', 'M2', .8], ['o', 38.4, 33.6, .9, '#6b3d0e'],
+  ]],
+  pear: ['#a8c94a', [
+    ['s', 'M22.5 8.5C22.5 6 23.5 4 25 3', '#6b3d0e', 1.4], ['d', 'M23.5 6C26 3 30 3 32 4.5C30 7.5 26.5 8 23.5 6Z', '#4f9d3a'],
+    ['d', 'M22.5 8C26 8 27.5 11 27.5 14C27.5 17 30 19 32.5 22.5C36 27.5 35 39 22.5 39C10 39 9 27.5 12.5 22.5C15 19 17.5 17 17.5 14C17.5 11 19 8 22.5 8Z', 'M'],
+    ['s', 'M15.5 28C15.5 25 17 23 19 22', AI_WHITE, 1.4],
+  ]],
+  cherry: ['#e2412f', [
+    ['s', 'M15 30C16 22 20 14 26 9M30 31C29 23 28 15 26 9', '#5a7d2a', 1.3],
+    ['d', 'M26 9C29 5.5 34 5.5 37 7.5C34.5 10.5 30 11 26 9Z', '#5cb83a'],
+    ['c', 14.5, 31.5, 6.5, 'M'], ['c', 30.5, 32.5, 6.5, 'M'], ['c', 12.5, 29.5, 1.4, AI_WHITE, 0], ['c', 28.5, 30.5, 1.4, AI_WHITE, 0],
+  ]],
+  strawberry: ['#e2412f', [
+    ['d', 'M22.5 40C13 34 8.5 25 9.5 18.5C10.5 13 16 12.5 22.5 14C29 12.5 34.5 13 35.5 18.5C36.5 25 32 34 22.5 40Z', 'M'],
+    ['d', 'M14 15.5L17 9.5L20 13.5L22.5 7.5L25 13.5L28 9.5L31 15.5C28 17.5 25 16 22.5 17C20 16 17 17.5 14 15.5Z', '#4f9d3a'],
+    ...[[16, 21], [22.5, 21.5], [29, 21], [13.5, 26], [19, 27], [26, 27], [31.5, 26], [17, 32], [22.5, 33], [28, 32]].map(([x, y]) => ['e', x, y, .6, .9, '#ffe9a8', 0]),
+  ]],
+  watermelon: ['#e2412f', [
+    ['d', 'M5 17H40C40 28 32 37 22.5 37C13 37 5 28 5 17Z', '#3f8f3a'],
+    ['d', 'M7.5 17H37.5C37.5 26.5 31 34.3 22.5 34.3C14 34.3 7.5 26.5 7.5 17Z', '#e9f5c9', 0],
+    ['d', 'M9.5 17H35.5C35.5 25 30 32 22.5 32C15 32 9.5 25 9.5 17Z', 'M', 0],
+    ...[[15, 21], [22.5, 23], [30, 21], [18.5, 27], [26.5, 27]].map(([x, y]) => ['e', x, y, .7, 1.1, AI_DARK, 0]),
+    ['s', 'M5 17H40', AI_INK, .8],
+  ]],
+  orange: ['#f28c28', [
+    ['c', 22.5, 24, 15, 'M'], ['d', 'M22.5 9C24 5.5 28 4.5 31 5.5C29.5 9 26 10 22.5 9Z', '#5cb83a'],
+    ...[[17, 19], [26, 17], [30, 25], [21, 28], [14, 27]].map(([x, y]) => ['o', x, y, .6, 'M2']), ['s', 'M13 18C13.6 15 15.4 13 18 12', AI_WHITE, 1.4],
+  ]],
+  lemon: ['#f6c744', [
+    ['d', 'M6 23C6 15 13 10 22.5 10C32 10 39 15 39 23C39 31 32 36 22.5 36C13 36 6 31 6 23Z', 'M'],
+    ['p', '6 23 3 21.5 3 24.5', 'M'], ['p', '39 23 42 21.5 42 24.5', 'M'], ['s', 'M12 19C13 16 15.5 14.5 18.5 14', AI_WHITE, 1.4],
+  ]],
+  grapes: ['#7a5cd6', [
+    ['s', 'M22.5 11C22.5 7 24 4.5 26 3.5', '#6b3d0e', 1.4], ['d', 'M23.5 8C26 4.5 31 4 34 5.5C32 9 27.5 10 23.5 8Z', '#5cb83a'],
+    ...[[16.5, 14], [22.5, 13.5], [28.5, 14], [13.5, 20], [19.5, 20], [25.5, 20], [31.5, 20], [16.5, 26], [22.5, 26], [28.5, 26], [19.5, 32], [25.5, 32], [22.5, 38]]
+      .flatMap(([x, y]) => [['c', x, y, 3.6, 'M'], ['o', x - 1.2, y - 1.2, .8, '#c6b6ff']]),
+  ]],
+  pizza: ['#f6c744', [
+    ['d', 'M22.5 41L6 9C16 5 29 5 39 9Z', 'M'],
+    ['c', 18, 16, 3, '#c8322a'], ['c', 27.5, 18, 2.8, '#c8322a'], ['c', 22, 27, 2.6, '#c8322a'], ['c', 23.5, 35.5, 1.6, '#c8322a'],
+    ['e', 24.5, 13.2, 1.4, .8, '#4f9d3a', 0], ['e', 16.5, 23, 1.2, .7, '#4f9d3a', 0],
+    ['d', 'M5 9.5C15.5 4.8 29.5 4.8 40 9.5L39 12C28.8 8 16.2 8 6 12Z', '#c98a3a'],
+  ]],
+  burger: ['#8a4b22', [
+    ['d', 'M7 33.5H38C38 37.5 35.5 39.5 31.5 39.5H13.5C9.5 39.5 7 37.5 7 33.5Z', '#e8a23c'],
+    ['r', 6.5, 28, 32, 5.5, 2.6, 'M'], ['p', '7 26 38 26 38 28.5 30 28.5 27 31.5 24 28.5 7 28.5', '#f6c744'],
+    ['d', 'M6 22H39L38 25C36.5 26.5 35 24 33.5 25.5C32 27 30.5 24.5 29 26C27.5 27.5 26 25 24.5 26.5C23 28 21.5 25.5 20 27C18.5 28.5 17 26 15.5 27.5C14 29 12.5 26.5 11 28C9.5 29.5 8 26.5 7 25Z', '#5cb83a'],
+    ['d', 'M7 22.5C7 12.5 14 7.5 22.5 7.5C31 7.5 38 12.5 38 22.5Z', '#e8a23c'],
+    ...[[15, 13], [21, 11], [27, 12.5], [31, 16.5], [18, 17], [25, 17]].map(([x, y]) => ['e', x, y, 1, .6, '#fff3d0', 0]),
+  ]],
+  'hot dog': ['#c8322a', [
+    ['d', 'M6 23C6 17 12 15.5 22.5 15.5C33 15.5 39 17 39 23Z', '#e8a23c'],
+    ['r', 3.5, 19.5, 38, 7, 3.5, 'M'],
+    ['s', 'M8 23L10.5 21.4L13 23.4L15.5 21.4L18 23.4L20.5 21.4L23 23.4L25.5 21.4L28 23.4L30.5 21.4L33 23.4L35.5 21.4L37 22.4', '#f6c744', 1.1],
+    ['d', 'M5 25C6 31.5 12 33 22.5 33C33 33 39 31.5 40 25C35 28 10 28 5 25Z', '#e8a23c'],
+  ]],
+  taco: ['#e8b04a', [['taco']]],
+  'ice cream': ['#ff8fb1', [
+    ['p', '14 21 31 21 22.5 42', '#e8b04a'],
+    ['s', 'M16.4 25L24.2 33.4M19.8 22L28.4 31.4M28.6 24L20.4 33.4M25 21.6L16.2 30.6', '#b07a2a', .6],
+    ['d', 'M11 22C9 20 10 16 13 15.5C12.5 10 17 6 22.5 6C28 6 32.5 10 32 15.5C35 16 36 20 34 22C31 24 28 21.5 26 23.5C24 25.5 21 23 19 24C16.5 25.2 13.5 24 11 22Z', 'M'],
+    ['s', 'M22.8 3.6C23.3 2 24.5 1.2 26 1', AI_INK, .6], ['c', 22.5, 5.4, 2.4, '#e2412f'],
+    ['s', 'M15 13l1.4-.8M20 10.5l.4 1.4M27 11l1.3.7M17.5 18l1.3.6M25 16.5l1.4-.6M29.5 17.5l.5 1.3', AI_WHITE, .9],
+  ]],
+  donut: ['#ff8fb1', [
+    ['ring', 22.5, 23.5, 16, 5.5, '#e0a458'],
+    ['ring', 22.5, 22.2, 14.2, 6.6, 'M'],
+    ...[[13, 18, '#30c6b4'], [18, 12, '#f6c744'], [27, 12.4, '#2f6fd6'], [32.5, 18.5, '#ffffff'], [31, 27, '#f6c744'], [22.5, 31.5, '#30c6b4'], [14, 27.5, '#2f6fd6']]
+      .map(([x, y, c]) => ['s', `M${x} ${y}l1.4 -.9`, c, 1]),
+  ]],
+  cake: ['#ff8fb1', [
+    ['r', 5, 38.5, 35, 2.6, 1.3, '#d9e2ea'],
+    ['r', 14, 13, 2.6, 9.4, .6, '#30c6b4'], ['r', 21.2, 12, 2.6, 10.4, .6, '#f6c744'], ['r', 28.4, 13, 2.6, 9.4, .6, '#2f6fd6'],
+    ...[15.3, 22.5, 29.7].map((x, i) => ['d', `M${x} ${12.6 - (i === 1)}C${x - 1.7} ${11 - (i === 1)} ${x - .7} ${9 - (i === 1)} ${x} ${7.6 - (i === 1)}C${x + .7} ${9 - (i === 1)} ${x + 1.7} ${11 - (i === 1)} ${x} ${12.6 - (i === 1)}Z`, '#f28c28']),
+    ['r', 8, 22, 29, 16.5, 2, '#f3d9b1'],
+    ['d', 'M8 22H37V26C35 28 33.5 25 32 27C30.5 29 28.5 25.5 27 27.5C25.5 29.5 23.5 26 22 28C20.5 30 18.5 26.5 17 28.5C15.5 30.5 13.5 27 12 28.5C10.5 30 9 27.5 8 26Z', 'M'],
+    ['s', 'M10 33.5H35', 'M2', .9],
+  ]],
+  cupcake: ['#ff8fb1', [
+    ['p', '11 25 34 25 31 40 14 40', '#30c6b4'], ['s', 'M16 25.6L17.3 39.4M20.5 25.6L21 39.4M24.5 25.6L24 39.4M29 25.6L27.7 39.4', '#1f8a7d', .6],
+    ['d', 'M9 25C7 21 10 17.5 13 17.5C12.5 12.5 17 9 22.5 9C28 9 32.5 12.5 32 17.5C35 17.5 38 21 36 25Z', 'M'],
+    ['s', 'M13 20.5C18 22 27 22 32 20.5M16 15C20 16.5 25 16.5 29 15', 'M2', .7], ['c', 22.5, 8, 2.6, '#e2412f'],
+  ]],
+  cookie: ['#d9a05b', [
+    ['c', 22.5, 22.5, 15, 'M'],
+    ...[[16, 15, 1.8], [26, 13, 1.6], [30.5, 22, 2], [20, 22, 1.7], [14, 27, 1.5], [24.5, 30, 1.9], [31, 30.5, 1.2], [21, 34.5, 1.1]].map(([x, y, r]) => ['e', x, y, r, r * .8, '#5a3418', 0]),
+  ]],
+  carrot: ['#f28c28', [
+    ['d', 'M28 11C27 6 28.5 3 30 2C31 5 31 8 30.5 11Z', '#4f9d3a'], ['d', 'M30.5 12C33 8 36.5 6.5 39 6.5C38 9.5 35 12 32 13.5Z', '#5cb83a'],
+    ['d', 'M27 10.5C24.5 7 21.5 6 19 6.5C20.5 9 23.5 11 26 12Z', '#5cb83a'],
+    ['d', 'M25 9.5C29 9 34 13.5 33.5 17.5C33 20 28 26 21 32.5C16 37 11 40.5 9.5 39.5C8.5 38.5 12 32.5 16.5 26C20.5 20 22.5 10 25 9.5Z', 'M'],
+    ['s', 'M22.5 17.5l3.4 1.8M18.6 24.5l3.2 1.6M14.8 31l2.6 1.4', 'M2', .8],
+  ]],
+  mushroom: ['#e2412f', [
+    ['d', 'M17 26C16.5 31 16 36 16.5 39.5C18 40.5 27 40.5 28.5 39.5C29 36 28.5 31 28 26Z', '#f6ead4'],
+    ['d', 'M5 26C5 15 13 8 22.5 8C32 8 40 15 40 26C35 28 10 28 5 26Z', 'M'],
+    ['c', 14, 16, 2.6, AI_WHITE, 0], ['c', 24, 12.6, 2.2, AI_WHITE, 0], ['c', 31.5, 19, 2.8, AI_WHITE, 0], ['c', 20, 21.5, 1.8, AI_WHITE, 0], ['c', 9.8, 22.5, 1.4, AI_WHITE, 0],
+  ]],
+  pumpkin: ['#f28c28', [
+    ['e', 14.5, 26, 9, 12, 'M'], ['e', 30.5, 26, 9, 12, 'M'],
+    ['d', 'M20.5 13C20.5 9.5 21.5 7 23.5 5.5L26 7C24.5 8.5 24 10.5 24.3 13Z', '#5a7d2a'],
+    ['e', 22.5, 26, 8.6, 13, 'M'], ['s', 'M25 9C28 7 30.5 8.5 31 11', '#4f9d3a', .9],
+  ]],
+  egg: ['#ffffff', [
+    ['d', 'M8 22C6 14 13 8 20 10C25 5 35 8 36 15C41 19 39 30 33 32C30 38 20 38 16 34C9 34 6 28 8 22Z', 'M'],
+    ['c', 22.5, 22, 6.5, '#f6c744'], ['c', 20.4, 19.8, 1.6, '#fff6c8', 0],
+  ]],
+  cheese: ['#f6c744', [
+    ['p', '5 22 32 10 40 20.5 40 33 5 34', 'M'], ['p', '5 22 32 10 40 20.5', '#ffe27a'],
+    ['e', 12, 27.5, 2, 1.6, 'M2', 0], ['c', 24, 28.5, 2.4, 'M2', 0], ['e', 34.5, 25.5, 1.4, 1.2, 'M2', 0], ['e', 26, 15.5, 1.6, .9, 'M2', 0],
+  ]],
+  popcorn: ['#e2412f', [
+    ...[[14, 13, 4.5], [20, 10, 4.5], [26, 10.5, 4.5], [31.5, 13, 4.5], [17, 16.5, 4], [23, 15, 4.5], [28.5, 16.5, 4]].map(([x, y, r]) => ['c', x, y, r, '#fff6d8']),
+    ['p', '11 17 34 17 31 41 14 41', AI_WHITE], ['p', '15.6 17 20 17 20.6 41 17.4 41', 'M'], ['p', '25 17 29.4 17 27.6 41 24.4 41', 'M'],
+  ]],
+  candy: ['#ff8fb1', [
+    ['p', '4 15 13 22.5 4 30', 'M'], ['p', '41 15 32 22.5 41 30', 'M'], ['e', 22.5, 22.5, 10, 7.5, 'M'],
+    ['s', 'M17 16.4C19 20 19 25 17 28.6M23.5 15.1C25.5 19 25.5 26 23.5 29.9', AI_WHITE, 1.4],
+  ]],
+  lollipop: ['#ff8fb1', [
+    ['r', 21.3, 24, 2.4, 17, 1, '#f6f1e6'], ['c', 22.5, 16, 11.5, 'M'],
+    ['s', 'M22.5 16C22.5 14.5 24.3 14 25 15.5C25.9 17.5 23.5 19.5 21.3 18.7C18.3 17.6 18.5 13 21.6 12C25.5 10.7 29 14 28 18.5C27 23 21 24.5 17.5 21.5', AI_WHITE, 1.5],
+  ]],
+  // Nature and space
+  sun: ['#f6c744', [
+    AI_RAY(22.5, 22.5, 12, 20, 10, .22, '#f28c28'),
+    ['c', 22.5, 22.5, 11, 'M'], ['c', 19, 20.5, 1.3, AI_DARK, 0], ['c', 26, 20.5, 1.3, AI_DARK, 0],
+    ['s', 'M18.5 25C20.5 27.8 24.5 27.8 26.5 25', AI_INK, .9], ['o', 16.6, 24.6, 1.5, '#ff8fb1'], ['o', 28.4, 24.6, 1.5, '#ff8fb1'],
+  ]],
+  moon: ['#f6e7a6', [
+    ['d', 'M30 5.5C20 4 9.5 12 9.5 23C9.5 34 20 42 30 39.5C22.5 37 17.5 30.5 17.5 22.5C17.5 14.5 22.5 8 30 5.5Z', 'M'],
+    ['c', 13.5, 27, 1.6, 'M2', 0], ['c', 13, 18, 1.1, 'M2', 0], ['star', 33, 15, 4, '#f6c744'], ['star', 36, 30, 2.6, '#f6c744'],
+  ]],
+  star: ['#f6c744', [
+    ['star', 22.5, 23.5, 20, 'M'], ['c', 19, 22, 1.3, AI_DARK, 0], ['c', 26, 22, 1.3, AI_DARK, 0],
+    ['s', 'M19.6 26C21 27.6 24 27.6 25.4 26', AI_INK, .8], ['o', 16.8, 25.2, 1.2, '#ff8fb1'], ['o', 28.2, 25.2, 1.2, '#ff8fb1'],
+  ]],
+  cloud: ['#ffffff', [
+    ['d', 'M11 33C6 33 4 29.5 4.5 26.5C5 23 8 21 11 21.5C11 15.5 16 11.5 21.5 12.5C24.5 8.5 31 8.5 34 13C38.5 13 41.5 17 40.5 21.5C43 23.5 42.5 33 36 33Z', 'M'],
+    ['c', 18, 24, 1.2, AI_DARK, 0], ['c', 27, 24, 1.2, AI_DARK, 0], ['s', 'M20 27C21.5 28.4 23.5 28.4 25 27', AI_INK, .7],
+  ]],
+  rain: ['#9fd3ff', [
+    ['use', 'cloud', 0, -6, 1],
+    ...[[13, 32], [22.5, 35], [32, 32]].map(([x, y]) => ['d', `M${x} ${y}C${x - 1.8} ${y + 3} ${x - 2.2} ${y + 4.2} ${x - 2.2} ${y + 5}C${x - 2.2} ${y + 6.4} ${x - 1.2} ${y + 7.2} ${x} ${y + 7.2}C${x + 1.2} ${y + 7.2} ${x + 2.2} ${y + 6.4} ${x + 2.2} ${y + 5}C${x + 2.2} ${y + 4.2} ${x + 1.8} ${y + 3} ${x} ${y}Z`, 'M']),
+  ]],
+  raindrop: ['#2f6fd6', [
+    ['d', 'M22.5 5C17 14 11 21 11 28C11 34.5 16.3 39.5 22.5 39.5C28.7 39.5 34 34.5 34 28C34 21 28 14 22.5 5Z', 'M'],
+    ['s', 'M16.5 27C16.5 31 18.5 33.5 21 34.5', AI_WHITE, 1.4],
+  ]],
+  lightning: ['#f6c744', [['p', '25 3 10 25 20 25 15 42 35 17 24.5 17 30 3', 'M']]],
+  rainbow: ['#e2412f', [
+    ...['#e2412f', '#f28c28', '#f6c744', '#5cb83a', '#2f6fd6', '#7a5cd6'].map((c, i) => ['arc', 22.5, 33, 17 - i * 2.6, i ? c : 'M', 2.8]),
+    ['use', 'cloud', .3, 23.2, .42], ['use', 'cloud', 25.3, 23.2, .42],
+  ]],
+  snowflake: ['#7fc4ff', [['flake', 22.5, 22.5, 17, 'M', 2.2]]],
+  snowman: ['#ffffff', [
+    ['s', 'M13.5 29L6 23.5M8.5 25.3L6.5 22M31.5 29L39 23.5M36.5 25.3L38.5 22', '#6b3d0e', 1],
+    ['c', 22.5, 32, 9.5, 'M'], ['c', 22.5, 19, 7, 'M'],
+    ['r', 15.5, 24.4, 14, 3, 1.5, '#e2412f'], ['r', 16.5, 3.5, 12, 8, 1, AI_DARK], ['r', 13.5, 10.6, 18, 2, 1, AI_DARK],
+    ['c', 20, 18, 1, AI_DARK, 0], ['c', 25, 18, 1, AI_DARK, 0], ['p', '22.5 20 29 21.3 22.5 22.4', '#f28c28'],
+    ['c', 22.5, 30, 1.1, AI_DARK, 0], ['c', 22.5, 34, 1.1, AI_DARK, 0],
+  ]],
+  tree: ['#4f9d3a', [
+    ['r', 19.5, 28, 6, 12, 1, '#8a4b22'],
+    ['d', 'M10 28C5.5 26 5.5 19 10 17.5C9.5 11 15 7 20 8.5C23 4.5 30 5 32 9.5C37 9.5 40.5 15 38 19.5C41 23 38.5 29 34 29C30 31.5 15 31.5 10 28Z', 'M'],
+    ['c', 15, 17, 1.6, '#e2412f'], ['c', 28, 13.5, 1.6, '#e2412f'], ['c', 31, 23, 1.6, '#e2412f'], ['c', 20, 24, 1.6, '#e2412f'],
+  ]],
+  pine: ['#2e7d4f', [
+    ['r', 20, 34, 5, 6.5, .8, '#8a4b22'],
+    ['p', '22.5 17 37 34.5 8 34.5', 'M'], ['p', '22.5 10 34 25.5 11 25.5', 'M'], ['p', '22.5 3.5 31 16.5 14 16.5', 'M'],
+  ]],
+  'christmas tree': ['#2e7d4f', [
+    ['use', 'pine', 0, 1.5, 1, 'M'],
+    ...[[17, 28, '#e2412f'], [27, 30, '#f6c744'], [22, 21, '#2f6fd6'], [26.5, 14.6, '#e2412f'], [18.5, 15, '#f6c744'], [31, 34.5, '#2f6fd6'], [14, 34.5, '#ff8fb1']].map(([x, y, c]) => ['c', x, y, 1.4, c]),
+    ['star', 22.5, 5, 4.4, '#f6c744'],
+  ]],
+  flower: ['#ff8fb1', [
+    ['s', 'M22.5 24V41', '#4f9d3a', 1.6], ['d', 'M22.5 35C18 35 15 32.5 14 29.5C18 29 21.5 31 22.5 35Z', '#5cb83a'], ['d', 'M22.5 32C27 32 30 29.5 31 26.5C27 26 23.5 28 22.5 32Z', '#5cb83a'],
+    ...[[29.5, 17], [26, 23.1], [19, 23.1], [15.5, 17], [19, 10.9], [26, 10.9]].map(([x, y]) => ['c', x, y, 5, 'M']),
+    ['c', 22.5, 17, 4.5, '#f6c744'],
+  ]],
+  cactus: ['#4f9d3a', [
+    ['d', 'M17.5 22H13.5C11 22 10 20.5 10 18.5V14.5C10 13 12.8 13 12.8 14.5V19H17.5Z', 'M'],
+    ['d', 'M27.5 19H31V12.5C31 11 33.8 11 33.8 12.5V18C33.8 20.8 32.5 22 30.5 22H27.5Z', 'M'],
+    ['r', 17.5, 9, 10, 24, 5, 'M'], ['p', '13 33 32 33 30 41 15 41', '#c96a3a'], ['r', 12, 31, 21, 3.5, 1, '#d98250'],
+    ['s', 'M20 13l-1-.6M25 15.5l1-.6M20 20l-1-.6M25 23l1-.6M21 27l-1-.6', AI_INK, .5], ['c', 22.5, 9.4, 2, '#ff8fb1'],
+  ]],
+  leaf: ['#4f9d3a', [
+    ['d', 'M8 37C7 22 18 8 38 7C38.5 26 26 38 8 37Z', 'M'],
+    ['s', 'M8 37L33 12M16 29L16.5 21M21 24L22 16.5M26 19.5L28 13.5M16 29L23.5 29.5M21 24L28.5 24.2', 'M2', .8],
+  ]],
+  mountain: ['#7a8a9a', [
+    ['p', '2 38 17 12 26 27 31 19 43 38', 'M'],
+    ['p', '17 12 21.4 19.4 18.8 18 16.6 20.4 14.4 18.6 12.6 19.6', AI_WHITE],
+    ['p', '31 19 34.7 24.8 32.6 24 30.8 25.5 29.2 23.8 28.2 23.5', AI_WHITE],
+  ]],
+  fire: ['#f28c28', [
+    ['d', 'M22.5 41C13 41 8 34.5 8.5 27C9 20 14 16 15.5 9C19 12 20 15.5 19.8 19C22 15 24.5 9 23 3C30 8 36.5 17.5 36.5 27C36.5 35 31 41 22.5 41Z', 'M'],
+    ['d', 'M22.5 41C17.5 41 14.5 37.5 15 33C15.5 29 18.5 27 19.5 23C22 25.5 23 27.5 22.8 30C24.5 28 26 25 25.5 21.5C29 24.5 30.5 29 30.5 33C30.5 37.8 27 41 22.5 41Z', '#f6c744'],
+  ]],
+  volcano: ['#8a5a3a', [
+    ['c', 20, 8, 3, '#c8ccd2'], ['c', 25, 5.5, 3.5, '#c8ccd2'], ['c', 30, 7.5, 2.8, '#c8ccd2'],
+    ['p', '3 41 16 14 29 14 42 41', 'M'], ['p', '16 14 29 14 27.2 18 25 25 23.8 18.5 21 23 19.7 17.5 17.3 18.8', '#f28c28'],
+  ]],
+  planet: ['#f28c28', [
+    ['c', 22.5, 22.5, 12, 'M'], ['s', 'M12 17C17 19 28 19 33 17M11 24C17 26 28 26 34 24', 'M2', 1.2],
+    ['d', 'M5 27C1 31 3 34 10 33C17 32 28 28 35 23C42 18 44 13 38 13.5L35.4 14.2C38.6 14.4 38.6 16.4 34 19.6C28 23.8 18 27.6 11 28.8C6.2 29.6 4.8 28.6 7 26.4Z', '#f6c744'],
+  ]],
+  earth: ['#2f6fd6', [
+    ['c', 22.5, 22.5, 16, 'M'],
+    ['d', 'M12 12C16 10 20 12 19 16C18 19 14 18 13 21C12 24 15 27 13 30C10 28 8 24 8.5 19C9 16 10 13.5 12 12Z', '#5cb83a'],
+    ['d', 'M27 9C31 10 35 14 36.5 19C35 21 32 19 30 21C28 23 30 27 27 29C24 28 24 24 25 21C26 18 23 16 24 13C24.5 11 25.5 9.5 27 9Z', '#5cb83a'],
+    ['d', 'M20 33C23 31.5 27 33 28 36C25.5 37.6 21.5 37.4 19 36.4C18.6 35 19 33.8 20 33Z', '#5cb83a'],
+  ]],
+  // Things
+  heart: ['#e2412f', [['shape', 'heart', 5, 6, 35, 33, 'M'], ['s', 'M10.5 15C11 12 13 10.4 15.5 10', AI_WHITE, 1.6]]],
+  smiley: ['#f6c744', [
+    ['c', 22.5, 22.5, 17, 'M'], ['e', 17, 18, 2, 3, AI_DARK, 0], ['e', 28, 18, 2, 3, AI_DARK, 0],
+    ['s', 'M13.5 25C16 31.5 29 31.5 31.5 25', AI_INK, 1.4], ['o', 12.5, 25, 1.8, '#ff8fb1'], ['o', 32.5, 25, 1.8, '#ff8fb1'],
+  ]],
+  house: ['#e2412f', [
+    ['r', 29, 7.5, 4, 9, 0, '#a33a2a'], ['r', 9, 20, 27, 20, 0, '#f6e7c4'], ['p', '5 21 22.5 6 40 21', 'M'],
+    ['r', 19, 29, 7, 11, 1, '#8a4b22'], ['o', 24.3, 35, .7, '#f6c744'],
+    ['r', 11.5, 24, 5.5, 5, .5, '#9fd3ff'], ['r', 28, 24, 5.5, 5, .5, '#9fd3ff'],
+  ]],
+  castle: ['#9aa0a8', [
+    ['s', 'M22.5 16V6', AI_INK, .7], ['p', '22.5 6 29 8 22.5 10', '#e2412f'],
+    ...[5, 8.25, 11.5, 31, 34.25, 37.5].map(x => ['r', x, 10, 2.5, 3.6, 0, 'M']),
+    ['r', 5, 13, 9, 27, 0, 'M'], ['r', 31, 13, 9, 27, 0, 'M'],
+    ...[14, 21, 28].map(x => ['r', x, 16, 3, 3.6, 0, '#b6bcc4']), ['r', 13.5, 19, 18, 21, 0, '#b6bcc4'],
+    ['d', 'M18.5 40V32C18.5 29 20.5 27.5 22.5 27.5C24.5 27.5 26.5 29 26.5 32V40Z', '#6b3d0e'],
+    ['r', 8, 19, 3, 5, 1.5, AI_DARK, 0], ['r', 34, 19, 3, 5, 1.5, AI_DARK, 0],
+  ]],
+  crown: ['#f6c744', [
+    ['p', '6 34 6 13 14 22 22.5 8 31 22 39 13 39 34', 'M'], ['r', 6, 30, 33, 5, 0, 'M2'],
+    ['c', 6, 12.5, 1.9, 'M'], ['c', 22.5, 7.5, 1.9, 'M'], ['c', 39, 12.5, 1.9, 'M'],
+    ['c', 22.5, 25, 2.6, '#e2412f'], ['c', 13.5, 27, 1.8, '#2f6fd6'], ['c', 31.5, 27, 1.8, '#4f9d3a'],
+  ]],
+  sword: ['#c8ccd2', [
+    ['p', '22.5 2 25.2 6 25.2 30 19.8 30 19.8 6', 'M'], ['s', 'M22.5 7V28', 'M2', .8],
+    ['r', 13, 29.5, 19, 3.6, 1.8, '#e8b04a'], ['r', 20.6, 33, 3.8, 7, .5, '#6b3d0e'], ['c', 22.5, 41.5, 2.4, '#e8b04a'],
+  ]],
+  shield: ['#2f6fd6', [
+    ['d', 'M22.5 4C28 7 33 8 38 8C38 25 32 35 22.5 41C13 35 7 25 7 8C12 8 17 7 22.5 4Z', 'M'],
+    ['s', 'M22.5 8C27 10.3 30.8 11.2 34.4 11.3C34 24.5 29.5 32.5 22.5 37C15.5 32.5 11 24.5 10.6 11.3C14.2 11.2 18 10.3 22.5 8Z', '#f6c744', 1.2],
+    ['star', 22.5, 21.5, 7.5, '#f6c744'],
+  ]],
+  robot: ['#9aa0a8', [
+    ['s', 'M22.5 9V4.6', AI_INK, .8], ['c', 22.5, 3.6, 1.7, '#e2412f'],
+    ['r', 9, 26, 4.5, 10, 2, 'M2'], ['r', 31.5, 26, 4.5, 10, 2, 'M2'], ['r', 20, 23.4, 5, 2.2, 0, 'M2'],
+    ['r', 13.5, 25, 18, 14, 2, 'M'], ['r', 17, 28, 11, 6, 1, '#25407a'],
+    ['c', 19.5, 31, 1.2, '#f6c744', 0], ['c', 22.5, 31, 1.2, '#e2412f', 0], ['c', 25.5, 31, 1.2, '#5cb83a', 0],
+    ['r', 9.5, 13, 2.5, 6, 1, 'M2'], ['r', 33, 13, 2.5, 6, 1, 'M2'],
+    ['r', 12, 9, 21, 15, 3, 'M'], ['c', 17.5, 15.5, 2.7, '#30c6b4'], ['c', 27.5, 15.5, 2.7, '#30c6b4'],
+    ['r', 17, 19.4, 11, 2.6, 1, AI_DARK], ['s', 'M19.8 19.6V21.8M22.5 19.6V21.8M25.2 19.6V21.8', '#c8ccd2', .5],
+  ]],
+  ghost: ['#f6f1e6', [
+    ['d', 'M9 40V20C9 11.5 15 6 22.5 6C30 6 36 11.5 36 20V40L32 36.5L27.5 40L22.5 36.5L17.5 40L13 36.5Z', 'M'],
+    ['e', 18, 19, 2, 3, AI_DARK, 0], ['e', 27, 19, 2, 3, AI_DARK, 0], ['e', 22.5, 27, 2.6, 3.2, AI_DARK, 0],
+    ['o', 15, 24, 1.5, '#ff8fb1'], ['o', 30, 24, 1.5, '#ff8fb1'],
+  ]],
+  alien: ['#5cb83a', [
+    ['s', 'M16 7.5L12.5 2.6M29 7.5L32.5 2.6', AI_INK, .8], ['c', 12.3, 2.3, 1.6, '#f6c744'], ['c', 32.7, 2.3, 1.6, '#f6c744'],
+    ['r', 19, 33, 7, 9, 3, 'M2'],
+    ['d', 'M22.5 5C31 5 37 11 37 19C37 28 29 35 22.5 35C16 35 8 28 8 19C8 11 14 5 22.5 5Z', 'M'],
+    ['d', 'M12 19C12 15 15 14 19 16.5C20.5 17.5 20.5 21 18.5 22C15 23.5 12 22 12 19Z', '#1a1a1a'],
+    ['d', 'M33 19C33 15 30 14 26 16.5C24.5 17.5 24.5 21 26.5 22C30 23.5 33 22 33 19Z', '#1a1a1a'],
+    ['o', 15.5, 18, .9, AI_WHITE], ['o', 29.5, 18, .9, AI_WHITE], ['s', 'M20 28C21.5 29 23.5 29 25 28', AI_INK, .8],
+  ]],
+  ufo: ['#9aa0a8', [
+    ['p', '15 28 30 28 37 44 8 44', '#fff3b0', 0], ['e', 22.5, 18, 8, 7, '#bfe3ff'],
+    ['c', 22.5, 19.6, 3.6, '#5cb83a'], ['o', 21.2, 19.2, .7, AI_DARK], ['o', 23.8, 19.2, .7, AI_DARK],
+    ['e', 22.5, 24, 18, 6, 'M'],
+    ...[[10.5, 24.5], [16.5, 26], [22.5, 26.6], [28.5, 26], [34.5, 24.5]].map(([x, y]) => ['c', x, y, 1.3, '#f6c744']),
+  ]],
+  rocket: ['#e2412f', [
+    ['d', 'M18 33C17.5 37 19.5 41 22.5 43.5C25.5 41 27.5 37 27 33Z', '#f28c28'], ['d', 'M20 33C19.8 36 21 38.5 22.5 40C24 38.5 25.2 36 25 33Z', '#f6c744', 0],
+    ['d', 'M15.5 24L9 31V36L16 32Z', 'M'], ['d', 'M29.5 24L36 31V36L29 32Z', 'M'],
+    ['d', 'M22.5 3C28 7 30.5 14 30 22C29.8 26 29 30 28 34H17C16 30 15.2 26 15 22C14.5 14 17 7 22.5 3Z', '#f6f1e6'],
+    ['d', 'M22.5 3C25.6 5.2 27.6 8.3 28.7 12H16.3C17.4 8.3 19.4 5.2 22.5 3Z', 'M'],
+    ['c', 22.5, 19, 3.6, '#9fd3ff', '#9aa0a8', 1.2], ['r', 21.5, 27, 2, 8, 1, 'M'],
+  ]],
+  car: ['#e2412f', [
+    ['d', 'M4 30C4 26 6 24 10 24L14 17C15 15.5 16.5 15 18 15H29C30.5 15 31.8 15.8 32.6 17L36 23.5C40 24 41.5 26 41.5 30V32H4Z', 'M'],
+    ['d', 'M16.4 22.8L19 17.5H23V22.8Z', '#9fd3ff'], ['d', 'M25 17.5H29C29.6 17.5 30 17.8 30.3 18.3L32.6 22.8H25Z', '#9fd3ff'],
+    ['r', 38.2, 25.6, 3, 2, .8, '#f6c744'],
+    ['c', 12.5, 32, 4.6, AI_DARK], ['c', 12.5, 32, 1.8, '#c8ccd2'], ['c', 32.5, 32, 4.6, AI_DARK], ['c', 32.5, 32, 1.8, '#c8ccd2'],
+  ]],
+  bus: ['#f6c744', [
+    ['r', 3, 11, 39, 22, 3, 'M'], ['s', 'M3 25.5H42', 'M2', 1],
+    ...[6, 13, 20, 27].map(x => ['r', x, 14, 5.5, 6.5, .8, '#9fd3ff']), ['r', 34, 14, 5.5, 15.5, .8, '#9fd3ff'],
+    ['c', 11, 33, 4, AI_DARK], ['c', 11, 33, 1.5, '#c8ccd2'], ['c', 33, 33, 4, AI_DARK], ['c', 33, 33, 1.5, '#c8ccd2'],
+  ]],
+  boat: ['#e2412f', [
+    ['s', 'M22 28V5', AI_INK, 1], ['p', '22 5 27 6.3 22 7.6', '#f6c744'],
+    ['p', '23 6 23 25 36 25', 'M'], ['p', '21 9 21 25 11 25', '#f6f1e6'],
+    ['d', 'M6 28H39L34 36H11Z', '#8a4b22'],
+    ['d', 'M2 36C6 34 9 38 13 36C17 34 20 38 24 36C28 34 31 38 35 36C39 34 42 37 43 36V41H2Z', '#2f6fd6', AI_INK, .6],
+  ]],
+  plane: ['#2f6fd6', [
+    ['p', '4 24 22.5 17 41 24 41 27.5 22.5 24 4 27.5', 'M'], ['p', '15 38 22.5 35 30 38 30 40.5 22.5 39 15 40.5', 'M'],
+    ['d', 'M20 38V9C20 5.5 21 3.5 22.5 3.5C24 3.5 25 5.5 25 9V38C25 40 24 41 22.5 41C21 41 20 40 20 38Z', '#f6f1e6'],
+    ['e', 22.5, 9.5, 1.6, 2.8, '#9fd3ff'],
+  ]],
+  train: ['#e2412f', [
+    ['r', 25, 8, 14, 18, 1.5, 'M'], ['r', 28, 11, 8, 6, .8, '#9fd3ff'], ['r', 5, 16, 22, 10, 1.5, 'M2'],
+    ['r', 9, 9, 5, 7.5, .8, AI_DARK], ['r', 7.5, 7, 8, 2.5, .8, AI_DARK], ['p', '5 26 2 31 7 31', '#9aa0a8'],
+    ['r', 4, 26, 37, 4, 1, AI_DARK],
+    ...[[10, 33, 4], [20, 33, 4], [32, 32, 5]].flatMap(([x, y, r]) => [['c', x, y, r, AI_DARK], ['c', x, y, r * .4, '#c8ccd2']]),
+  ]],
+  balloon: ['#e2412f', [
+    ['s', 'M22.5 31C21 34 24 36.5 22.5 40C21.5 42 22 43 22.5 44', AI_INK, .6], ['p', '21 30.5 24 30.5 22.5 33', 'M'],
+    ['d', 'M22.5 31C15 31 9.5 23.5 9.5 16.5C9.5 9 15.3 3.5 22.5 3.5C29.7 3.5 35.5 9 35.5 16.5C35.5 23.5 30 31 22.5 31Z', 'M'],
+    ['s', 'M14.8 14C15 10.6 17 8.4 19.5 7.6', AI_WHITE, 1.4],
+  ]],
+  gift: ['#e2412f', [
+    ['r', 8, 19, 29, 21, 1, 'M'], ['r', 6, 14, 33, 6, 1, 'M'], ['r', 20.5, 14, 4, 26, 0, '#f6c744'],
+    ['d', 'M22.5 14C18 8 12 8 13 11.5C14 14 19 14.5 22.5 14Z', '#f6c744'], ['d', 'M22.5 14C27 8 33 8 32 11.5C31 14 26 14.5 22.5 14Z', '#f6c744'],
+    ['c', 22.5, 13.6, 1.7, '#f6c744'],
+  ]],
+  umbrella: ['#2f6fd6', [
+    ['s', 'M22.5 20V36C22.5 39.2 26.5 39.2 26.5 36', AI_INK, 1.6],
+    ['d', 'M4 22C4 12 12 5 22.5 5C33 5 41 12 41 22C38 19 34 19 31.5 22C29 19 25 19 22.5 22C20 19 16 19 13.5 22C11 19 7 19 4 22Z', 'M'],
+    ['s', 'M22.5 5C18 9 14.5 15 13.5 22M22.5 5C27 9 30.5 15 31.5 22M22.5 5V22', 'M2', .7], ['s', 'M22.5 5V2.4', AI_INK, .9],
+  ]],
+  guitar: ['#e8813a', [
+    ['r', 20.8, 3, 3.4, 22, .5, '#8a4b22'], ['r', 19.8, 1.4, 5.4, 5, 1, '#6b3d0e'],
+    ['d', 'M22.5 20C26.5 20 29 22.5 28.5 25.5C28.2 27 30 28 31.5 29.5C34.5 32.5 33 41.5 22.5 41.5C12 41.5 10.5 32.5 13.5 29.5C15 28 16.8 27 16.5 25.5C16 22.5 18.5 20 22.5 20Z', 'M'],
+    ['c', 22.5, 29, 3, AI_DARK], ['r', 18.5, 35, 8, 2, .5, '#6b3d0e'], ['s', 'M21.6 6V35M22.5 6V35M23.4 6V35', '#f6f1e6', .25],
+  ]],
+  'music note': ['#2a2622', [
+    ['p', '16.8 9 36 5 36 10.4 16.8 14.4', 'M'], ['r', 16.8, 9, 2.2, 25.5, 0, 'M'], ['r', 33.8, 5, 2.2, 25.5, 0, 'M'],
+    ['e', 13.5, 34, 5, 3.8, 'M'], ['e', 30.5, 30, 5, 3.8, 'M'],
+  ]],
+  ball: ['#f6f1e6', [['c', 22.5, 22.5, 17, 'M'], ['soccer']]],
+  basketball: ['#f28c28', [
+    ['c', 22.5, 22.5, 17, 'M'],
+    ['s', 'M5.5 22.5H39.5M22.5 5.5V39.5M10.5 10.5C16 16 16 29 10.5 34.5M34.5 10.5C29 16 29 29 34.5 34.5', AI_INK, .9],
+  ]],
+  trophy: ['#e8b04a', [
+    ['s', 'M13 10H7.5C7.5 17 10 20 15 21M32 10H37.5C37.5 17 35 20 30 21', 'M2', 2],
+    ['r', 20.5, 25, 4, 7, 0, 'M'], ['d', 'M12 7H33V14C33 21.5 28.5 26 22.5 26C16.5 26 12 21.5 12 14Z', 'M'],
+    ['r', 14, 31.5, 17, 4, 1, 'M2'], ['r', 12, 35.5, 21, 5, 1, '#6b3d0e'], ['r', 17, 37, 11, 2, .4, '#f6c744', 0],
+    ['star', 22.5, 15.5, 4.6, '#fff3b0'],
+  ]],
+  'light bulb': ['#f6e06a', [
+    ['d', 'M22.5 4C30 4 35 9.5 35 16.5C35 22 31 25 29.5 28.5V31H15.5V28.5C14 25 10 22 10 16.5C10 9.5 15 4 22.5 4Z', 'M'],
+    ['s', 'M18.5 28.5V22L20.5 18L22.5 22L24.5 18L26.5 22V28.5', '#f28c28', .8],
+    ['r', 15.5, 31, 14, 8, 1.5, '#9aa0a8'], ['s', 'M15.8 33.6H29.2M15.8 36.3H29.2', '#6a7078', .7], ['p', '19 39 26 39 24 41.5 21 41.5', '#6a7078'],
+    ['s', 'M14.5 15C14.5 11.5 16.5 9 19 8', AI_WHITE, 1.4],
+  ]],
+  hat: ['#2a2622', [
+    ['r', 13, 8, 19, 22.5, 1.5, 'M'], ['r', 13, 24, 19, 4, 0, '#e2412f'], ['r', 5.5, 29.5, 34, 4.5, 2.25, 'M'],
+    ['s', 'M16 11V22', '#5a544e', 1],
+  ]],
+  glasses: ['#2a2622', [
+    ['s', 'M6 21L2.5 19M39 21L42.5 19M20 22C21.5 20.5 23.5 20.5 25 22', 'M', 1.6],
+    ['c', 13, 23, 7, '#bfe3ff', 'M', 1.8], ['c', 32, 23, 7, '#bfe3ff', 'M', 1.8],
+    ['s', 'M9.5 20C10 18.5 11 17.6 12.5 17.3M28.5 20C29 18.5 30 17.6 31.5 17.3', AI_WHITE, 1],
+  ]],
+  clock: ['#e2412f', [
+    ['s', 'M13 36L10.5 40M32 36L34.5 40', AI_INK, 1.6], ['c', 11, 9.5, 4, 'M'], ['c', 34, 9.5, 4, 'M'],
+    ['c', 22.5, 23.5, 15, 'M'], ['c', 22.5, 23.5, 12, AI_WHITE],
+    ...[[22.5, 13.6], [32.4, 23.5], [22.5, 33.4], [12.6, 23.5]].map(([x, y]) => ['o', x, y, .9, AI_DARK]),
+    ['s', 'M22.5 23.5V16M22.5 23.5L28 26.5', AI_INK, 1.3], ['o', 22.5, 23.5, 1.1, AI_DARK],
+  ]],
+  book: ['#2f6fd6', [
+    ['d', 'M3.5 12.5H41.5V38.5C35 37 27 37 22.5 39.5C18 37 10 37 3.5 38.5Z', 'M'],
+    ['d', 'M22.5 12C18 9 10 9 5 10.5V36C10 34.5 18 34.5 22.5 37.5Z', '#fbf7ee'], ['d', 'M22.5 12C27 9 35 9 40 10.5V36C35 34.5 27 34.5 22.5 37.5Z', '#fbf7ee'],
+    ['s', 'M8.5 16C12 15.4 16 15.6 19.5 17M8.5 20.5C12 19.9 16 20.1 19.5 21.5M8.5 25C12 24.4 16 24.6 19.5 26M25.5 17C29 15.6 33 15.4 36.5 16M25.5 21.5C29 20.1 33 19.9 36.5 20.5M25.5 26C29 24.6 33 24.4 36.5 25', '#9aa0a8', .7],
+  ]],
+  pencil: ['#f6c744', [
+    ['p', '6 39 9.53 30.53 14.47 35.47', '#f2d2a2'], ['p', '6 39 7.4 35.6 9.4 37.6', AI_DARK],
+    ['p', '9.53 30.53 29.53 10.53 34.47 15.47 14.47 35.47', 'M'], ['s', 'M12 33L32 13', 'M2', .8],
+    ['p', '29.53 10.53 32.53 7.53 37.47 12.47 34.47 15.47', '#c8ccd2'], ['p', '32.53 7.53 35.53 4.53 40.47 9.47 37.47 12.47', '#ff8fb1'],
+  ]],
+  skull: ['#f6f1e6', [
+    ['d', 'M22.5 5C31 5 37.5 11 37.5 19.5C37.5 25 35 28 32 29.5V35C32 36.5 31 37.5 29.5 37.5H15.5C14 37.5 13 36.5 13 35V29.5C10 28 7.5 25 7.5 19.5C7.5 11 14 5 22.5 5Z', 'M'],
+    ['e', 16.5, 20.5, 4, 4.5, AI_DARK, 0], ['e', 28.5, 20.5, 4, 4.5, AI_DARK, 0], ['p', '22.5 25 20.5 29 24.5 29', AI_DARK, 0],
+    ['s', 'M18 33V37.5M22.5 33V37.5M27 33V37.5', AI_INK, .8],
+  ]],
+  bomb: ['#2a2622', [
+    ['s', 'M29 9.5C31 5 34.5 4 37 6', '#8a6a3a', 1.2], ['c', 21, 26, 13, 'M'], ['r', 25.4, 9, 6.2, 5.4, 1, '#6a7078'],
+    ['star', 38, 5.6, 3.6, '#f6c744'], ['s', 'M13.5 22C14 18.5 16.5 16 19.5 15', '#6a7078', 1.6],
+  ]],
+  anchor: ['#2f6fd6', [
+    ['c', 22.5, 8, 3.5, '', 'M', 2.4], ['r', 21, 11.5, 3, 25, 1, 'M'], ['r', 14, 15, 17, 3, 1.5, 'M'],
+    ['s', 'M9 27C10 35 15.5 39 22.5 39C29.5 39 35 35 36 27', 'M', 3], ['p', '6 29 9 24 12 29', 'M'], ['p', '33 29 36 24 39 29', 'M'],
+  ]],
+  key: ['#e8b04a', [
+    ['r', 20, 20.8, 20, 3.6, 1, 'M'], ['r', 32, 24, 3, 5, .5, 'M'], ['r', 36.4, 24, 2.6, 4, .5, 'M'],
+    ['ring', 13, 22.5, 8, 3.5, 'M'],
+  ]],
+  bell: ['#f6c744', [
+    ['c', 22.5, 3.8, 2.2, '', 'M2', 1.4], ['c', 22.5, 37, 3, 'M2'],
+    ['d', 'M22.5 6C29 6 32 11.5 32 18.5C32 25 34 29 38 32H7C11 29 13 25 13 18.5C13 11.5 16 6 22.5 6Z', 'M'],
+    ['r', 6, 31.5, 33, 3.5, 1.75, 'M2'], ['s', 'M17.5 12C16.5 15 16.5 20 17 24', AI_WHITE, 1.2],
+  ]],
+  diamond: ['#30c6b4', [
+    ['p', '11 9 34 9 42 18 22.5 40 3 18', 'M'],
+    ['s', 'M3 18H42M11 9L16 18L22.5 9L29 18L34 9M16 18L22.5 40L29 18', 'M2', .8],
+  ]],
+  magnet: ['#e2412f', [
+    ['d', 'M7 6H17V24C17 28 19.5 30.5 22.5 30.5C25.5 30.5 28 28 28 24V6H38V24C38 33 31 40 22.5 40C14 40 7 33 7 24Z', 'M'],
+    ['r', 7, 6, 10, 6, 0, '#c8ccd2'], ['r', 28, 6, 10, 6, 0, '#c8ccd2'], ['s', 'M4 3.5L2 1.5M12 2.5V.6M41 3.5L43 1.5M33 2.5V.6', AI_INK, .8],
+  ]],
+  dice: ['#ffffff', [
+    ['r', 7, 7, 31, 31, 6, 'M'], ...[[14, 14], [31, 14], [22.5, 22.5], [14, 31], [31, 31]].map(([x, y]) => ['c', x, y, 2.6, '#e2412f', 0]),
+  ]],
+  // Chess pieces, in case someone asks for one
+  king: ['#f6f1e6', [['piece', 'k']]], queen: ['#f6f1e6', [['piece', 'q']]], rook: ['#f6f1e6', [['piece', 'r']]],
+  bishop: ['#f6f1e6', [['piece', 'b']]], knight: ['#f6f1e6', [['piece', 'n']]], pawn: ['#f6f1e6', [['piece', 'p']]],
+};
+// Other words for the same things. A value can carry a colour too: [thing, colour].
+const AI_ALIAS = {
+  bunny: 'rabbit', hare: 'rabbit', kitty: 'cat', kitten: 'cat', puppy: 'dog', doggy: 'dog', doggo: 'dog', pup: 'dog',
+  tortoise: 'turtle', honeybee: 'bee', bumblebee: 'bee', birdie: 'bird', bluebird: 'bird', robin: ['bird', '#e2412f'], parrot: ['bird', '#4f9d3a'],
+  chicken: 'chick', hen: 'chick', duckling: 'chick', ducky: 'duck', piggy: 'pig', piglet: 'pig', bull: 'cow', calf: 'cow',
+  mice: 'mouse', rat: 'mouse', serpent: 'snake', ladybird: 'ladybug', bug: 'ladybug', beetle: 'ladybug', insect: 'ladybug',
+  moth: 'butterfly', squid: 'octopus', lobster: 'crab', dolphin: ['whale', '#7fa8d6'], goldfish: 'fish', teddy: 'bear', 'teddy bear': 'bear',
+  grizzly: 'bear', ape: 'monkey', chimp: 'monkey', gorilla: ['monkey', '#55504a'], dino: 'dinosaur', trex: 'dinosaur',
+  't rex': 'dinosaur', pony: 'horse', donkey: ['horse', '#9aa0a8'], jelly: 'jellyfish', vampire: 'bat', tiger: ['cat', '#f28c28'], lioness: 'lion',
+  sunflower: ['flower', '#f6c744'], rose: ['flower', '#e2412f'], tulip: ['flower', '#ff8fb1'], daisy: ['flower', '#ffffff'], blossom: 'flower', plant: 'cactus',
+  oak: 'tree', 'apple tree': 'tree', xmas: 'christmas tree', 'xmas tree': 'christmas tree', christmas: 'christmas tree', fir: 'pine',
+  flame: 'fire', campfire: 'fire', hill: 'mountain', mountains: 'mountain', thunder: 'lightning', bolt: 'lightning', storm: 'rain', droplet: 'raindrop',
+  drop: 'raindrop', water: 'raindrop', snow: 'snowflake', sunny: 'sun', sunshine: 'sun', saturn: 'planet', world: 'earth', globe: 'earth',
+  space: 'rocket', spaceship: 'rocket', shuttle: 'rocket', airplane: 'plane', aeroplane: 'plane', jet: 'plane', ship: 'boat', sailboat: 'boat',
+  automobile: 'car', truck: 'car', taxi: ['car', '#f6c744'], 'school bus': 'bus', locomotive: 'train',
+  doughnut: 'donut', icecream: 'ice cream', 'ice-cream': 'ice cream', gelato: 'ice cream', cone: 'ice cream', hamburger: 'burger',
+  cheeseburger: 'burger', hotdog: 'hot dog', sausage: 'hot dog', muffin: 'cupcake', biscuit: 'cookie', lolly: 'lollipop', sweets: 'candy',
+  melon: 'watermelon', berry: 'strawberry', grape: 'grapes', toadstool: 'mushroom', 'jack o lantern': 'pumpkin', halloween: 'pumpkin',
+  present: 'gift', brolly: 'umbrella', note: 'music note', music: 'music note', song: 'music note', bulb: 'light bulb',
+  lightbulb: 'light bulb', lamp: 'light bulb', idea: 'light bulb', 'top hat': 'hat', tophat: 'hat', sunglasses: 'glasses', spectacles: 'glasses',
+  watch: 'clock', alarm: 'clock', pen: 'pencil', crayon: 'pencil', gem: 'diamond', jewel: 'diamond', crystal: 'diamond', love: 'heart',
+  smile: 'smiley', face: 'smiley', emoji: 'smiley', monster: 'alien', martian: 'alien', saucer: 'ufo',
+  football: 'ball', soccer: 'ball', 'soccer ball': 'ball', 'beach ball': 'ball', cup: 'trophy', prize: 'trophy', award: 'trophy', medal: 'trophy',
+  knife: 'sword', blade: 'sword', armor: 'shield', armour: 'shield', bot: 'robot', android: 'robot', spook: 'ghost', boo: 'ghost', skeleton: 'skull',
+  die: 'dice', home: 'house', cottage: 'house', palace: 'castle', fort: 'castle', tiara: 'crown', princess: 'crown', prince: 'crown',
+  ufos: 'ufo', unicorns: 'unicorn', keys: 'key', guitars: 'guitar', 'birthday cake': 'cake', birthday: 'cake', party: 'balloon',
+};
+const AI_NAMES = Object.keys(AI_THINGS);
+const AI_WORDS = [...AI_NAMES, ...Object.keys(AI_ALIAS)];
+
+function aiShade(hex) { const n = parseInt(hex.slice(1), 16), m = v => Math.round(v * .72); return '#' + [m(n >> 16), m((n >> 8) & 255), m(n & 255)].map(v => v.toString(16).padStart(2, '0')).join(''); }
+// One recipe part → workshop shapes, in the thing's own 45 by 45 box.
+function aiPart(P, col) {
+  const k = P[0], style = (f, l, w) => ({ f: col(f), s: l === 0 ? '' : col(l === undefined ? AI_INK : l), w: l === 0 ? 0 : (w === undefined ? .8 : w) });
+  const shape = (d, f, l, w) => [{ d, ...style(f, l, w) }];
+  if (k === 'e') return shape(wsEllipse(P[1], P[2], P[3], P[4]), P[5], P[6], P[7]);
+  if (k === 'c') return shape(wsEllipse(P[1], P[2], P[3], P[3]), P[4], P[5], P[6]);
+  if (k === 'r') return shape(wsRoundRect(P[1], P[2], P[3], P[4], P[5]), P[6], P[7], P[8]);
+  if (k === 'p') { const n = P[1].trim().split(/[\s,]+/).map(Number), pts = []; for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]); return shape(wsPoly(pts), P[2], P[3], P[4]); }
+  if (k === 'd') return shape(wsFmt(wsParse(P[1])), P[2], P[3], P[4]);
+  if (k === 's') return [{ d: wsFmt(wsParse(P[1])), f: '', s: col(P[2]), w: P[3] === undefined ? .8 : P[3] }];
+  if (k === 'o') return [{ d: wsEllipse(P[1], P[2], P[3], P[3]), f: col(P[4] || AI_DARK), s: '', w: 0 }];
+  if (k === 'eye') { const [, x, y, r] = P; return [{ d: wsEllipse(x, y, r, r), f: AI_WHITE, s: AI_INK, w: .6 }, { d: wsEllipse(x + r * .12, y + r * .1, r * .52, r * .52), f: AI_DARK, s: '', w: 0 }, { d: wsEllipse(x + r * .3, y - r * .2, r * .17, r * .17), f: AI_WHITE, s: '', w: 0 }]; }
+  if (k === 'ring') return shape(wsEllipse(P[1], P[2], P[3], P[3]) + wsFmt(wsReverse(wsParse(wsEllipse(P[1], P[2], P[4], P[4])))), P[5], P[6], P[7]);
+  if (k === 'star') return shape(WS_SHAPES.star(P[1] - P[3], P[2] - P[3], P[3] * 2, P[3] * 2), P[4], P[5], P[6]);
+  if (k === 'shape') return shape(WS_SHAPES[P[1]](P[2], P[3], P[4], P[5]), P[6], P[7], P[8]);
+  if (k === 'arc') { const [, cx, cy, R] = P, q = R * WS_K; return [{ d: wsFmt([['M', cx - R, cy], ['C', cx - R, cy - q, cx - q, cy - R, cx, cy - R], ['C', cx + q, cy - R, cx + R, cy - q, cx + R, cy]]), f: '', s: col(P[4]), w: P[5] }]; }
+  if (k === 'blob') { // a bumpy circle: a lion's mane
+    const [, cx, cy, r, n, bump] = P, seg = [];
+    for (let i = 0; i < n; i++) {
+      const a0 = i * 2 * Math.PI / n, a1 = (i + 1) * 2 * Math.PI / n, am = (a0 + a1) / 2, R = r + bump, at = (a, rr) => [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+      if (!i) seg.push(['M', ...at(a0, r)]);
+      seg.push(['C', ...at(a0 + (am - a0) * .2, R * 1.08), ...at(am + (a1 - am) * .8, R * 1.08), ...at(a1, r)]);
+    }
+    seg.push(['Z']);
+    return shape(wsFmt(seg), P[6], P[7], P[8]);
+  }
+  if (k === 'flake') { // six arms, each with a V near its tip
+    const [, cx, cy, r] = P, at = (a, rr) => [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+    let d = '';
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 3, m = at(a, r * .62), t = at(a, r * .42);
+      d += wsFmt([['M', cx, cy], ['L', ...at(a, r)], ['M', ...at(a - .5, r * .78)], ['L', ...m], ['L', ...at(a + .5, r * .78)], ['M', ...at(a - .6, r * .56)], ['L', ...t], ['L', ...at(a + .6, r * .56)]]);
+    }
+    return [{ d, f: '', s: col(P[4]), w: P[5] }, { d: wsEllipse(cx, cy, r * .14, r * .14), f: col(P[4]), s: AI_INK, w: .6 }];
+  }
+  if (k === 'soccer') { // the black patches of a football
+    const P5 = (cx, cy, r, rot) => wsPoly(Array.from({ length: 5 }, (_, i) => { const a = rot + i * 2 * Math.PI / 5; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }));
+    const out = [{ d: P5(22.5, 22.5, 5.6, -Math.PI / 2), f: AI_DARK, s: '', w: 0 }];
+    let lines = '';
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / 5, v = [22.5 + Math.cos(a) * 5.6, 22.5 + Math.sin(a) * 5.6], e = [22.5 + Math.cos(a) * 11.5, 22.5 + Math.sin(a) * 11.5];
+      lines += `M${wsNum(v[0])} ${wsNum(v[1])}L${wsNum(e[0])} ${wsNum(e[1])}`;
+      out.push({ d: P5(22.5 + Math.cos(a) * 14.3, 22.5 + Math.sin(a) * 14.3, 3.3, a + Math.PI), f: AI_DARK, s: '', w: 0 });
+    }
+    out.push({ d: wsFmt(wsParse(lines)), f: '', s: AI_INK, w: .8 });
+    return out;
+  }
+  if (k === 'piece') return [{ d: wsStamp(P[1], 5, 3, 40, 42), f: 'side', s: WS_EDGE, w: 1.2 }];
+  if (k === 'taco') { const T = wsTaco('p'); T.splice(1, 1); return T; } // the test taco, without its chess piece
+  if (k === 'use') { // another thing, moved and scaled into this one; 'M' paints it this thing's colour
+    const [, name, dx, dy, s, c] = P;
+    return aiThing(name, c ? col(c) : '').map(sh => ({ ...sh, d: wsMap(sh.d, (x, y) => [dx + x * s, dy + y * s]), w: wsNum(sh.w * Math.max(s, .6)) }));
+  }
+  return [];
+}
+function aiThing(name, color) { // every shape of a thing, in its 45 by 45 box
+  const [base, parts] = AI_THINGS[name], main = color || base, shade = aiShade(main);
+  const col = v => v === 'M' ? main : v === 'M2' ? shade : v;
+  return parts.flatMap(P => aiPart(P, col));
+}
+function aiDist(a, b) { // how many letters you would have to add, drop, change or swap to turn a into b
+  const m = a.length, n = b.length, D = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) D[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) D[i][j] = Math.min(D[i][j], D[i - 2][j - 2] + 1);
+  }
+  return D[m][n];
+}
+function aiLookup(w) { // a word or two → [thing, its own colour] or null
+  const tries = [w];
+  if (w.endsWith('ies')) tries.push(w.slice(0, -3) + 'y');
+  if (w.endsWith('es')) tries.push(w.slice(0, -2));
+  if (w.endsWith('s')) tries.push(w.slice(0, -1));
+  for (const t of tries) {
+    if (AI_THINGS[t]) return [t, ''];
+    const a = AI_ALIAS[t];
+    if (a) return typeof a === 'string' ? [a, ''] : a;
+  }
+  return null;
+}
+// What the person asked for: up to three things, each with a colour if a colour word came right before it ("red
+// apple"), a colour for the rest ("a turtle in blue"), whether they want it small, typos it fixed, and words it
+// did not know.
+function aiRead(text) {
+  const words = String(text).toLowerCase().replace(/[^a-z\s'-]/g, ' ').replace(/'s\b/g, '').split(/[\s'-]+/).filter(Boolean);
+  const R = { things: [], color: '', small: false, fixed: [], unknown: [] };
+  const at = i => { // the thing that starts at word i, and how many words it takes
+    for (const n of [3, 2, 1]) { if (i + n > words.length) continue; const hit = aiLookup(words.slice(i, i + n).join(' ')); if (hit) return [hit, n]; }
+    return null;
+  };
+  let pending = null; // a colour word waiting for its thing
+  for (let i = 0; i < words.length && R.things.length < 3; i++) {
+    const w = words[i], found = at(i);
+    if (AI_COLORS[w] && !(found && found[1] > 1)) {
+      let j = i + 1;
+      while (j < words.length && AI_SMALL.has(words[j])) j++;
+      const next = j < words.length && (at(j) || AI_COLORS[words[j]]);
+      if (next || !found) { // "orange cat" is a colour; "orange" on its own is the fruit
+        const c = { hex: AI_COLORS[w], name: w === 'golden' ? 'gold' : w === 'gray' ? 'grey' : w };
+        if (next) pending = c; else R.color = c;
+        continue;
+      }
+    }
+    if (AI_SMALL.has(w)) { R.small = true; continue; }
+    if (found) { R.things.push({ name: found[0][0], own: found[0][1], color: pending }); pending = null; i += found[1] - 1; continue; }
+    if (AI_STOP.has(w) || w.length < 3) continue;
+    let best = '', bd = 9;
+    for (const c of AI_WORDS) { // short words must start with the same letter, so "pear" is never read as bear
+      if (Math.abs(c.length - w.length) > 2 || (w.length < 6 && c[0] !== w[0])) continue;
+      const d = aiDist(w, c);
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (best && bd <= (w.length >= 7 ? 2 : w.length >= 4 ? 1 : 0)) {
+      const hit = aiLookup(best);
+      R.things.push({ name: hit[0], own: hit[1], color: pending }); pending = null;
+      R.fixed.push([w, best]);
+    } else R.unknown.push(w);
+  }
+  if (pending && !R.color) R.color = pending;
+  for (const t of R.things) if (!t.color && R.color) t.color = R.color;
+  return R;
+}
+function aiSuggest(word) { // known things that look most like an unknown word, then a few at random
+  const near = word ? AI_NAMES.map(n => [n, aiDist(word, n)]).filter(x => x[1] <= Math.max(2, word.length / 2)).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]) : [];
+  const pool = AI_NAMES.filter(n => !near.includes(n) && !WS_TYPES.some(t => NAMES[t] === n));
+  while (near.length < 6 && pool.length) near.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return near;
+}
+// Each chess piece keeps its own top when it turns into a thing, so the pieces can still be told apart. Drawn in
+// a 45 by 45 box with the bottom edge at y 11.4, in the side's colours like a real chess piece.
+const AI_TOPS = {
+  k: [['r', 21.3, .4, 2.4, 8.6, .6], ['r', 18.1, 2.6, 8.8, 2.4, .6], ['r', 15.6, 8.4, 13.8, 3, 1.2]],
+  q: [['p', '14.4 11.4 13.4 4.4 18.3 8.2 22.5 3 26.7 8.2 31.6 4.4 30.6 11.4'], ['c', 13.4, 3.6, 1.5], ['c', 22.5, 2.2, 1.5], ['c', 31.6, 3.6, 1.5]],
+  r: [['p', '14 11.4 14 2.6 18 2.6 18 5.4 20.6 5.4 20.6 2.6 24.4 2.6 24.4 5.4 27 5.4 27 2.6 31 2.6 31 11.4']],
+  b: [['c', 22.5, 1.9, 1.5], ['d', 'M22.5 3.3C27 5.6 28.8 9 27.6 11.4H17.4C16.2 9 18 5.6 22.5 3.3Z'], ['slit', 'M24.8 5.6L21.2 9']],
+  n: [['knight']],
+  p: [['c', 22.5, 6, 4.4], ['r', 17, 9.2, 11, 2.4, 1.2]],
+};
+const AI_TOP_NAME = { k: "the king's cross", q: "the queen's crown", r: "the rook's battlements", b: "the bishop's mitre", n: "the knight's horse head", p: "the pawn's round head" };
+function aiTop(t, dy) { // a piece's top, a bit bigger than drawn so it reads on the board, moved down by dy, as one group
+  const g = wsGroupId(), grow = d => wsMap(d, (x, y) => [22.5 + (x - 22.5) * 1.15, 11.4 + (y - 11.4) * 1.15]);
+  const parts = AI_TOPS[t].map(P => {
+    const k = P[0];
+    const d = k === 'r' ? wsRoundRect(P[1], P[2], P[3], P[4], P[5]) : k === 'c' ? wsEllipse(P[1], P[2], P[3], P[3])
+      : k === 'p' ? wsPoly(P[1].split(' ').reduce((a, v, i) => (i % 2 ? a[a.length - 1].push(+v) : a.push([+v]), a), [])) : k === 'knight' ? wsStamp('n', 16, -.6, 29, 11.4) : wsFmt(wsParse(P[1]));
+    return k === 'slit' ? { d: grow(d), f: '', s: 'ink', w: .9, g } : { d: grow(d), f: 'side', s: WS_EDGE, w: .9, g };
+  });
+  dy = Math.max(dy, .6 - Math.min(...parts.map(p => wsBox(p.d).y0))); // never off the top of the square
+  return parts.map(p => ({ ...p, d: wsMap(p.d, (x, y) => [x, y + dy]) }));
+}
+function aiBuild(R, t, add) { // the new shapes for one piece
+  const n = R.things.length, out = [];
+  // Lay the things out side by side (or two under one) in a 45 by 45 box first.
+  const cells = n === 1 ? [{ x: 0, y: 0, s: 45 }] : n === 2 ? [{ x: 0, y: 11.25, s: 22.5 }, { x: 22.5, y: 11.25, s: 22.5 }]
+    : [{ x: 11.25, y: 0, s: 22.5 }, { x: 0, y: 22.5, s: 22.5 }, { x: 22.5, y: 22.5, s: 22.5 }];
+  const parts = R.things.map((it, i) => {
+    const { x, y, s } = cells[i], k = s / 45, g = wsGroupId();
+    return aiThing(it.name, it.color ? it.color.hex : it.own).map(sh => ({ ...sh, d: wsMap(sh.d, (px, py) => [x + px * k, y + py * k]), w: sh.w * k, g }));
+  }).flat();
+  if (add) { // added to what is there: a smaller copy in the middle, to drag into place
+    const k = (R.small ? .45 : .62);
+    for (const sh of parts) out.push({ ...sh, d: wsMap(sh.d, (x, y) => [22.5 + (x - 22.5) * k, 22.5 + (y - 22.5) * k]), w: wsNum(sh.w * Math.max(k, .55)) });
+    return out;
+  }
+  // Turned into the thing: it stands on a chess base and wears the piece's own top.
+  const B = parts.reduce((b, sh) => { const o = wsBox(sh.d); return { x0: Math.min(b.x0, o.x0), y0: Math.min(b.y0, o.y0), x1: Math.max(b.x1, o.x1), y1: Math.max(b.y1, o.y1) }; }, { x0: 45, y0: 45, x1: 0, y1: 0 });
+  const bw = Math.max(1, B.x1 - B.x0), bh = Math.max(1, B.y1 - B.y0), floor = 35.4;
+  const k = Math.min(35 / bw, 25 / bh) * (R.small ? .7 : 1), top = floor - bh * k;
+  const g = wsGroupId();
+  out.push({ d: wsRoundRect(8.5, 37.2, 28, 4.3, 1.6), f: 'side', s: WS_EDGE, w: 1, g }, { d: wsRoundRect(11.5, 34.2, 22, 3.6, 1.2), f: 'side', s: WS_EDGE, w: 1, g });
+  for (const sh of parts) out.push({ ...sh, d: wsMap(sh.d, (x, y) => [22.5 + (x - (B.x0 + B.x1) / 2) * k, floor + (y - B.y1) * k]), w: wsNum(sh.w * Math.max(k, .55)) });
+  out.push(...aiTop(t, top + 2.2 - 11.4));
+  return out;
+}
+const AI_SOME = new Set(['grapes', 'popcorn', 'cheese', 'glasses', 'rain', 'fire']);
+function aiSay(it, small) { // "a small red turtle"
+  const words = [small ? 'small' : '', it.color ? it.color.name : '', it.name].filter(Boolean).join(' ');
+  if (it.name === 'earth' && !small && !it.color) return 'the Earth';
+  return (AI_SOME.has(it.name) ? 'some ' : /^[aeiou]/.test(words) && !/^(uni|ufo)/.test(words) ? 'an ' : 'a ') + words;
+}
+function aiRun(text) {
+  const R = aiRead(text), say = $('wsAiSay');
+  if (!R.things.length) {
+    const word = R.unknown[0];
+    say.textContent = !String(text).trim() ? 'Type a thing to draw first, like turtle or rocket.'
+      : word ? `I don't know how to draw “${word}” yet. Here are some things I do know:` : R.color ? `Tell me a thing to paint ${R.color.name} too, like “${R.color.name} whale”.` : 'Tell me a thing to draw, like turtle or rocket.';
+    aiIdeas(aiSuggest(word));
+    return;
+  }
+  const add = WS.aiMode === 'add', targets = WS.aiAll ? WS_TYPES : [WS.t];
+  let added = 0;
+  for (const t of targets) {
+    wsPush(t);
+    const fresh = aiBuild(R, t, add);
+    added = fresh.length;
+    WS.draft.pieces[t] = add ? [...WS.draft.pieces[t], ...fresh] : fresh;
+  }
+  WS.poly = null;
+  WS.sel = -1;
+  if (add) { WS.tool = 'select'; WS.sel = wsList().length - added; } // picked, so it can be dragged into place
+  wsChanged();
+  const what = andList(R.things.map(it => aiSay(it, R.small))), piece = NAMES[WS.t];
+  const fix = R.fixed.length ? `I read ${andList(R.fixed.map(([a, b]) => `“${a}” as ${b}`))}. ` : '';
+  const skip = R.unknown.length ? ` I don't know ${andList(R.unknown.slice(0, 2).map(w => `“${w}”`))} yet, so I left ${R.unknown.length > 1 ? 'them' : 'it'} out.` : '';
+  say.textContent = fix + (add ? `Added ${what} to ${WS.aiAll ? 'all six pieces' : `your ${piece}`}. ${R.things.length > 1 ? 'The first one is' : "It's"} picked, so you can drag it where you want it.`
+    : WS.aiAll ? `Turned all six pieces into ${what}. Each one stands on a chess base and keeps its own top, like the king's cross and the queen's crown, so you can still tell them apart.`
+    : `Turned your ${piece} into ${what}. It stands on a chess base and wears ${AI_TOP_NAME[WS.t]}, so it still reads as a ${piece}.`)
+    + skip + ' Every part is a shape you can move, paint or rub out.';
+  const cv = $('wsCanvas'), r = cv.getBoundingClientRect();
+  if (r.bottom < 60 || r.top > innerHeight - 60) { // on a phone the drawing is above this box, so show it (after the text above changes, which would stop the scroll)
+    if (document.activeElement === $('wsAiText')) $('wsAiText').blur();
+    cv.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+}
+function aiIdeas(list) {
+  $('wsAiIdeas').innerHTML = list.map(n => `<button type="button" data-idea="${esc(n)}">${esc(n)}</button>`).join('') + '<button type="button" class="more" data-idea="">More ideas</button>';
 }
 
 // ---------- Rendering ----------
