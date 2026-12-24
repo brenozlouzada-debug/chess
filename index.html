@@ -51,10 +51,12 @@ h1,h2,h3{line-height:1.1}
 [data-bg=petals]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath transform='translate(60 70) rotate(60) scale(1.6)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23f9a8c4'/%3E%3Cpath transform='translate(180 40) rotate(-20) scale(1.4)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23ffe0ea'/%3E%3Cpath transform='translate(150 180) rotate(110) scale(1.7)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23ffb6cd'/%3E%3C/svg%3E") 70px 30px/280px 280px,radial-gradient(900px 420px at 80% -10%,rgba(255,255,255,.6),transparent 65%),radial-gradient(150% 30% at 20% 108%,#8cc66d 0 55%,transparent 56%),radial-gradient(130% 28% at 85% 112%,#6aa955 0 55%,transparent 56%),linear-gradient(#86c1e8,#bfe0f0 50%,#f6d8e4)}
 [data-bg=fireflies]{background:radial-gradient(circle,#fffbc2 0 1.6px,rgba(214,255,110,.55) 2.6px,transparent 9px) 20px 30px/160px 160px,radial-gradient(circle,#fffbc2 0 1.2px,rgba(214,255,110,.45) 2.2px,transparent 7px) 100px 110px/160px 160px,radial-gradient(circle,#fffbc2 0 2px,rgba(214,255,110,.5) 3px,transparent 11px) 60px 190px/240px 240px,radial-gradient(circle,#fff6a8 0 1.4px,rgba(214,255,110,.4) 2.4px,transparent 8px) 170px 60px/240px 240px,radial-gradient(1px 1px at 40px 30px,#fff 50%,transparent) 0 0/150px 120px,radial-gradient(1px 1px at 100px 70px,rgba(255,255,255,.7) 50%,transparent) 0 0/190px 150px,radial-gradient(circle at 84% 12%,#fff4d2 0 24px,rgba(255,244,210,.18) 26px,transparent 140px),radial-gradient(160% 32% at 30% 110%,#10331f 0 55%,transparent 56%),radial-gradient(130% 30% at 90% 112%,#163f27 0 55%,transparent 56%),linear-gradient(#0a1430,#142c48 55%,#1d4440)}
 [data-bg=leaves]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg transform='translate(60 60) rotate(70) scale(1.6)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23c9432a'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(185 50) rotate(-25) scale(1.4)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23e8912d'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(150 185) rotate(130) scale(1.7)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23b5381f'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") 40px 60px/300px 300px,radial-gradient(800px 420px at 20% -8%,rgba(255,226,160,.5),transparent 65%),radial-gradient(150% 30% at 75% 108%,#6e3518 0 55%,transparent 56%),radial-gradient(130% 26% at 15% 112%,#8f4a22 0 55%,transparent 56%),linear-gradient(#f2b45f,#dd8240 45%,#9e4127)}
+[data-bg=deepsea]{background:radial-gradient(900px 420px at 50% -10%,rgba(160,240,255,.32),transparent 60%),repeating-linear-gradient(100deg,rgba(255,255,255,.035) 0 30px,transparent 30px 90px),linear-gradient(#0f5f7a,#06243a 70%,#041726)}
+[data-bg=candlelit]{background:radial-gradient(520px 340px at 12% 18%,rgba(255,190,90,.26),transparent 70%),radial-gradient(420px 300px at 88% 26%,rgba(255,170,70,.2),transparent 70%),radial-gradient(760px 420px at 50% 112%,rgba(255,150,60,.2),transparent 70%),linear-gradient(#2a160c,#120904)}
 body[data-bg]{background-attachment:fixed}
 /* Moving layer for the seasonal backgrounds: two tiled layers, each moved exactly one tile so the loop is seamless */
 .bgfx{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-body:is([data-bg=snow],[data-bg=petals],[data-bg=fireflies],[data-bg=leaves]) .bgfx{display:block}
+body:is([data-bg=snow],[data-bg=petals],[data-bg=fireflies],[data-bg=leaves],[data-bg=deepsea],[data-bg=candlelit]) .bgfx{display:block}
 .bgfx::before,.bgfx::after{content:"";position:absolute;left:0;right:0;top:-240px;bottom:0;will-change:transform}
 body[data-bg=snow] .bgfx::before{background:radial-gradient(circle,rgba(255,255,255,.9) 0 1.6px,transparent 2.2px) 0 0/120px 120px,radial-gradient(circle,rgba(255,255,255,.6) 0 1.1px,transparent 1.7px) 60px 40px/120px 120px;animation:snowA 7s linear infinite}
 body[data-bg=snow] .bgfx::after{background:radial-gradient(circle,rgba(255,255,255,.95) 0 2.4px,transparent 3.1px) 30px 80px/240px 240px,radial-gradient(circle,rgba(255,255,255,.7) 0 1.8px,transparent 2.4px) 170px 10px/240px 240px;animation:snowB 12s linear infinite}
@@ -75,6 +77,15 @@ body[data-bg=fireflies] .bgfx::after{background:radial-gradient(circle,#fffbc2 0
 @keyframes riseA{to{transform:translateY(-160px)}}
 @keyframes riseB{to{transform:translateY(-240px)}}
 @keyframes blink{from{opacity:.2}to{opacity:1}}
+/* Bubbles rise through the deep sea */
+body[data-bg=deepsea] .bgfx::before,body[data-bg=deepsea] .bgfx::after{top:0;bottom:-480px}
+body[data-bg=deepsea] .bgfx::before{background:radial-gradient(circle,transparent 0 3px,rgba(220,250,255,0.5) 3.6px 4.6px,transparent 5.4px) 37px 60px/211px 160px,radial-gradient(circle,transparent 0 1.6px,rgba(220,250,255,0.45) 2.2px 3.2px,transparent 4px) 150px 20px/157px 240px,radial-gradient(circle,transparent 0 4.5px,rgba(220,250,255,0.45) 5.1px 6.1px,transparent 6.9px) 90px 300px/293px 480px,radial-gradient(circle,transparent 0 2.2px,rgba(220,250,255,0.4) 2.8px 3.8px,transparent 4.6px) 20px 130px/347px 240px;animation:bubRise 26s linear infinite}
+body[data-bg=deepsea] .bgfx::after{background:radial-gradient(circle,transparent 0 5.5px,rgba(220,250,255,0.5) 6.1px 7.1px,transparent 7.9px) 120px 210px/389px 480px,radial-gradient(circle,transparent 0 2.6px,rgba(220,250,255,0.45) 3.2px 4.2px,transparent 5px) 60px 90px/263px 160px,radial-gradient(circle,transparent 0 1.8px,rgba(220,250,255,0.4) 2.4px 3.4px,transparent 4.2px) 200px 400px/307px 480px,radial-gradient(circle,transparent 0 3.6px,rgba(220,250,255,0.45) 4.2px 5.2px,transparent 6px) 230px 40px/233px 240px;animation:bubRise 19s linear infinite}
+@keyframes bubRise{to{transform:translateY(-480px)}}
+/* Candlelight glows and flickers */
+body[data-bg=candlelit] .bgfx::before{top:0;background:radial-gradient(420px 300px at 12% 18%,rgba(255,200,110,.2),transparent 70%),radial-gradient(360px 260px at 88% 26%,rgba(255,180,80,.18),transparent 70%);animation:candleFlicker 2.8s ease-in-out infinite alternate}
+body[data-bg=candlelit] .bgfx::after{top:0;background:radial-gradient(620px 360px at 50% 110%,rgba(255,160,70,.16),transparent 70%);animation:candleFlicker 3.7s ease-in-out .6s infinite alternate}
+@keyframes candleFlicker{0%{opacity:.45}30%{opacity:1}55%{opacity:.7}80%{opacity:.95}100%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.bgfx::before,.bgfx::after{animation:none}}
 
 /* Header */
@@ -287,6 +298,9 @@ select{font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px s
 .nocoords .rk,.nocoords .fl{display:none}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 /* Easy mode: your pieces that can be taken for free (or by a cheaper piece) */
+.sq.stuck .slot{box-shadow:inset 0 0 0 calc(var(--sz,40px)*.06) #ffd23f;border-radius:6px}
+.sq.guarded::after{background:linear-gradient(45deg,transparent 43%,rgba(220,45,40,.78) 43% 57%,transparent 57%) center/34% 34% no-repeat,linear-gradient(-45deg,transparent 43%,rgba(220,45,40,.78) 43% 57%,transparent 57%) center/34% 34% no-repeat,rgba(220,45,40,.16)}
+.sq.guarded.occ::after{background:rgba(220,45,40,.16);box-shadow:inset 0 0 0 calc(var(--sz,40px)*.05) rgba(220,45,40,.78)}
 .sq.danger .slot{box-shadow:inset 0 0 0 calc(var(--sz,40px)*.06) #ff8a2a}
 .sq.danger .slot::before{content:"!";position:absolute;top:5%;right:6%;width:calc(var(--sz,40px)*.26);height:calc(var(--sz,40px)*.26);border-radius:50%;background:#ff8a2a;color:#1b120c;font-weight:900;font-size:calc(var(--sz,40px)*.2);line-height:calc(var(--sz,40px)*.26);text-align:center;z-index:2}
 
@@ -391,6 +405,8 @@ select{font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px s
 .tdot{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .tdot.w{background:#fbf6ec}.tdot.b{background:#15110d}
 .status.alert{background:var(--bad);color:#fff}
+.opening{margin:0 0 8px;font-size:13px;line-height:1.35;font-weight:700}
+.opening span{margin-right:4px;font-weight:500;color:var(--mute)}
 .moves{max-height:240px;overflow:auto;border-radius:10px;background:rgba(0,0,0,.25);padding:6px;font-variant-numeric:tabular-nums}
 .mrow{display:grid;grid-template-columns:2.6em minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center}
 .mrow .n{color:var(--mute);font-size:14px;text-align:right;padding-right:4px}
@@ -482,6 +498,38 @@ html{overflow-anchor:none}
 .emo span{font-size:20px}
 
 /* Modals */
+/* Square spotter */
+.train{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25)}
+.train div{flex:1;min-width:0}
+.train b{display:block;font-size:15px}
+.train span{font-size:13px;color:var(--mute)}
+.train .btn{flex:none}
+.sheet.spot{width:min(100%,520px)}
+.modal:has(.sheet.spot){padding:8px}
+.spot-sub{margin:0 0 12px;color:var(--mute)}
+.spot-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:10px}
+.spot-target{display:grid;place-items:center;min-height:56px;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+.spot-target.idle{background:rgba(255,255,255,.08);color:var(--ink);font-size:20px}
+.spot-stat{min-width:70px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06);text-align:center}
+.spot-stat b{display:block;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
+.spot-stat b.low{color:var(--bad)}
+.spot-stat span{font-size:12px;color:var(--mute)}
+.spot-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:6px solid var(--frame,#5b3b22);border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.spot-board button{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:0;cursor:default}
+.spot-board.on button{cursor:pointer}
+.spot-board button.l{background:var(--lt)}.spot-board button.d{background:var(--dk)}
+.spot-board button::after{content:"";position:absolute;inset:0;pointer-events:none}
+.spot-board button.ok::after{background:rgba(48,198,180,.8);animation:spotFade .45s ease-out forwards}
+.spot-board button.bad::after{background:rgba(255,91,79,.8);animation:spotFade .6s ease-out forwards}
+.spot-board button.show::after{box-shadow:inset 0 0 0 4px #ffd23f;animation:spotFade .9s ease-in forwards}
+@keyframes spotFade{from{opacity:1}to{opacity:0}}
+.spot-foot{display:flex;gap:8px;align-items:center;margin-top:12px}
+.spot-foot .seg{flex:1;margin:0}
+.spot-foot .seg button:disabled{opacity:.5;cursor:default}
+.spot-foot .btn{flex:none;min-width:130px}
+.spot-result{min-height:1.4em;margin:10px 0 0;font-size:15px}
+.spot-result .plus{color:var(--gold)}
+@media (max-width:440px){.sheet.spot{padding:16px 12px}.spot-foot{flex-direction:column;align-items:stretch}.spot-target{font-size:28px}}
 .modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(10,6,4,.62)}
 .sheet{position:relative;width:min(100%,460px);max-height:calc(100vh - 32px);overflow:auto;background:var(--sheet);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .sheet h2{margin:0 0 6px;font-size:30px;font-weight:800}
@@ -549,6 +597,8 @@ html{overflow-anchor:none}
 .fx-petals{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='104' viewBox='0 0 200 104' preserveAspectRatio='xMidYMid slice'%3E%3Cpath transform='translate(40 30) rotate(20) scale(1.4)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23ffc1d6'/%3E%3Cpath transform='translate(150 24) rotate(-40) scale(1.2)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23ff9ec0'/%3E%3Cpath transform='translate(120 78) rotate(70) scale(1.5)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23ffd9e6'/%3E%3Cpath transform='translate(62 80) rotate(-10) scale(1.1)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23f7a8c4'/%3E%3Cpath transform='translate(176 66) rotate(30) scale(1.0)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23fff4f8'/%3E%3Cpath transform='translate(96 44) rotate(100) scale(1.3)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23ff9ec0'/%3E%3Cpath transform='translate(22 64) rotate(150) scale(0.9)' d='M0 -3.6L-1 -5C-3.6 -5 -5 -1 0 5C5 -1 3.6 -5 1 -5Z' fill='%23ffd9e6'/%3E%3C/svg%3E") center/cover,radial-gradient(circle,rgba(255,160,200,.4),transparent 48%),#26161f}
 .fx-bubbles{background:radial-gradient(circle at 26% 34%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 30% 42%,transparent 0 13px,rgba(170,230,255,.85) 14px 15.5px,transparent 16.5px),radial-gradient(circle at 66% 24%,rgba(255,255,255,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle at 69% 30%,transparent 0 8px,rgba(255,200,240,.85) 9px 10.5px,transparent 11.5px),radial-gradient(circle at 60% 70%,rgba(255,255,255,.9) 0 2.5px,transparent 3.5px),radial-gradient(circle at 65% 79%,transparent 0 18px,rgba(200,255,210,.8) 19px 20.5px,transparent 21.5px),radial-gradient(circle at 86% 58%,transparent 0 6px,rgba(170,230,255,.8) 7px 8px,transparent 9px),radial-gradient(circle,rgba(120,210,255,.3),transparent 50%),#0e2630}
 .fx-leaves{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='104' viewBox='0 0 200 104' preserveAspectRatio='xMidYMid slice'%3E%3Cg transform='translate(42 32) rotate(30) scale(1.2)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23e8792a'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(150 26) rotate(-40) scale(1.1)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23d9482b'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(118 76) rotate(80) scale(1.3)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23f2b33d'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(64 78) rotate(-15) scale(1.0)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23b5381f'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(176 70) rotate(25) scale(0.9)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23c9822e'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(98 42) rotate(120) scale(1.1)'%3E%3Cpath d='M0 -6C4.4 -4 5 2.4 0 6C-5 2.4 -4.4 -4 0 -6Z' fill='%23e8912d'/%3E%3Cpath d='M0 -5V8.5' stroke='%236b2a0c' stroke-width='.8' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") center/cover,radial-gradient(circle,rgba(240,150,60,.35),transparent 48%),#24160c}
+.fx-balloons{background:radial-gradient(ellipse 13px 16px at 24% 40%,#ff6b6b 0 92%,transparent 100%),radial-gradient(ellipse 11px 14px at 50% 30%,#ffd23f 0 92%,transparent 100%),radial-gradient(ellipse 13px 16px at 76% 44%,#4ecdc4 0 92%,transparent 100%),linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 24% 72%/1px 22px no-repeat,linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 50% 62%/1px 22px no-repeat,linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 76% 76%/1px 22px no-repeat,linear-gradient(#1d2a44,#101827)}
+.fx-meteors{background:linear-gradient(28deg,transparent 46%,rgba(255,255,255,.9) 49.5% 50.5%,transparent 51%) 0 0/60% 70% no-repeat,linear-gradient(28deg,transparent 46%,rgba(207,227,255,.8) 49.5% 50.5%,transparent 51%) 100% 100%/55% 60% no-repeat,radial-gradient(circle at 74% 30%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 20% 78%,#fff3c4 0 1.5px,transparent 2.5px),linear-gradient(#141c44,#0a0f26)}
 .fx-confetti{background:linear-gradient(#ff6b6b,#ff6b6b) 18% 22%/8px 12px no-repeat,linear-gradient(#4ecdc4,#4ecdc4) 74% 18%/11px 6px no-repeat,linear-gradient(#ffd23f,#ffd23f) 40% 80%/7px 11px no-repeat,linear-gradient(#5aa9ff,#5aa9ff) 86% 70%/9px 6px no-repeat,linear-gradient(#7bed9f,#7bed9f) 10% 82%/6px 10px no-repeat,linear-gradient(#ff9f43,#ff9f43) 60% 28%/6px 9px no-repeat,#1b1a24}
 .fx-coins{background:radial-gradient(circle at 22% 30%,#ffd34d 0 8px,#b9811c 9px 10px,transparent 11px),radial-gradient(ellipse 4px 9px at 72% 24%,#ffd34d 0 80%,transparent 100%),radial-gradient(circle at 58% 76%,#ffd34d 0 9px,#b9811c 10px 11px,transparent 12px),radial-gradient(circle at 88% 62%,#ffd34d 0 6px,#b9811c 7px 8px,transparent 9px),#1c160e}
 .fx-fireworks{background:radial-gradient(circle at 26% 34%,transparent 0 13px,rgba(255,107,107,.95) 14px 16px,transparent 17px),radial-gradient(circle at 72% 40%,transparent 0 17px,rgba(90,169,255,.95) 18px 20px,transparent 21px),radial-gradient(circle at 52% 78%,transparent 0 9px,rgba(255,210,63,.95) 10px 12px,transparent 13px),#0b1020}
@@ -688,6 +738,10 @@ html{overflow-anchor:none}
         <button class="btn primary wide" id="rushStart" type="button" data-ic="play">Start run</button>
         <button class="btn wide" id="rushStop" type="button" data-ic="flag" hidden>End run</button>
       </div>
+      <div class="train">
+        <div><b>Square spotter</b><span id="spotBest">Find squares fast on a board with no letters or numbers.</span></div>
+        <button class="btn" id="spotOpen" type="button" data-ic="target">Play</button>
+      </div>
     </div>
     <div class="sec opts" id="onlineOpts">
       <h2 class="sec-h">Online</h2>
@@ -747,7 +801,7 @@ html{overflow-anchor:none}
       <label class="check">Show coordinates<input type="checkbox" id="coordsChk" role="switch"></label>
       <label class="check">Tilt the board (3D)<input type="checkbox" id="tiltChk" role="switch" aria-keyshortcuts="T"></label>
       <label class="range" id="tiltRow" hidden>Tilt angle<input type="range" id="tiltRange" min="15" max="55" step="1"></label>
-      <label class="check">Coach: warn me before I lose a piece<input type="checkbox" id="coachChk" role="switch"></label>
+      <label class="check">Coach: warn me before I lose a piece or stalemate<input type="checkbox" id="coachChk" role="switch"></label>
     </div>
     <div class="sec">
       <div class="sec-row"><h2 class="sec-h">Your look</h2><button class="link" id="lookBtn" type="button">Customize</button></div>
@@ -806,6 +860,7 @@ html{overflow-anchor:none}
         <button type="button" data-nav="last" data-ic="last" aria-label="Back to the game"></button>
       </div>
     </div>
+    <p class="opening" id="opening" aria-live="polite" hidden></p>
     <div class="moves" id="moves"></div>
     <div class="replay" id="replayBar" hidden>
       <button class="btn primary" id="watchBtn" type="button"></button>
@@ -829,6 +884,25 @@ html{overflow-anchor:none}
     <p id="trophySub"></p>
     <div class="stats" id="statsBox"></div>
     <div class="tgrid" id="trophyGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="spotModal" hidden>
+  <div class="sheet spot" role="dialog" aria-modal="true" aria-labelledby="spotTitle">
+    <button class="x" type="button" data-close aria-label="Close Square spotter">×</button>
+    <h2 id="spotTitle">Square spotter</h2>
+    <p class="spot-sub">Tap each square as it's named. The board has no letters or numbers, and a wrong square costs 3 seconds.</p>
+    <div class="spot-bar">
+      <div class="spot-target idle" id="spotTarget" aria-live="assertive">Ready?</div>
+      <div class="spot-stat"><b id="spotScore">0</b><span id="spotScoreLbl">best</span></div>
+      <div class="spot-stat"><b id="spotTime" role="timer">0:30</b><span>left</span></div>
+    </div>
+    <div class="spot-board" id="spotBoard" role="group" aria-label="Board without letters or numbers"></div>
+    <div class="spot-foot">
+      <div class="seg two" id="spotSideSeg" role="group" aria-label="See the board from"><button type="button" data-v="w">White's side</button><button type="button" data-v="b">Black's side</button></div>
+      <button class="btn primary" id="spotGo" type="button" data-ic="play"><span id="spotGoLbl">Start</span></button>
+    </div>
+    <p class="spot-result" id="spotResult" aria-live="polite"></p>
   </div>
 </div>
 
@@ -1719,6 +1793,18 @@ const CATALOG = {
       dk: 'radial-gradient(circle at 75% 25%,#d9a95a 0 6%,#103722 7% 9%,transparent 10%),linear-gradient(transparent 23.5%,#b8873f 23.5% 26.5%,transparent 26.5%),linear-gradient(90deg,transparent 73.5%,#b8873f 73.5% 76.5%,transparent 76.5%),#1f5e3e',
       ltc: '#c8f0d7', dkc: '#16492f', frame: '#132f21' },
     { id: 'lava', name: 'Lava rock', price: 180, d: 'Glowing sandstone over basalt.', lt: '#f3c7a1', dk: '#9a3c25', frame: '#36110a' },
+    { id: 'seabed', name: 'Seabed', price: 175, d: 'Rippled sand and sunlit turquoise water.',
+      lt: 'repeating-radial-gradient(ellipse 140% 60% at 50% 125%,rgba(170,128,60,.2) 0 2px,transparent 2px 9px),#f3e3b5',
+      dk: 'radial-gradient(ellipse 42% 26% at 30% 30%,rgba(200,255,250,.32),transparent 70%),radial-gradient(ellipse 30% 20% at 72% 70%,rgba(200,255,250,.26),transparent 70%),linear-gradient(160deg,#2a9d9a,#16707a)',
+      ltc: '#f3e3b5', dkc: '#1b7c80', frame: '#0f4b57' },
+    { id: 'nightsky', name: 'Night sky', price: 185, d: 'Pale moonlight and a starry midnight blue.',
+      lt: 'linear-gradient(160deg,#e6edfa,#c9d7f0)',
+      dk: 'radial-gradient(circle at 22% 30%,#fff 0 1.6%,transparent 2.8%),radial-gradient(circle at 70% 62%,rgba(255,255,255,.85) 0 1.3%,transparent 2.4%),radial-gradient(circle at 46% 84%,rgba(255,255,255,.7) 0 1%,transparent 2%),radial-gradient(circle at 84% 18%,rgba(255,236,170,.9) 0 1.1%,transparent 2.1%),linear-gradient(160deg,#27356f,#121a42)',
+      ltc: '#d6e1f5', dkc: '#1c2756', frame: '#0b1030' },
+    { id: 'chocobar', name: 'Chocolate bar', price: 190, d: 'White and dark chocolate squares, ready to snap, in a gold foil wrapper.',
+      lt: 'linear-gradient(90deg,rgba(255,255,255,.5) 0 6%,transparent 6% 94%,rgba(120,80,40,.28) 94%),linear-gradient(rgba(255,255,255,.6) 0 6%,transparent 6% 94%,rgba(120,80,40,.32) 94%),linear-gradient(135deg,#f8ecd4,#e9d3a9)',
+      dk: 'linear-gradient(90deg,rgba(255,220,190,.18) 0 6%,transparent 6% 94%,rgba(0,0,0,.35) 94%),linear-gradient(rgba(255,220,190,.22) 0 6%,transparent 6% 94%,rgba(0,0,0,.4) 94%),linear-gradient(135deg,#71432a,#4a2615)',
+      ltc: '#f3e4c6', dkc: '#5a321c', frame: '#b8862a' },
     { id: 'velvet', name: 'Royal velvet', price: 200, d: 'Burgundy velvet and cream in a gilded frame.', lt: '#f4e9cf',
       dk: 'linear-gradient(135deg,#a63d50,#7a1f30)', ltc: '#f4e9cf', dkc: '#8e2a3c', frame: '#b8912f' },
   ],
@@ -1786,6 +1872,8 @@ const CATALOG = {
     { id: 'stars', name: 'Starfield', price: 110, d: 'Play among the stars.' },
     { id: 'marble', name: 'Marble foyer', price: 130, d: 'Bright stone, grand-tournament feel.' },
     { id: 'aurora', name: 'Northern lights', price: 140, d: 'Green and teal light rippling over a dark sky.' },
+    { id: 'deepsea', name: 'Under the sea', price: 150, d: 'Sunbeams through deep blue water, with bubbles rising past.' },
+    { id: 'candlelit', name: 'Candlelit hall', price: 160, d: 'A dark hall lit by warm, flickering candlelight.' },
   ],
   fx: [
     { id: 'sparkle', name: 'Gold sparkle', price: 0, d: 'A burst of golden sparks from the board.' },
@@ -1796,6 +1884,8 @@ const CATALOG = {
     { id: 'confetti', name: 'Confetti', price: 80, d: 'Paper confetti rains down on your win.' },
     { id: 'coins', name: 'Coin shower', price: 110, d: 'A shower of spinning gold coins.' },
     { id: 'fireworks', name: 'Fireworks', price: 140, d: 'Bursts of color light up the sky.' },
+    { id: 'balloons', name: 'Balloon release', price: 120, d: 'A crowd of party balloons floats up past the board.' },
+    { id: 'meteors', name: 'Shooting stars', price: 150, d: 'Stars streak across the screen and the board sparkles.' },
     { id: 'shatter', name: 'Royal shatter', price: 180, d: 'The losing king breaks into pieces.' },
   ],
   snd: [
@@ -2048,6 +2138,7 @@ const TROPHIES = [
   { id: 'daily3', name: 'Regular', d: 'Collect the daily bonus 3 days in a row.', pts: 25 },
   { id: 'rush10', name: 'Speed solver', d: 'Solve 10 puzzles in one Puzzle Rush run.', pts: 30 },
   { id: 'rush3', name: 'Rush habit', d: 'Play Puzzle Rush 3 days in a row.', pts: 25 },
+  { id: 'spot20', name: 'Eagle eye', d: 'Find 20 squares in one Square spotter run.', pts: 25 },
 ];
 const REWARD = { easy: [25, 10], medium: [50, 20], hard: [90, 35] };
 const TIMERS = { off: null, '1+0': [60, 0], '3+2': [180, 2], '5+0': [300, 0], '10+5': [600, 5] };
@@ -2149,7 +2240,7 @@ function loadShop(raw) {
 }
 // Trophies, stats, solved puzzles and the daily bonus.
 function freshProgress() {
-  return { solved: [], trophies: [], daily: { last: '', streak: 0 }, rush: { best: 0, streak: 0, last: '', runs: 0 },
+  return { solved: [], trophies: [], daily: { last: '', streak: 0 }, rush: { best: 0, streak: 0, last: '', runs: 0 }, spot: { best: 0, runs: 0 },
            stats: { games: 0, wins: 0, draws: 0, losses: 0, streak: 0, best: 0, twoP: 0, online: [0, 0, 0], levels: { easy: [0, 0, 0], medium: [0, 0, 0], hard: [0, 0, 0] } } };
 }
 function loadProgress(raw) {
@@ -2167,6 +2258,7 @@ function loadProgress(raw) {
     for (const k of ['best', 'streak', 'runs']) p.rush[k] = nat(raw.rush[k]);
     if (typeof raw.rush.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.rush.last)) p.rush.last = raw.rush.last;
   }
+  if (raw.spot && typeof raw.spot === 'object') for (const k of ['best', 'runs']) p.spot[k] = nat(raw.spot[k]);
   const st = raw.stats;
   if (st && typeof st === 'object') {
     for (const k of ['games', 'wins', 'draws', 'losses', 'streak', 'best', 'twoP']) p.stats[k] = nat(st[k]);
@@ -2336,6 +2428,20 @@ const Fx = (() => {
       parts.forEach(p => { p.vy -= rnd(120, 320); }); // thrown up first, then they tumble down
       return { dur: 3.8, parts };
     },
+    balloons(W, H) {
+      const parts = [];
+      for (let i = 0; i < 46; i++) parts.push(P({ kind: 'balloon', x: rnd(0.04, 0.96) * W, y: H + rnd(20, H * 0.3), vy: rnd(-300, -190), g: -40, life: 4.6, s: rnd(13, 21), c: pick(PARTY.slice(0, 6)), sw: rnd(1, 2.2), ph: rnd(0, 6), t0: rnd(0, 0.5) }));
+      return { dur: 4.8, parts };
+    },
+    meteors(W, H, b) {
+      const parts = [], cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      for (let i = 0; i < 24; i++) {
+        const a = rnd(0.42, 0.62), v = rnd(750, 1150);
+        parts.push(P({ kind: 'streak', x: rnd(-0.25, 0.75) * W, y: rnd(-0.12, 0.4) * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.9, 1.3), s: rnd(1.6, 2.8), c: pick(['#ffffff', '#fff3c4', '#cfe3ff']), t0: rnd(0, 2.3) }));
+      }
+      parts.push(...burst(46, cx, cy, [60, 280], () => ({ kind: 'dot', g: 60, k: 1.6, life: rnd(1, 1.8), s: rnd(1.5, 3), c: pick(['#ffffff', '#fff3c4', '#ffe27a', '#cfe3ff']), t0: rnd(0, 0.2) })));
+      return { dur: 3.8, parts };
+    },
     // The losing king's square splits into triangles that fly apart. The real king is hidden until the show ends.
     shatter(W, H, b, o) {
       const cell = o.demo ? null : cells.find(c => (c.getAttribute('aria-label') || '').endsWith(o.loser === 'w' ? 'white king' : 'black king'));
@@ -2399,6 +2505,20 @@ const Fx = (() => {
       x.fillStyle = p.c; x.fill();
       x.strokeStyle = 'rgba(70,25,5,.55)'; x.lineWidth = Math.max(0.8, s / 9); x.lineCap = 'round';
       x.beginPath(); x.moveTo(0, -s * 0.75); x.lineTo(0, s * 1.3); x.stroke();
+    } else if (p.kind === 'balloon') {
+      const s = p.s;
+      x.rotate(Math.sin(age * 2 + p.ph) * 0.12); // bobbing as it rises
+      x.strokeStyle = 'rgba(255,255,255,.65)'; x.lineWidth = 1; x.beginPath();
+      x.moveTo(0, s * 1.15); x.quadraticCurveTo(s * 0.45, s * 1.9, 0, s * 2.7); x.stroke();
+      x.fillStyle = p.c; x.beginPath(); x.ellipse(0, 0, s * 0.82, s, 0, 0, 7); x.fill();
+      x.beginPath(); x.moveTo(-s * 0.2, s * 1.2); x.lineTo(s * 0.2, s * 1.2); x.lineTo(0, s * 0.92); x.closePath(); x.fill(); // the knot
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(-s * 0.32, -s * 0.38, s * 0.15, s * 0.3, -0.5, 0, 7); x.fill();
+    } else if (p.kind === 'streak') {
+      const v = Math.hypot(p.vx, p.vy) || 1, L = p.s * 42, ux = -p.vx / v * L, uy = -p.vy / v * L;
+      const tail = x.createLinearGradient(0, 0, ux, uy);
+      tail.addColorStop(0, p.c); tail.addColorStop(1, 'rgba(255,255,255,0)');
+      x.strokeStyle = tail; x.lineWidth = p.s; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 0); x.lineTo(ux, uy); x.stroke();
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, p.s * 1.25, 0, 7); x.fill();
     } else if (p.kind === 'shard') {
       x.rotate(p.r); x.beginPath();
       p.pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b)));
@@ -3068,8 +3188,49 @@ function sideName(c) {
   if (G.names && G.names[c]) return G.names[c];
   return colorName(c);
 }
-function endingText(st) {
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+// A piece of color `by` that attacks sq once the king on k has stepped off its own square, or -1.
+function guardOf(board, sq, by, k) {
+  for (let i = 0; i < 64; i++) {
+    const p = board[i];
+    if (!p || Chess.colorOf(p) !== by) continue;
+    // keep only this attacker: the others turn into blockers that attack nothing for `by`
+    const b = board.map((x, j) => j === k ? null : j === i || !x || Chess.colorOf(x) !== by ? x : by === 'w' ? 'p' : 'P');
+    if (Chess.attacked(b, sq, by)) return i;
+  }
+  return -1;
+}
+// Why the side to move in s is stalemated: the guard of each square next to its king, and its own pieces in the way.
+function stalemateInfo(s) {
+  const c = s.turn, foe = Chess.other(c), k = Chess.findKing(s.board, c);
+  if (k < 0 || Chess.inCheck(s) || Chess.legalMoves(s).length) return null;
+  const guards = new Map(), blocked = [];
+  for (let dr = -1; dr <= 1; dr++) for (let df = -1; df <= 1; df++) {
+    const r = (k >> 3) + dr, f = (k & 7) + df, sq = r * 8 + f;
+    if ((!dr && !df) || r < 0 || r > 7 || f < 0 || f > 7) continue;
+    if (s.board[sq] && Chess.colorOf(s.board[sq]) === c) { blocked.push(sq); continue; }
+    const by = guardOf(s.board, sq, foe, k);
+    if (by < 0) continue;
+    if (!guards.has(by)) guards.set(by, []);
+    guards.get(by).push(sq);
+  }
+  return { c, k, guards, blocked, others: s.board.some((p, i) => p && i !== k && Chess.colorOf(p) === c) };
+}
+function stalemateText(s, full) {
+  const I = stalemateInfo(s);
+  if (!I) return null;
+  const mine = (G.mode === 'cpu' || G.mode === 'online') && I.c === G.human, theirs = (G.mode === 'cpu' || G.mode === 'online') && I.c !== G.human;
+  const who = mine ? 'you' : colorName(I.c), whose = mine ? 'your' : colorName(I.c) + "'s";
+  if (!full) return `${ucfirst(who)} ${mine ? 'have' : 'has'} no legal move and ${mine ? 'are' : 'is'} not in check, so it is a draw.`;
+  const items = [...I.guards].map(([from, sqs]) => `${theirs ? 'your' : 'the'} ${NAMES[Chess.typeOf(s.board[from])]} on ${Chess.sqName(from)} guards ${andList(sqs.map(Chess.sqName))}`);
+  if (I.blocked.length) items.push(`${whose} own pieces stand on ${andList(I.blocked.map(Chess.sqName))}`);
+  return `It is ${whose} turn. ${ucfirst(whose)} king on ${Chess.sqName(I.k)} is not in check, but it has no safe square: ${andList(items)}. `
+    + (I.others ? `None of ${whose} other pieces can move either` : `${ucfirst(who)} ${mine ? 'have' : 'has'} no other pieces`)
+    + `, so ${who} ${mine ? 'have' : 'has'} no legal move at all. That is stalemate, and the game is a draw.`;
+}
+function endingText(st, full) {
   const [title, s] = ENDINGS[st.reason] || ['Game over', ''];
+  if (st.reason === 'stalemate') return { title, sub: stalemateText(G.s, full) || s };
   if (!st.winner) return { title, sub: s };
   if ((G.mode === 'cpu' || G.mode === 'puzzle' || G.mode === 'online') && st.winner === G.human) return { title, sub: 'You ' + s.replace('wins ', 'win ') + '!' };
   return { title, sub: sideName(st.winner) + ' ' + s };
@@ -3231,7 +3392,7 @@ function endGame(st) {
     if (!G.loaded) recordResult(st); // loaded games add nothing to stats or trophies
   }
   renderAll();
-  const { title, sub } = endingText(st);
+  const { title, sub } = endingText(st, true);
   sys(`${title}. ${sub}`);
   const solved = G.mode === 'puzzle' && st.winner === G.human;
   flash(solved ? 'Solved!' : st.reason === 'checkmate' ? 'Checkmate!' : title, !solved && (st.reason === 'checkmate' || st.reason === 'timeout'));
@@ -3376,6 +3537,7 @@ function coachCheck(s, m, legal) {
   const san = Chess.toSAN(s, m, legal), foe = G.mode === '2p' ? colorName(Chess.other(s.turn)) : 'the computer';
   const { after, took, worst, loss } = lossAfter(s, m);
   const replies = Chess.legalMoves(after);
+  if (!replies.length && !Chess.inCheck(after) && !(after.v && Chess.variantWinner(after))) return coachStalemate(s, m, legal, san, after);
   if (!replies.length || (after.v && Chess.variantWinner(after))) return null; // the move itself ends the game
   for (const r of replies) {
     const a2 = Chess.makeMove(after, r);
@@ -3401,6 +3563,19 @@ function coachCheck(s, m, legal) {
   const lead = took ? `${san} wins a ${NAMES[Chess.typeOf(m.captured)]}, but then ` : sq === m.to ? `If you play ${san}, ` : `After ${san}, `;
   return { key: Chess.toUCI(m), sq, arrows: [m, { from: cap.from, to: sq, piece: cap.piece, red: true }],
     text: `${lead}${why} You would lose about ${loss} points of material (pawn 1, knight or bishop 3, rook 5, queen 9).` };
+}
+// A warning (or null) for a move that stalemates the other side while you're winning: that throws the win away for a draw.
+function coachStalemate(s, m, legal, san, after) {
+  const me = s.turn, mat = c => s.board.reduce((a, p) => a + (p && Chess.colorOf(p) === c ? COACH_VAL[Chess.typeOf(p)] : 0), 0);
+  const mate = legal.find(x => { const a = Chess.makeMove(s, x); return Chess.inCheck(a) && !Chess.legalMoves(a).length; });
+  if (!mate && mat(me) - mat(Chess.other(me)) < 1) return null; // not ahead: a draw is no loss
+  if (!legal.some(x => x !== m && Chess.legalMoves(Chess.makeMove(s, x)).length)) return null; // every move stalemates
+  const foe = after.turn, k = Chess.findKing(after.board, foe), side = colorName(foe);
+  const others = after.board.some((p, i) => p && i !== k && Chess.colorOf(p) === foe);
+  return { key: Chess.toUCI(m), sq: k, arrows: mate ? [{ ...m, red: true }, mate] : [{ ...m, red: true }],
+    text: `Careful: ${san} would be stalemate. ${side}'s king on ${Chess.sqName(k)} would not be in check, but it would have no safe square`
+      + `${others ? `, and none of ${side}'s other pieces could move` : ''}. With no legal move, the game ends in a draw and you lose your win. `
+      + (mate ? `Play ${Chess.toSAN(s, mate, legal).replace(/#$/, '')} instead: it is checkmate.` : `You are ahead, so leave the king a square to move to.`) };
 }
 function openCoach(w, m) {
   G.coach = { ...w, m };
@@ -3677,6 +3852,89 @@ function renderRush() {
   $('rushStop').hidden = !on;
   if (on) rushTick();
 }
+// ---------- Square spotter: 30 seconds to find as many named squares as you can, on a board with no letters or numbers ----------
+const SPOT_TIME = 30000, SPOT_MISS = 3000; // a wrong square costs 3 seconds
+const SPOT = { on: false, side: 'w', target: -1, score: 0, miss: 0, endAt: 0, timer: 0, result: null, opened: false };
+const spotSq = i => SPOT.side === 'w' ? i : 63 - i; // the square shown at place i (top left first); also place from square
+function renderSpotCard() {
+  const b = progress.spot.best;
+  $('spotBest').textContent = b ? `Your best: ${b} square${b === 1 ? '' : 's'} in 30 seconds.` : 'Find squares fast on a board with no letters or numbers.';
+}
+function renderSpot() {
+  const on = SPOT.on, r = SPOT.result;
+  $('spotTarget').textContent = on ? Chess.sqName(SPOT.target) : r ? "Time's up" : 'Ready?';
+  $('spotTarget').classList.toggle('idle', !on);
+  $('spotScore').textContent = on || r ? SPOT.score : progress.spot.best;
+  $('spotScoreLbl').textContent = on || r ? 'found' : 'best';
+  if (!on) { $('spotTime').textContent = fmtClock(SPOT_TIME); $('spotTime').classList.remove('low'); }
+  $('spotGo').hidden = on;
+  $('spotGoLbl').textContent = r ? 'Play again' : 'Start';
+  for (const b of $('spotSideSeg').children) { b.setAttribute('aria-pressed', String(b.dataset.v === SPOT.side)); b.disabled = on; }
+  $('spotBoard').classList.toggle('on', on);
+  $('spotResult').innerHTML = !r ? '' : `You found <b>${r.score}</b> square${r.score === 1 ? '' : 's'}${r.miss ? ` and missed ${r.miss}` : ''}.`
+    + (r.newBest ? ' New best!' : '') + (r.total ? ` <b class="plus">+${r.total} pts</b>` : '');
+}
+function openSpot() {
+  const b = $('spotBoard');
+  if (!b.children.length) b.innerHTML = Array.from({ length: 64 }, (_, i) => `<button type="button" class="${((i >> 3) + (i & 7)) % 2 ? 'd' : 'l'}" data-i="${i}" aria-label="Square"></button>`).join('');
+  if (!SPOT.opened) { SPOT.opened = true; SPOT.side = G.flipped ? 'b' : 'w'; } // start from the way the main board faces
+  SPOT.result = null;
+  renderSpot();
+  openModal('spotModal');
+}
+function spotNext() { let t; do t = Math.floor(Math.random() * 64); while (t === SPOT.target); SPOT.target = t; }
+function spotStart() {
+  if (SPOT.on) return;
+  Sound.ensure();
+  Object.assign(SPOT, { on: true, score: 0, miss: 0, result: null, target: -1, endAt: Date.now() + SPOT_TIME });
+  spotNext();
+  clearInterval(SPOT.timer);
+  SPOT.timer = setInterval(spotTick, 100);
+  renderSpot();
+  spotTick();
+}
+function spotTick() {
+  if (!SPOT.on) return;
+  if ($('spotModal').hidden) { spotEnd(true); return; } // closed in the middle of a run: it doesn't count
+  const left = SPOT.endAt - Date.now();
+  $('spotTime').textContent = fmtClock(Math.max(0, left));
+  $('spotTime').classList.toggle('low', left < 8000);
+  if (left <= 0) spotEnd();
+}
+function spotMark(i, cls, ms) {
+  const c = $('spotBoard').children[i];
+  c.classList.remove('ok', 'bad', 'show');
+  void c.offsetWidth; // restart the fade if the same square lights up twice in a row
+  c.classList.add(cls);
+  clearTimeout(c._t);
+  c._t = setTimeout(() => c.classList.remove(cls), ms);
+}
+function spotPick(i) {
+  if (!SPOT.on) return;
+  if (spotSq(i) === SPOT.target) { SPOT.score++; spotMark(i, 'ok', 450); Sound.move(); }
+  else { SPOT.miss++; SPOT.endAt -= SPOT_MISS; spotMark(i, 'bad', 600); spotMark(spotSq(SPOT.target), 'show', 900); Sound.wrong(); }
+  spotNext();
+  renderSpot();
+  spotTick();
+}
+function spotEnd(quiet) {
+  if (!SPOT.on) return;
+  SPOT.on = false;
+  clearInterval(SPOT.timer);
+  if (quiet) { SPOT.result = null; renderSpot(); return; }
+  const p = progress.spot, newBest = SPOT.score > p.best, lines = [];
+  p.runs++;
+  if (SPOT.score >= 4) lines.push(Math.floor(SPOT.score / 4));
+  if (newBest) { p.best = SPOT.score; if (SPOT.score >= 10) lines.push(10); }
+  const total = lines.reduce((a, n) => a + n, 0);
+  if (total) { shop.points += total; saveShop(); renderPoints(true); }
+  saveProgress();
+  SPOT.result = { score: SPOT.score, miss: SPOT.miss, newBest: newBest && SPOT.score > 0, total };
+  Sound.end(SPOT.score > 0 ? true : null);
+  renderSpot();
+  renderSpotCard();
+  if (SPOT.score >= 20) unlock('spot20');
+}
 function goPuzzle(i) {
   settings.puzzle = i;
   saveSettings();
@@ -3708,6 +3966,8 @@ function gamePGN() {
   const event = G.mode === 'cpu' ? `Chess Arena vs computer, ${BOTS[G.minLevel].label}` : G.mode === 'online' ? 'Chess Arena online game'
     : G.mode === 'puzzle' ? 'Chess Arena puzzle' : G.mode === 'demo' ? DEMOS[G.demo.key].name : 'Chess Arena, 2 players';
   const tags = G.tags ? { ...G.tags } : { Event: event, Site: 'Chess Arena', Date: pgnDate(G.startedAt || new Date()), White: name('w'), Black: name('b') };
+  const op = openingName();
+  if (op && !G.tags) tags.Opening = op;
   if (r && r.reason && r.reason !== 'rush' && !G.tags) // the values the PGN standard allows
     tags.Termination = /^timeout/.test(r.reason) ? 'time forfeit' : r.reason === 'demo move limit' ? 'adjudication' : 'normal';
   return PGN.build({ tags, start, sans, result });
@@ -4825,6 +5085,8 @@ function renderBoard() {
   const last = shown > 0 ? G.hist[shown - 1].move : null;
   const lastTo = last && last.castle ? (last.from & 56) + (last.castle === 'K' ? 6 : 2) : last && last.to; // where a castling king landed
   const ck = Chess.inCheck(S) ? Chess.findKing(b, S.turn) : -1;
+  const stale = live && G.result && G.result.reason === 'stalemate' ? stalemateInfo(G.s) : null;
+  const trapped = stale ? new Set([...stale.guards.values()].flat()) : null;
   const warn = live && G.mode === 'cpu' && MODES[settings.level].danger && !G.result && !G.thinking && G.s.turn === G.human
     ? dangerSquares(G.s, G.human) : null;
   $('bwrap').classList.toggle('review', !live);
@@ -4847,6 +5109,8 @@ function renderBoard() {
     if (tg.has(sq)) cls += tg.get(sq) ? ' tgt cap' : ' tgt';
     if (sq === ck) cls += ' chk';
     else if (warn && warn.has(sq)) cls += ' danger';
+    if (stale && sq === stale.k) cls += ' stuck';
+    else if (trapped && trapped.has(sq)) cls += p ? ' guarded occ' : ' guarded';
     if (G.s.v === 'koth' && Chess.CENTER.includes(sq)) cls += ' hill';
     if (drag && drag.active && drag.from === sq) cls += ' lift';
     if (c._animUntil && performance.now() < c._animUntil) cls += ' anim';
@@ -4903,8 +5167,144 @@ function renderClocks() {
     el.classList.toggle('low', t < 20000);
   }
 }
+// Opening names: the longest line below that the game's first moves match. Moves are in SAN, without + or #.
+const OPENINGS = new Map(`e4|King's Pawn Opening
+e4 e5|Open Game
+e4 e5 Nf3|King's Knight Opening
+e4 e5 Nf3 Nc6 Bc4|Italian Game
+e4 e5 Nf3 Nc6 Bc4 Bc5|Italian Game: Giuoco Piano
+e4 e5 Nf3 Nc6 Bc4 Bc5 d3|Italian Game: Giuoco Pianissimo
+e4 e5 Nf3 Nc6 Bc4 Bc5 b4|Evans Gambit
+e4 e5 Nf3 Nc6 Bc4 Nf6|Two Knights Defense
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5|Two Knights Defense: Knight Attack
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7|Two Knights Defense: Fried Liver Attack
+e4 e5 Nf3 Nc6 Bc4 Be7|Hungarian Defense
+e4 e5 Nf3 Nc6 Bb5|Ruy Lopez
+e4 e5 Nf3 Nc6 Bb5 a6|Ruy Lopez: Morphy Defense
+e4 e5 Nf3 Nc6 Bb5 a6 Bxc6|Ruy Lopez: Exchange Variation
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7|Ruy Lopez: Closed
+e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4|Ruy Lopez: Open Variation
+e4 e5 Nf3 Nc6 Bb5 Nf6|Ruy Lopez: Berlin Defense
+e4 e5 Nf3 Nc6 Bb5 f5|Ruy Lopez: Schliemann Defense
+e4 e5 Nf3 Nc6 d4|Scotch Game
+e4 e5 Nf3 Nc6 d4 exd4 Bc4|Scotch Gambit
+e4 e5 Nf3 Nc6 Nc3|Three Knights Game
+e4 e5 Nf3 Nc6 Nc3 Nf6|Four Knights Game
+e4 e5 Nf3 Nc6 c3|Ponziani Opening
+e4 e5 Nf3 Nf6|Petrov's Defense
+e4 e5 Nf3 d6|Philidor Defense
+e4 e5 Nf3 f5|Latvian Gambit
+e4 e5 Nf3 d5|Elephant Gambit
+e4 e5 f4|King's Gambit
+e4 e5 f4 exf4|King's Gambit Accepted
+e4 e5 f4 Bc5|King's Gambit Declined: Classical
+e4 e5 f4 d5|King's Gambit Declined: Falkbeer Countergambit
+e4 e5 Nc3|Vienna Game
+e4 e5 Bc4|Bishop's Opening
+e4 e5 d4|Center Game
+e4 e5 d4 exd4 c3|Danish Gambit
+e4 e5 Qh5|Wayward Queen Attack
+e4 e5 Ke2|Bongcloud Attack
+e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7|Scholar's Mate
+e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7|Scholar's Mate
+e4 c5|Sicilian Defense
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6|Sicilian Defense: Najdorf Variation
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6|Sicilian Defense: Dragon Variation
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6|Sicilian Defense: Classical Variation
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6|Sicilian Defense: Scheveningen Variation
+e4 c5 Nf3 d6 Bb5|Sicilian Defense: Moscow Variation
+e4 c5 Nf3 Nc6|Sicilian Defense: Old Sicilian
+e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6|Sicilian Defense: Accelerated Dragon
+e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5|Sicilian Defense: Sveshnikov Variation
+e4 c5 Nf3 e6|Sicilian Defense: French Variation
+e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6|Sicilian Defense: Taimanov Variation
+e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6|Sicilian Defense: Kan Variation
+e4 c5 Nc3|Sicilian Defense: Closed
+e4 c5 c3|Sicilian Defense: Alapin Variation
+e4 c5 d4 cxd4 c3|Sicilian Defense: Smith-Morra Gambit
+e4 e6|French Defense
+e4 e6 d4 d5 Nc3 Bb4|French Defense: Winawer Variation
+e4 e6 d4 d5 Nc3 Nf6|French Defense: Classical Variation
+e4 e6 d4 d5 Nd2|French Defense: Tarrasch Variation
+e4 e6 d4 d5 e5|French Defense: Advance Variation
+e4 e6 d4 d5 exd5|French Defense: Exchange Variation
+e4 c6|Caro-Kann Defense
+e4 c6 d4 d5 e5|Caro-Kann Defense: Advance Variation
+e4 c6 d4 d5 exd5 cxd5|Caro-Kann Defense: Exchange Variation
+e4 c6 d4 d5 exd5 cxd5 c4|Caro-Kann Defense: Panov Attack
+e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5|Caro-Kann Defense: Classical Variation
+e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5|Caro-Kann Defense: Classical Variation
+e4 d5|Scandinavian Defense
+e4 d5 exd5 Nf6|Scandinavian Defense: Modern Variation
+e4 Nf6|Alekhine's Defense
+e4 d6|Pirc Defense
+e4 g6|Modern Defense
+e4 Nc6|Nimzowitsch Defense
+e4 b6|Owen's Defense
+e4 a6|St. George Defense
+d4|Queen's Pawn Opening
+d4 d5|Closed Game
+d4 d5 c4|Queen's Gambit
+d4 d5 c4 dxc4|Queen's Gambit Accepted
+d4 d5 c4 e6|Queen's Gambit Declined
+d4 d5 c4 c6|Slav Defense
+d4 d5 c4 c6 Nf3 Nf6 Nc3 e6|Semi-Slav Defense
+d4 d5 c4 Nc6|Chigorin Defense
+d4 d5 c4 e5|Albin Countergambit
+d4 d5 Bf4|London System
+d4 d5 Nf3 Nf6 Bf4|London System
+d4 Nf6 Bf4|London System
+d4 Nf6 Nf3 d5 Bf4|London System
+d4 Nf6|Indian Defense
+d4 Nf6 c4 g6|King's Indian Defense
+d4 Nf6 c4 g6 Nc3 d5|Grünfeld Defense
+d4 Nf6 c4 e6 Nc3 Bb4|Nimzo-Indian Defense
+d4 Nf6 c4 e6 Nf3 b6|Queen's Indian Defense
+d4 Nf6 c4 e6 Nf3 Bb4|Bogo-Indian Defense
+d4 Nf6 c4 e6 g3|Catalan Opening
+d4 Nf6 c4 c5|Benoni Defense
+d4 Nf6 c4 c5 d5 b5|Benko Gambit
+d4 Nf6 c4 e5|Budapest Gambit
+d4 Nf6 Bg5|Trompowsky Attack
+d4 f5|Dutch Defense
+c4|English Opening
+c4 e5|English Opening: King's English
+c4 c5|English Opening: Symmetrical Variation
+c4 Nf6|English Opening: Anglo-Indian Defense
+Nf3|Zukertort Opening
+Nf3 d5 c4|Réti Opening
+f4|Bird's Opening
+f4 e5|From's Gambit
+b3|Nimzo-Larsen Attack
+g3|Hungarian Opening
+b4|Polish Opening
+g4|Grob Opening
+Nc3|Van Geet Opening
+e3|Van 't Kruijs Opening
+d3|Mieses Opening
+c3|Saragossa Opening
+a3|Anderssen's Opening
+f3|Barnes Opening
+h3|Clemenz Opening
+a4|Ware Opening
+h4|Kádas Opening
+Na3|Durkin Opening
+Nh3|Amar Opening
+f3 e5 g4 Qh4|Fool's Mate
+f3 e6 g4 Qh4|Fool's Mate
+f4 e5 g4 Qh4|Fool's Mate
+f4 e6 g4 Qh4|Fool's Mate`.split('\n').map(l => l.split('|')));
+const OPENING_MAX = Math.max(...[...OPENINGS.keys()].map(k => k.split(' ').length));
+function openingName(upTo = G.hist.length) { // the name of the opening played so far, or '' (only from the normal start)
+  if (!G.hist.length || G.s.v === '960' || Chess.toFEN(G.hist[0].before) !== Chess.START_FEN) return '';
+  const sans = G.hist.slice(0, Math.min(upTo, OPENING_MAX)).map(h => h.san.replace(/[+#?!]/g, ''));
+  for (let k = sans.length; k > 0; k--) { const n = OPENINGS.get(sans.slice(0, k).join(' ')); if (n) return n; }
+  return '';
+}
 function renderMoves() {
   const box = $('moves');
+  const op = openingName(G.view === null ? G.hist.length : G.view), oe = $('opening');
+  if (oe._t !== op) { oe._t = op; oe.innerHTML = op ? `<span>Opening</span> ${esc(op)}` : ''; oe.hidden = !op; }
   if (!G.hist.length) { box.innerHTML = `<p class="empty">No moves yet. ${colorName(G.s.turn)} moves first.</p>`; return; }
   const on = G.view === null ? G.hist.length : G.view, rows = [];
   G.hist.forEach((h, i) => {
@@ -5004,6 +5404,7 @@ function renderControls() {
   nav[2].disabled = nav[3].disabled = G.view === null;
 }
 function renderPuzzlePanel() {
+  renderSpotCard();
   const rush = settings.pzMode === 'rush';
   for (const b of $('pzModeSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === settings.pzMode));
   $('pzClassic').hidden = rush;
@@ -5057,7 +5458,7 @@ function openOver() {
       : `You found mate in ${PUZZLES[P.idx].n}${P.misses ? ` after ${P.misses} miss${P.misses > 1 ? 'es' : ''}` : ' on the first try'}.`;
     icon = [last.piece];
   } else if (st) {
-    ({ title, sub } = endingText(st));
+    ({ title, sub } = endingText(st, true));
     icon = st.winner ? [st.winner === 'w' ? 'K' : 'k'] : ['K', 'k'];
   } else { // scripted demo that ends without a result
     title = 'Demo complete';
@@ -5213,7 +5614,7 @@ function bind() {
     settings.coach = e.target.checked; saveSettings();
     if (!settings.coach) closeCoach();
     renderAll();
-    toast(settings.coach ? 'Coach on: you will get a warning before a move that loses a piece (Computer and 2 players).' : 'Coach off.');
+    toast(settings.coach ? 'Coach on: you will get a warning before a move that loses a piece, or that stalemates when you are winning (Computer and 2 players).' : 'Coach off.');
   });
   $('coachBack').addEventListener('click', () => { closeCoach(); renderAll(); });
   $('coachGo').addEventListener('click', () => {
@@ -5230,6 +5631,16 @@ function bind() {
   $('pzShow').addEventListener('click', puzzleShow);
   $('pzRetry').addEventListener('click', () => newGame());
   $('pzNext').addEventListener('click', () => goPuzzle(nextPuzzle()));
+  $('spotOpen').addEventListener('click', openSpot);
+  $('spotGo').addEventListener('click', spotStart);
+  $('spotSideSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && !SPOT.on) { SPOT.side = b.dataset.v; renderSpot(); } });
+  $('spotBoard').addEventListener('pointerdown', e => { // on press, not release, so fast tapping feels instant
+    const b = e.target.closest('button[data-i]');
+    if (!b || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    spotPick(Number(b.dataset.i));
+  });
+  $('spotBoard').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b && e.detail === 0) spotPick(Number(b.dataset.i)); }); // keyboard
   $('pzModeSeg').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]');
     if (!b || b.dataset.v === settings.pzMode) return;
@@ -5336,12 +5747,12 @@ function bind() {
     else if (id === 'promoModal') cancelPromo();
     else closeModal(id);
   };
-  for (const id of ['shopModal', 'overModal', 'promoModal', 'askModal', 'trophyModal', 'pgnModal']) {
+  for (const id of ['shopModal', 'overModal', 'promoModal', 'askModal', 'trophyModal', 'pgnModal', 'spotModal']) {
     const m = $(id);
     m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) dismiss(id); });
   }
   addEventListener('keydown', e => {
-    const modalOpen = ['askModal', 'promoModal', 'overModal', 'shopModal', 'trophyModal', 'pgnModal'].some(id => !$(id).hidden);
+    const modalOpen = ['askModal', 'promoModal', 'overModal', 'shopModal', 'trophyModal', 'pgnModal', 'spotModal'].some(id => !$(id).hidden);
     if (!modalOpen && /^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key) && !(e.target.closest && e.target.closest('select,input,textarea'))) {
       const on = G.view === null ? G.hist.length : G.view;
       userView({ ArrowLeft: on - 1, ArrowRight: on + 1, Home: 0, End: G.hist.length }[e.key]);
@@ -5353,7 +5764,7 @@ function bind() {
     if (!modalOpen && (e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey
         && !(e.target.closest && e.target.closest('select,input,textarea'))) { setTilt(!settings.tilt); return; }
     if (e.key !== 'Escape') return;
-    const open = ['askModal', 'promoModal', 'overModal', 'trophyModal', 'shopModal', 'pgnModal'].find(id => !$(id).hidden);
+    const open = ['askModal', 'promoModal', 'overModal', 'trophyModal', 'shopModal', 'pgnModal', 'spotModal'].find(id => !$(id).hidden);
     if (open) dismiss(open);
     else if (G.sel !== null) { G.sel = null; renderBoard(); }
     else if (bigView) setBig(false);
